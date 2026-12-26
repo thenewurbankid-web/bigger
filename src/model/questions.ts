@@ -196,7 +196,7 @@ export function answerQuestion(m: Model, line: string): Said {
   if (thing === null) { put("about", "nothing"); return notSure(trace, Q.whichThing); }
   put("about", thing.ref.said + (thing.rest.length ? ` + "${thing.rest.join(" ")}"` : ""));
   if (asksFor === TRUE) {
-    const tr = truthOf(m, ["is", ...rest.map((w) => w.toLowerCase())]);
+    const asked = ["is", ...rest.map((w) => w.toLowerCase())], tr = truthOf(m, asked, [asked[0]!, ...rest]);
     if (tr === null) {
       // "Is the cup better?": a rule whose condition is looked up now
       const byList = listTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
@@ -206,6 +206,9 @@ export function answerQuestion(m: Model, line: string): Said {
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);
       if (!r.startsWith("I don't know")) { put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said; }
+      // "Is Max a dog?": a name never told about, asked about a known kind, is one thing it knows nothing about
+      const kr = thing.rest.slice(1).join(" ").toLowerCase(), nm = thing.ref.said === rest[0] ? thing.ref.said.toLowerCase() : null;
+      if (nm !== null && !m.kinds.has(nm) && thing.rest.length > 1 && meansOneWord(m, thing.rest[0]!.toLowerCase()) && m.kinds.has(kr)) return missing(null);
       put("found", "the rest is not one thing"); return notSure(trace, Q.notOneThing.replace("{x}", rest.join(" ")));
     }
     if (tr.truth === null) return missing(tr.know);

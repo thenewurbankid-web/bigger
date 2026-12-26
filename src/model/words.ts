@@ -199,6 +199,7 @@ export const ERROR_SAY = {
 export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", and: "and", anything: "anything you can talk about" } as const;
 export const THING_SAY = {
   isA: "{A} {x} is {a} {k}",
+  nameIsA: "{n} is {a} {k}",
   andIs: "{a} {x} is {b} {k}",
   isIn: "It is in {p}.",
   partOf: "It is a part of {p}.",
