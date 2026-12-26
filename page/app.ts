@@ -26,7 +26,7 @@ async function ask(q: string) {
   const log = $("log");
   const u = el("div", "turn u"); u.append(el("div", "", q)); log.append(u);
   const b = el("div", "turn b"); const av = el("span", "av", "b"); const body = el("div", "body"); b.append(av, body); log.append(b);
-  const think = el("details", "think"); think.open = true; const sum = el("summary", "", "Thinking…"); const ol = el("ol"); think.append(sum, ol); body.append(think);
+  const think = el("details", "think") as HTMLDetailsElement; think.open = true; const sum = el("summary", "", "Thinking…"); const ol = el("ol"); think.append(sum, ol); body.append(think);
   scroll();
   await wait(60);
   const t0 = performance.now(), before = chat.pad.model.links.length;
@@ -76,7 +76,7 @@ async function boot() {
   try {
     status("Downloading Bigger's brain…");
     const [buf, lock] = await Promise.all([
-      fetch("brain-frozen.json.gz").then(async (r) => { if (!r.ok) throw new Error("brain file " + r.status); const rd = r.body!.getReader(); const parts: Uint8Array[] = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; status(`Downloading Bigger's brain… ${(got / 1e6).toFixed(1)} MB`); } return await new Blob(parts).arrayBuffer(); }),
+      fetch("brain-frozen.json.gz").then(async (r) => { if (!r.ok) throw new Error("brain file " + r.status); const rd = r.body!.getReader(); const parts: BlobPart[] = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; status(`Downloading Bigger's brain… ${(got / 1e6).toFixed(1)} MB`); } return await new Blob(parts).arrayBuffer(); }),
       fetch("brain-frozen.LOCK").then((r) => r.text()),
     ]);
     status("Opening its brain…"); await wait(30);
