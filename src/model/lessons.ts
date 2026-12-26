@@ -155,6 +155,11 @@ export const BASICS_1: readonly ConceptLesson[] = [
   { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
   { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
 ];
+/** Basics 3: "an", an article like "a". Not on the page yet. "A means any one of a kind." is already taught (QA_SEED) and
+ * Article is its own lesson, so both are linked, not repeated. The line that says when to use "an" waits on "before". */
+export const BASICS_3: readonly ConceptLesson[] = [
+  { name: "An", lines: ["An means any one of a kind.", "An is an article."], links: ["A", "Article"], later: ["An comes before a vowel sound."] },
+];
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */

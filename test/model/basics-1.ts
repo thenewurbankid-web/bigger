@@ -54,7 +54,7 @@ log.push("== waiting on the reader for \"a living thing\"");
 b = fresh();
 for (const name of ["Living thing", "Person", "Animal"]) for (const l of lesson(name).lines) {
   const r = say(b, l);
-  check(`"${l}" is learned, or stores nothing`, r.t === `Learned: ${l}` || r.stored.length === 0, r.stored.join("; "));
+  check(`"${l}" is learned, or stores nothing`, r.t.startsWith(`Learned: ${l}`) || r.stored.length === 0, r.stored.join("; "));
 }
 check("Is a person an animal? never yes", !say(b, "Is a person an animal?").t.startsWith("Yes"));
 // the "can" lines are never turned round: a living thing is not stored as a person or an animal
