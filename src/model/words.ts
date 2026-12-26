@@ -164,7 +164,10 @@ export const SHAPE_SAY = {
 } as const;
 
 /** The Fluent atoms a word can be linked to ("Is, for a property, means equals."). The atom is code; the link is taught. */
-export const ATOMS = { equals: "equals" } as const;
+export const ATOMS = { equals: "equals", find: "find" } as const;
+/** What a thing does ("GZA raps."): the link it stores, and the taught ending an action has after one thing
+ * ('An action after one thing ends with "s".'), read as action -endsAfterOne-> s. */
+export const DOES = { rel: "does", ends: "endsAfterOne", endsShape: ["after", "one", "thing", "ends", "with"] } as const;
 export const EQUALS_SAY = {
   knowIt: "I know that: you told me \"{a}\".",
   notEqual: "You told me \"{a}\". Now you say \"{b}\". My {p} is {v}, and a {p} is one value. Which is right? I kept \"{a}\".",
@@ -288,7 +291,7 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of", does: "a line about what a thing does" },
   nothing: "nothing", none: "none",
   found: { notKnownYet: "the meaning of \"{v}\" is not known yet", lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
   answer: { missing: "missing", given: "given" },
@@ -302,8 +305,8 @@ export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
   qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
-  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
-  question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
+  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", does: "model.ts readDoesLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
+  question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", whoDoes: "questions.ts whoDoes (the find atom)", answer: "questions.ts answerQuestion" },
 } as const;
 
 /** Concept features (concepts.ts): a word a line holds, and a relation it stored. */
