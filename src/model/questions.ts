@@ -10,6 +10,7 @@ import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
 import { SAY_STEP, STEP_FN } from "./words";
+import { countQuestion } from "./count";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
@@ -195,6 +196,14 @@ export function answerQuestion(m: Model, line: string): Said {
   const rest = ws.slice(skip), thing = readThingPart(m, rest);
   if (thing === null) { put("about", "nothing"); return notSure(trace, Q.whichThing); }
   put("about", thing.ref.said + (thing.rest.length ? ` + "${thing.rest.join(" ")}"` : ""));
+  // "How many people?": the question part asks for a kind taught in order (numbers), so the plural after it is counted
+  const counted = countQuestion(m, asksFor, thing, rest, dont ?? Q.noAnswerWord);
+  if (counted !== null) {
+    put("found", counted.found);
+    if (counted.asks) return notSure(trace, counted.said);
+    put("answer", counted.ok ? SAY_STEP.answer.given : SAY_STEP.answer.missing);
+    return counted.ok ? say(trace, counted.said).said : { ...say(trace, counted.said).said, error: { _tag: "AnswerMissing", kind: "input", line: t } };
+  }
   if (asksFor === TRUE) {
     const tr = truthOf(m, ["is", ...rest.map((w) => w.toLowerCase())]);
     if (tr === null) {
