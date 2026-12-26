@@ -151,6 +151,17 @@ export const ACTION_LINES = [
   "On comes before a place.",
   "\"It\" and \"its\" stand for one thing named before.", // so a question can say "it" for a thing, never he or she
 ] as const;
+/** R4 Colors: values of the property color ("Color, size and shape are properties."). "Red is a color." means red is one
+ * value a color can be, so "The cup is red." sets the cup's color (kept in the notepad). Not on the page yet: until the
+ * engine reads "V is a P." as a value, these lines are not read as meant. */
+export const COLOR_LINES = [
+  "Colors means more than one color.",
+  "Red is a color.", "Blue is a color.", "Green is a color.", "Yellow is a color.", "Black is a color.", "White is a color.",
+] as const;
+/** 1.2 Things with a property, and places: the other words that come before a place, as "On comes before a place." does
+ * (ACTION_LINES). With COLOR_LINES, "Anna put a red cup on the table." has the parts who Anna, what a red cup and where
+ * the table. Not on the page yet: until the thing part reads a value before the kind, "a red cup" is not read. */
+export const PLACE_WORD_LINES = ["In comes before a place.", "Under comes before a place."] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
