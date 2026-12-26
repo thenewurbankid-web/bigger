@@ -1,6 +1,8 @@
 import { abilitiesOf, gunzip, LESSON_GROUPS, loadFrozenFrom, newChat, teachPageLessons, text } from "./brain";
 import type { Bigger, Ran } from "../src/model/bigger";
 import type { Chat } from "./brain";
+import type { Task } from "../src/model/todo";
+import { STATE_LABEL, viewOf, type Row } from "./todo";
 const $ = (i: string) => document.getElementById(i)!;
 let page: Bigger | null = null, chat: Chat | null = null, busy = false;
 const status = (s: string) => { $("status").textContent = s; };
@@ -40,11 +42,44 @@ async function ask(q: string) {
   think.open = false;
   body.append(el("div", "ans", reply || "(Bigger said nothing)"));
   body.append(el("div", "meta", kept ? "Kept in this chat's notepad only. Gone when the chat closes." : "Kept: nothing"));
-  scroll(); busy = false; syncGo();
+  drawTodos(); scroll(); busy = false; syncGo();
+}
+/** The to-do lists under the chat: one per task, drawn from the list object and redrawn in place; the current one open. */
+const boxes = new WeakMap<Task, { box: HTMLDetailsElement; st: HTMLElement; last: string }>();
+const rowsEl = (rs: readonly Row[], top: boolean): HTMLElement => {
+  const l = el(top ? "ol" : "ul");
+  for (const r of rs) {
+    const li = el("li", r.done ? "done" : "open"), mark = el("span", "mk", r.done ? "✓" : "○");
+    mark.setAttribute("aria-hidden", "true");
+    li.append(mark, el("span", "sr", r.done ? "Done: " : "Not done yet: "), el("span", "", r.say));
+    if (r.note !== undefined) li.append(" ", el("em", "", r.note));
+    if (r.subs.length) li.append(rowsEl(r.subs, false));
+    l.append(li);
+  }
+  return l;
+};
+function drawTodos() {
+  if (!chat) return;
+  const host = $("todo"), ts = chat.tasks;
+  ts.forEach((t, n) => {
+    let b = boxes.get(t);
+    if (!b) {
+      const box = el("details", "todo") as HTMLDetailsElement, sum = el("summary"), st = el("span", "st");
+      sum.append(el("b", "", "To-do list"), " ", st); box.append(sum, el("ol")); host.append(box);
+      b = { box, st, last: "" }; boxes.set(t, b);
+    }
+    const v = viewOf(t), label = STATE_LABEL[v.state];
+    b.st.textContent = label; b.st.className = "st " + v.state;
+    b.box.lastElementChild!.replaceWith(rowsEl(v.rows, true));
+    b.box.open = n === ts.length - 1;
+    if (b.last !== label && n === ts.length - 1) $("todoSay").textContent = `To-do list: ${label}.`;
+    b.last = label;
+  });
+  host.hidden = ts.length === 0;
 }
 const scroll = () => { const v = $("chatView"); v.scrollTop = v.scrollHeight; };
 const syncGo = () => { ($("go") as HTMLButtonElement).disabled = busy || !chat || !($("q") as HTMLTextAreaElement).value.trim(); };
-function reset() { if (!page) return; chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
+function reset() { if (!page) return; chat = newChat(page); $("log").innerHTML = ""; $("todo").replaceChildren(); $("todo").hidden = true; $("todoSay").textContent = ""; $("hero").hidden = false; show("chat"); }
 type View = "chat" | "can" | "docs";
 const TITLES: Record<View, string> = { chat: "Bigger", can: "What I can do", docs: "Docs" };
 function show(v: View) { for (const k of ["chat", "can", "docs"] as View[]) { $(k + "View").hidden = k !== v; $("to" + k[0]!.toUpperCase() + k.slice(1)).classList.toggle("on", k === v); } $("composer").hidden = v !== "chat"; $("title").textContent = TITLES[v]; $("side").classList.remove("open"); if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); }
