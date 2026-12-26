@@ -3,7 +3,7 @@
  * trace; a step that fails asks about that step only. A question never stores anything. Every word used to decide is
  * a taught link: the end mark, the asking words, the question shapes, the yes / no / "I don't know" words.
  */
-import { ask, hasValues, linksFrom, propertiesOfValue, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { ask, hasValues, knowsMeaning, linksFrom, propertiesOfValue, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList, stateOf } from "./rules";
 import { can } from "./abilities";
@@ -118,11 +118,12 @@ const questionParts = (m: Model) => [...linksOfRel(m, "askWith"), ...linksOfRel(
 /** Does the line start with a taught question part ("what", "is")? Used to keep the shape guess off such lines. */
 export const startsWithQuestionPart = (m: Model, line: string) => findPart(m, words(line).map((w) => w.toLowerCase()))?.at === 0;
 
-/** The thing part, read by one reader: "a cup", "the cup", "your name", "Bigger". The article's meaning is taught. */
+/** The thing part, read by one reader: "a cup", "the cup", "a red cup", "your name", "Bigger". The article's meaning is
+ * taught. A word between the article and the kind is read only as a taught value ("Red is a color."), kept in values. */
 export type ThingRef =
-  | { readonly k: "any"; readonly name: string; readonly said: string }
-  | { readonly k: "known"; readonly name: string; readonly said: string }
-  | { readonly k: "one"; readonly name: string; readonly said: string }
+  | { readonly k: "any"; readonly name: string; readonly said: string; readonly values?: readonly string[] }
+  | { readonly k: "known"; readonly name: string; readonly said: string; readonly values?: readonly string[] }
+  | { readonly k: "one"; readonly name: string; readonly said: string; readonly values?: readonly string[] }
   | { readonly k: "your"; readonly prop: string; readonly said: string }
   | { readonly k: "named"; readonly name: string; readonly said: string }
   // room for a question inside a sentence ("What is first is always better": is(whatIs(first), "always better")):
@@ -135,6 +136,12 @@ export function readThingPart(m: Model, toks: readonly string[]): { ref: ThingRe
   if (art !== undefined || meansOneWord(m, w[0]!)) {
     if (w[1] === undefined) return null;
     const k = art === "any" ? "any" : art === "known" ? "known" : "one";
+    // "a red cup": taught values, then the kind. A word after them that is known but is not a kind or a thing ("a red on
+    // the table") means there is no kind after the value: read as before, so the value is the thing and is asked about
+    let i = 1;
+    while (w[i + 1] !== undefined && propertiesOfValue(m, w[i]!).length > 0) i++;
+    const n = w[i]!;
+    if (i > 1 && (m.kinds.has(n) || m.objects.has(n) || !knowsMeaning(m, n))) return { ref: { k, name: n, said: said(i + 1), values: w.slice(1, i) }, rest: toks.slice(i + 1) as string[] };
     return { ref: { k, name: w[1], said: said(2) }, rest: toks.slice(2) as string[] };
   }
   if (w[0] === PEOPLE.your) return w[1] === undefined ? null : { ref: { k: "your", prop: w[1], said: said(2) }, rest: toks.slice(2) as string[] };
