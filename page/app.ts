@@ -6,6 +6,13 @@ let page: Bigger | null = null, chat: Chat | null = null, busy = false;
 const status = (s: string) => { $("status").textContent = s; };
 const el = (tag: string, cls = "", txt = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
+const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+/** The steps window shows three steps at a time; more than three scroll inside it (keyboard and touch), three or fewer take only their own room. */
+function fitThree(ol: HTMLElement) {
+  const third = ol.children[2] as HTMLElement | undefined, more = ol.children.length > 3;
+  ol.style.maxHeight = more && third && third.offsetHeight ? `${third.offsetTop + third.offsetHeight + 4}px` : "";
+  if (more) { ol.tabIndex = 0; ol.setAttribute("aria-label", "Bigger's steps, scrollable"); }
+}
 
 /** The engine's own steps, as sentences. Only what run() returned: its trace, the ways it tried, and its notes. */
 const STEP: Record<string, string> = { question: "Is it a question?", "asks for": "What does it ask for?", about: "What is it about?", found: "What did I find?", answer: "My answer:" };
@@ -27,17 +34,18 @@ async function ask(q: string) {
   const u = el("div", "turn u"); u.append(el("div", "", q)); log.append(u);
   const b = el("div", "turn b"); const av = el("span", "av", "b"); const body = el("div", "body"); b.append(av, body); log.append(b);
   const think = el("details", "think") as HTMLDetailsElement; think.open = true; const sum = el("summary", "", "Thinking…"); const ol = el("ol"); think.append(sum, ol); body.append(think);
+  think.addEventListener("toggle", () => { if (think.open) fitThree(ol); });
   scroll();
-  await wait(60);
+  await frame();
   const t0 = performance.now(), before = chat.pad.model.links.length;
   let r: Ran | null = null, reply: string;
   try { r = chat.run(q); reply = text(r); } catch (e) { reply = "Error: " + (e as Error).message; }
   const ms = Math.round(performance.now() - t0), kept = chat.pad.model.links.length - before;
   const st = r ? steps(r) : [];
-  for (const s of st) { ol.append(el("li", "", s)); scroll(); await wait(380); }
+  for (const s of st) { ol.append(el("li", "", s)); sum.textContent = s; fitThree(ol); ol.scrollTop = ol.scrollHeight; scroll(); await frame(); }
   if (!st.length) ol.append(el("li", "", "No steps were recorded for this reply."));
   sum.textContent = `Thought in ${st.length} step${st.length === 1 ? "" : "s"} · ${ms} ms`;
-  think.open = false;
+  fitThree(ol); ol.scrollTop = 0;
   body.append(el("div", "ans", reply || "(Bigger said nothing)"));
   body.append(el("div", "meta", kept ? "Kept in this chat's notepad only. Gone when the chat closes." : "Kept: nothing"));
   scroll(); busy = false; syncGo();
