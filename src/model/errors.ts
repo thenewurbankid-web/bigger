@@ -5,6 +5,7 @@
  * only what it couldn't read. Three kinds: a missing or unclear input, no function for it, no way to say it back.
  */
 import { linksFrom, type Model } from "./model";
+import { newWordQuestion } from "./questions";
 import { ERROR_SAY as E, MISSING, type Missing } from "./words";
 
 export type StepError =
@@ -31,7 +32,13 @@ const bare = (l: string) => l.trim().replace(/[.?!]+$/, "");
 export function questionOf(m: Model, e: StepError, fallback: string): string {
   switch (e._tag) {
     case "UnknownWord": { const q = askWord(m, "thing"); return q === null ? fallback : `${fill(E.unknownWord, { w: e.word })} ${fill(E.whatIs, { Q: cap(q), x: e.word })}`; }
-    case "UnknownMeaning": { const q = askWord(m, "thing"); return q === null ? fallback : `${fill(E.unknownMeaning, { w: e.word })} ${fill(E.whatIs, { Q: cap(q), x: e.word })}`; }
+    case "UnknownMeaning": {
+      const q = askWord(m, "thing");
+      if (!e.word.includes(" ")) return q === null ? fallback : `${fill(E.unknownMeaning, { w: e.word })} ${fill(E.whatIs, { Q: cap(q), x: e.word })}`;
+      // a part of more than one word ("is called"): said in quotes, asked with the meaning question when it is taught
+      const x = fill(E.part, { w: e.word }), ask = newWordQuestion(m, x) ?? (q === null ? null : fill(E.whatIs, { Q: cap(q), x }));
+      return ask === null ? fallback : [fill(E.unknownPart, { w: x }), ask].join(" ");
+    }
     case "UnclearInput": return fill(E.unclear, { w: e.word, l: e.line.trim(), after: e.after });
     case "NoOpening": return fill(E.noOpen, { l: e.line.trim() });
     case "MissingInput": {

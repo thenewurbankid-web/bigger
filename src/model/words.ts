@@ -185,6 +185,8 @@ export type Missing = keyof typeof MISSING;
 export const ERROR_SAY = {
   unknownWord: "I don't know the word {w}.",
   unknownMeaning: "I know {w} is a word, but not what it means here.",
+  unknownPart: "I don't know what {w} means here, so I could not read this line.",
+  part: "\"{w}\"",
   unclear: "I could not read \"{w}\" in \"{l}\": after \"{after}\" I had no place for it. Can you say it another way?",
   noOpen: "I could not tell what \"{l}\" does: no word in it says whether it is a kind, a property or an action. Can you say it another way?",
   gapAfter: "{l} {q}?",

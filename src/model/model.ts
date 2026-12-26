@@ -226,9 +226,16 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a step that can't run: a typed error, made into a question by one path (errors.ts); nothing is stored
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
-    const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    if (!knowsMeaning(m, low)) return failed({ _tag: isWord(m, low) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
-    const raw = words(line), at = raw.findIndex((x) => x === w);
+    const old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
+    // the first part it can't read: a word before the one it stopped at, taken with no meaning and no "one" word before it (a
+    // guess; after "a" a new word is a thing being taught), is asked about first; right after an opening word it is asked with
+    // that word, as one part. The line as written says which part, no word named
+    const raw = words(line), stuck = raw.findIndex((x) => x === p.unknown[0]!);
+    const guess = raw.slice(0, stuck).findIndex((x, i) => !readsAlone(m, x.toLowerCase()) && !(i > 0 && meansOne(m, raw[i - 1]!.toLowerCase())));
+    const part = guess > 0 && opens(m, raw[guess - 1]!.toLowerCase()) !== undefined ? raw.slice(guess - 1, guess + 1).join(" ").toLowerCase() : null;
+    const w = part ?? (guess === 0 ? raw[0]!.toLowerCase() : guess > 0 ? raw[guess]! : p.unknown[0]!), low = w.toLowerCase(); // at the start a capital is only the start
+    if (part !== null || !knowsMeaning(m, low)) return failed({ _tag: part !== null || isWord(m, low) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
+    const at = raw.findIndex((x) => x === w);
     return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
   }
   if (p.open === null) return failed({ _tag: "NoOpening", kind: "input", line: typed }, SAY.dontKnow.replace("{w}", words(line).join(" ")));
@@ -401,6 +408,8 @@ const WORD_RELS = new Set(["isA", "letter", "phonic", "vowel sound", "together",
 /** Is this a word Bigger has met (the word list, or a word told before), whether or not it knows what it means? */
 export const isWord = (m: Model, w: string) => m.objects.has(`word ${w}`);
 export const knowsMeaning = (m: Model, w: string) => m.kinds.has(w) || m.properties.has(w) || m.values.has(w) || [...m.values.keys()].some((v) => v.toLowerCase() === w) || linksFrom(m, w).some((l) => !WORD_RELS.has(l.rel)) || m.objects.has(w);
+/** A word the chain reads by what it is taught to do, or by its meaning: an opening word, a "one" word, you, a known word. */
+const readsAlone = (m: Model, w: string) => opens(m, w) !== undefined || meansOne(m, w) || w === PEOPLE.you || w === PEOPLE.your || knowsMeaning(m, w) || knowsMeaning(m, singular(m, w));
 
 /** The value a thing's property is known to have: told, and its value link kept (with whether it is frozen). */
 export function valueOf(m: Model, of: string, prop: string): { value: string; sentence: string; frozen: boolean } | null {
