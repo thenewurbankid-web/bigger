@@ -1,5 +1,6 @@
 {
  "src/model/abilities.ts": 7,
+ "src/model/actions.ts": 41,
  "src/model/bigger.ts": 44,
  "src/model/bus.ts": 6,
  "src/model/chat.ts": 0,
