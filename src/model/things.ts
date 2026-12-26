@@ -3,7 +3,7 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -81,15 +81,29 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
   if (ins.length > 0) out.push(T.isIn.replace("{p}", list(ins, "and")));
   const partOf = [...new Set(from.filter((l) => l.rel === "partOf").map((l) => l.to))];
   if (partOf.length > 0) out.push(T.partOf.replace("{p}", list(partOf, "and")));
-  const has = [...new Set(from.filter((l) => l.rel === "has" && !l.many && !l.optional).map((l) => l.to))];
+  // each part said as its line taught it: "has a cell" with the word that means one, "has cells" without it. The same part
+  // taught both ways (one and more than one, joined by its taught plural) is said once, as more than one
+  const said = (ls: readonly Link[]) => { const by = new Map<string, string>(); for (const l of ls) { const w = asTaught(m, l); if (!by.has(l.to) || !w.startsWith(`${an(l.to)} `)) by.set(l.to, w); } return by; };
+  const hasLinks = from.filter((l) => l.rel === "has");
+  const hasSaid = said(hasLinks.filter((l) => !l.optional && !(l.many && l.to === PLACES.property)));
+  const has = [...hasSaid.keys()];
   // a kind that has properties (many) can have each property taught ("Color is a property."); a "can have" link names one
-  const anyProp = from.some((l) => l.rel === "has" && l.many && l.to === PLACES.property);
+  const anyProp = hasLinks.some((l) => l.many && l.to === PLACES.property);
   const taught = anyProp ? linksOfRel(m, "extends").filter((l) => l.rel === "extends" && l.to === PLACES.property && l.not !== true).map((l) => l.from) : [];
-  const canHave = [...new Set([...from.filter((l) => l.rel === "has" && l.optional && !l.many).map((l) => l.to), ...taught])].filter((p) => !has.includes(p));
+  const canSaid = said(hasLinks.filter((l) => l.optional && !l.many));
+  const canHave = [...new Set([...canSaid.keys(), ...taught])].filter((p) => !has.includes(p));
   const can = [...new Set(from.filter((l) => l.rel === "can" && !l.many && !l.optional && l.to !== PLACES.action).map((l) => l.to))];
-  const parts = [has.length > 0 ? T.has.replace("{l}", list(has.map((h) => `${an(h)} ${h}`), "and")) : "", canHave.length > 0 ? T.canHave.replace("{l}", list(canHave.map((h) => `${an(h)} ${h}`), "and")) : "", can.length > 0 ? T.can.replace("{l}", list(can, "and")) : ""].filter(Boolean);
+  const parts = [has.length > 0 ? T.has.replace("{l}", list(has.map((h) => hasSaid.get(h)!), "and")) : "", canHave.length > 0 ? T.canHave.replace("{l}", list(canHave.map((h) => canSaid.get(h) ?? `${an(h)} ${h}`), "and")) : "", can.length > 0 ? T.can.replace("{l}", list(can, "and")) : ""].filter(Boolean);
   if (parts.length > 0) out.push(`${cap(parts.join(", and "))}.`);
   return out;
+}
+
+/** A has link's part as its line said it: "a cell" when a word that means one came before it, else the word as written ("cells"). */
+function asTaught(m: Model, l: Link): string {
+  const ws = words(l.sentence).map((w) => w.toLowerCase());
+  let i = ws.length - 1;
+  while (i > 0 && singular(m, ws[i]!) !== l.to) i--;
+  return i < 1 || meansOne(m, ws[i - 1]!) ? `${an(l.to)} ${l.to}` : ws[i]!;
 }
 
 /** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
