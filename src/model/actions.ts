@@ -9,7 +9,7 @@ import { askWord, questionOf, type StepError } from "./errors";
 import { ancestors, knowsMeaning, linksFrom, linksOfRel, meansOne, store, words, type Model, type Said } from "./model";
 import { readThingPart, type ThingRef } from "./questions";
 import { step } from "./steps";
-import { ACTION_REL as R, ACTION_SAY as S, ACTION_SHAPE as SH, ACTION_WHEN, MISSING, PLACES, SAY, SAY_STEP, THING_SHAPE, WORD_KIND, type Missing } from "./words";
+import { ACTION_REL as R, ACTION_SAY as S, ACTION_SHAPE as SH, ACTION_WHEN, MISSING, PLACES, SAY, SAY_STEP, STEP_FN, THING_SHAPE, WORD_KIND, type Missing } from "./words";
 
 /** What an action word needs, in the taught order ("Put needs a person, a thing and a place."). */
 export interface Need { readonly asks: string | null; readonly kind: Missing }
@@ -47,7 +47,7 @@ export function readActionLine(m: Model, ws: readonly string[], line: string): S
   const s = line.trim();
   if (ws.length === 5 && SH.before.every((x, k) => ws[1 + k] === x) && meansOne(m, ws[3]!) && isNeed(ws[4])) {
     store(m, { from: ws[0]!, rel: R.marks, to: ws[4]!, sentence: s });
-    step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.marks), "actions.ts readActionLine");
+    step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.marks), STEP_FN.action.line);
     return learned(s);
   }
   if (ws.length < 4 || ws[1] !== SH.needs || !isAction(m, ws[0]!)) return null;
@@ -55,7 +55,7 @@ export function readActionLine(m: Model, ws: readonly string[], line: string): S
   const toks = ws.slice(2).map((w) => w.replace(/,$/, "")).filter((w) => w !== THING_SHAPE.and), needs: Missing[] = [];
   for (let i = 0; i < toks.length; i += 2) { const k = toks[i + 1]; if (!meansOne(m, toks[i]!) || !isNeed(k) || needs.includes(k)) return null; needs.push(k); }
   needs.forEach((k, i) => store(m, { from: ws[0]!, rel: R.needs, to: k, prop: String(i), sentence: s }));
-  step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.needs), "actions.ts readActionLine");
+  step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.needs), STEP_FN.action.line);
   return learned(s);
 }
 
@@ -138,17 +138,17 @@ export function learnSentence(m: Model, line: string): Said | null {
   const r = readSentence(m, line);
   if (r === null) return null;
   const s = line.trim(), none: Said = { learned: [], asks: null, says: [], couldNot: [], steps: 0 };
-  step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.action), "actions.ts readSentence");
+  step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.action), STEP_FN.action.sentence);
   switch (r.k) {
-    case "error": { step(SAY_STEP.failed.replace("{e}", r.error._tag), "errors.ts questionOf"); const q = questionOf(m, r.error, SAY.dontKnow.replace("{w}", s)); return r.error._tag === "UnclearInput" ? { ...none, couldNot: [q], error: r.error } : { ...none, asks: q, error: r.error }; }
+    case "error": { step(SAY_STEP.failed.replace("{e}", r.error._tag), STEP_FN.failed); const q = questionOf(m, r.error, SAY.dontKnow.replace("{w}", s)); return r.error._tag === "UnclearInput" ? { ...none, couldNot: [q], error: r.error } : { ...none, asks: q, error: r.error }; }
     case "notKind": return { ...none, couldNot: [S.notKind.replace("{x}", r.said).replace("{a}", an(r.need.kind)).replace("{k}", r.need.kind).replace("{l}", s.replace(/[.!?]$/, ""))] };
     case "missing": {
-      step(SAY_STEP.failed.replace("{e}", "MissingInput"), "actions.ts askFor");
+      step(SAY_STEP.failed.replace("{e}", "MissingInput"), STEP_FN.action.askFor);
       if (r.ask === null) return { ...none, couldNot: [S.cantAsk.replace("{l}", s).replace(/\{n\}/g, r.need.kind).replace("{a}", an(r.need.kind))] };
       return { ...none, asks: r.ask, error: { _tag: "MissingInput", kind: "input", line: s, missing: r.need.kind, where: "after" } };
     }
     case "event": {
-      step(S.parts.replace("{a}", r.event.action).replace("{l}", r.filled.map((p) => S.part.replace("{q}", p.need.asks ?? p.need.kind).replace("{x}", p.marker !== null ? `${p.marker} ${p.said}` : p.said)).join("")), "actions.ts readSentence");
+      step(S.parts.replace("{a}", r.event.action).replace("{l}", r.filled.map((p) => S.part.replace("{q}", p.need.asks ?? p.need.kind).replace("{x}", p.marker !== null ? `${p.marker} ${p.said}` : p.said)).join("")), STEP_FN.action.sentence);
       const id = `${R.event} ${linksOfRel(m, R.does).length + 1}`;
       store(m, { from: id, rel: R.does, to: r.event.action, sentence: s });
       for (const p of r.filled) {
