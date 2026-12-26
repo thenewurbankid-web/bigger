@@ -21,7 +21,7 @@ import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, type Place } from "./words";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -85,6 +85,8 @@ export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from
 const canon = (m: Model, w: string) => linked(m, w, "like") ?? w;
 export const opens = (m: Model, w: string): Place | undefined => linked(m, canon(m, w), "opens") as Place | undefined;
 export const meansOne = (m: Model, w: string) => linked(m, w, "means") === SHAPES.one;
+/** A kind kept before its meaning was taught: it has the "not known yet" link and nothing above it. */
+export const meaningNotKnown = (m: Model, k: string) => ancestors(m, k).length === 0 && linksFrom(m, k).some((l) => l.rel === MEANING.rel && l.to === MEANING.notKnown);
 export const singular = (m: Model, w: string) => linked(m, w, "plural") ?? w;
 const isPlural = (m: Model, w: string) => linked(m, w, "plural") !== undefined;
 export const words = (line: string) => line.trim().replace(/[.?!]$/, "").split(/\s+/).filter(Boolean);
@@ -250,15 +252,20 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (p.about.owner && p.prop !== null) return failed({ _tag: "CannotPlace", kind: "input", line: typed, what: words(line).slice(-2).join(" ") }, "", true);
   if (slot === "extends") {
     // "You are a thing." / "A robot is a thing.": a kind, made as a class extending the parent
-    const parent = m.kinds.get(p.filler.word);
-    if (parent === undefined) { const q = newWordQuestion(m, p.filler.word); return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", p.filler.word)], error: { _tag: "UnknownMeaning", kind: "input", word: p.filler.word } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: p.filler.word } }); }
-    const name = p.about.word;
+    const name = p.about.word, k = p.filler.word;
+    // a kind named before its meaning is taught: kept as a kind under the root, its meaning not known yet; the doubt is asked.
+    // Only for a thing with nothing above it yet: a second kind above it would not be read by the lookups, so that still only asks
+    const base = m.kinds.get(ROOT), q = m.kinds.has(k) ? null : newWordQuestion(m, k);
+    if (!m.kinds.has(k) && (q === null || base === undefined || ancestors(m, name).length > 0)) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: { _tag: "UnknownMeaning", kind: "input", word: k } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: k } });
+    if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base!)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
+    const parent = m.kinds.get(k)!;
     // a kind gets its class; a particular thing is an object of its kind's class. You (Bigger) also gets a class of its own,
-    // since what you are taught you can do goes on it
+    // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
+    if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
     if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
     store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
-    return done([SAY.learned.replace("{s}", s)]);
+    return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
   if (!m.kinds.has(p.about.word)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
