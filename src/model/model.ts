@@ -183,6 +183,19 @@ function equalsTurned(m: Model, ws: readonly string[], raw: readonly string[]): 
   const v = value[0]!, low = v.toLowerCase(); // at the start a capital is only the start, unless it is a told value ("Bigger")
   return `${cap(ws[n - 2]!)} ${ws[n - 1]} ${ws[n - 3]} ${m.values.has(v) || !m.objects.has(`word ${low}`) ? v : low}.`;
 }
+/** An article taught to mean one already known ("The means one you already know about."), then a kind (or one word) and the
+ * word that opens it: the line is about one thing, never every one of the kind. Exactly one thing of that kind or a kind under
+ * it known: told is the line with that thing named. None or several: told is null, nothing is stored and Bigger asks which one. */
+function theOne(m: Model, line: string, ws: readonly string[], raw: readonly string[]): { readonly x: string; readonly told: string | null } | null {
+  if (ws.length < 3 || linked(m, ws[0]!, ARTICLE.rel) !== ARTICLE.known) return null;
+  const k = ws.findIndex((w, i) => i >= 2 && opens(m, w) !== undefined);
+  if (k < 0) return null;
+  const x = [...ws.slice(1, k - 1), singular(m, ws[k - 1]!)].join(" ");
+  if (k > 2 && !m.kinds.has(x)) return null;
+  const K = m.kinds.get(x), under = K === undefined ? [] : [...m.kinds].filter(([, C]) => C === K || C.prototype instanceof K).map(([n]) => n);
+  const ones = [...new Set(under.flatMap((n) => m.ofKind.get(n) ?? []))];
+  return { x, told: ones.length === 1 ? [ones[0]!, ...raw.slice(k)].join(" ") + (line.trim().match(/[.?!]$/)?.[0] ?? "") : null };
+}
 function learnLine(m: Model, line: string, typed: string = line): Said {
   if (m.waiting.length > 0 && isAnswer(line)) return answer(m, line);
   const ws = words(line).map((w) => w.toLowerCase());
@@ -197,6 +210,13 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // "To ask for a thing, use what.", "To ask if something is true, put is first and end with ?.": the asking lessons
   const asking = readAskingLine(ws, line);
   if (asking !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.asking), STEP_FN.asking); store(m, asking); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
+  // "The X is ...": one known thing, read before any reader can store it as a fact about every X
+  const one = typed === line ? theOne(m, line, ws, words(line)) : null;
+  if (one !== null) {
+    if (one.told === null) return { learned: [], asks: QA_SAY.whichOne.replace("{x}", one.x), says: [], couldNot: [], steps: 0 };
+    const r = learnLine(m, one.told), was = SAY.learned.replace("{s}", one.told.trim());
+    return { ...r, learned: r.learned.map((l) => (l === was ? SAY.learned.replace("{s}", line.trim()) : l)) };
+  }
   // a question inside a sentence: kept as a rule ("What is first is always better."); a state the rule looks up
   const nested = readNestedRule(m, typed) ?? readStateLine(m, typed) ?? readThingList(m, typed);
   if (nested !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.rule), STEP_FN.rule); return nested; }
@@ -231,14 +251,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (p.about === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "before" }, SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
   if (p.filler === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "after" }, SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
   const s = typed.trim();
-  // an article taught to mean one already known: the line is about one thing, never every one of the kind. Exactly one thing of the
-  // kind or a kind under it known: the line is read as if that thing were named; none or several: nothing is stored, and Bigger asks which one
-  if (p.about.known !== undefined && typed === line) {
-    const K = m.kinds.get(p.about.word), under = K === undefined ? [] : [...m.kinds].filter(([, C]) => C === K || C.prototype instanceof K).map(([k]) => k);
-    const ones = [...new Set(under.flatMap((k) => m.ofKind.get(k) ?? []))], raw = words(line), at = raw.findIndex((x, i) => x === p.about!.known && raw[i + 1] !== undefined && singular(m, raw[i + 1]!.toLowerCase()) === p.about!.word);
-    if (ones.length !== 1 || at < 0) return done([], { asks: QA_SAY.whichOne.replace("{x}", p.about.word) });
-    return learnLine(m, [...raw.slice(0, at), ones[0]!, ...raw.slice(at + 2)].join(" "), line);
-  }
+  // a "the X" line theOne did not read (a phrase that is not a kind): never stored as a fact about every X
+  if (p.about.known !== undefined) return done([], { asks: QA_SAY.whichOne.replace("{x}", p.about.word) });
   const slot = SLOT_OF[p.open.place];
   // "Your name is Bigger.": a value told about one thing
   if (p.about.owner && p.prop !== null && slot === "extends" && !p.filler.one) {

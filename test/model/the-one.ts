@@ -37,6 +37,30 @@ const two = b.model.links.length;
 is(b, "The blick is a thing.", "Which blick do you mean?");
 check("nothing stored with two blicks", b.model.links.length === two);
 
+log.push("== every reader: a the-line is read once, before any reader stores it");
+const c = loadFrozen(); for (const l of PAGE_LESSONS) c.run(l);
+const c0 = c.model.links.length;
+is(c, "The glim is a part of space.", "Which glim do you mean?"); // no glim known: the things lesson reader never sees it
+is(c, "A glim is an object.", "Learned: A glim is an object.");
+is(c, "The glim is a part of space.", "Which glim do you mean?");
+is(c, "The glim is in space.", "Which glim do you mean?");
+is(c, "The glim is a list of letters.", "Which glim do you mean?"); // the list reader
+is(c, "Glims means more than one glim.", "Learned: Glims means more than one glim.");
+is(c, "The glims are in space.", "Which glim do you mean?");
+check("nothing about every glim from a the-line", !links(c).some((l) => l.startsWith("glim ") && !l.endsWith(" object")) && c.model.links.length === c0 + 2, links(c).slice(c0).join("; "));
+is(c, "Pell is a glim.", "Learned: Pell is a glim.");
+// one glim known: the line reads as if pell were named (a twin brain is told the line with pell), and nothing is stored about every glim
+const twin = loadFrozen(); for (const l of PAGE_LESSONS) twin.run(l); for (const l of ["A glim is an object.", "Pell is a glim."]) twin.run(l);
+for (const [the, named] of [["The glim is a part of space.", "Pell is a part of space."], ["The glim is in space.", "Pell is in space."]] as const) {
+  const t = say(c, the), n = say(twin, named);
+  check(`${the} reads as ${named}`, t.replace(the, named) === n && !links(c).some((l) => l.startsWith("glim ") && !l.endsWith(" object")), `${t} | ${n}`);
+}
+is(c, "A trop is a glim.", "Learned: A trop is a glim.");
+is(c, "Kev is a trop.", "Learned: Kev is a trop.");
+const c1 = c.model.links.length;
+is(c, "The glim is in space.", "Which glim do you mean?"); // pell and kev are both glims
+check("nothing stored with two glims", c.model.links.length === c1);
+
 log.push("== in a chat: the same, on the notepad");
 const brain = loadFrozen(); for (const l of PAGE_LESSONS) brain.run(l);
 const chat = new Chat(brain);
