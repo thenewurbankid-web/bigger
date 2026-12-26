@@ -154,6 +154,9 @@ export function learnSentence(m: Model, line: string): Said | null {
       for (const p of r.filled) {
         store(m, { from: id, rel: R.part, to: p.name, prop: p.need.kind, sentence: s });
         if (p.marker !== null) store(m, { from: id, rel: R.markedBy, to: p.marker.toLowerCase(), prop: p.need.kind, sentence: s });
+        // "a red cup": the taught value is kept with the event, for its part, not dropped
+        const { values = [] } = p.ref as { values?: readonly string[] }; // only "a", "the" and "one" parts have values
+        for (const v of values) store(m, { from: id, rel: R.value, to: v.toLowerCase(), prop: p.need.kind, sentence: s });
       }
       return learned(s);
     }

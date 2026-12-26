@@ -302,8 +302,9 @@ export const SAY_STEP = {
 /** Action words with needs (R6, actions.ts). The line shapes: "Put needs a person, a thing and a place." and
  * "On comes before a place." Which word is an action, what it needs and which word marks a part come only from lines. */
 export const ACTION_SHAPE = { needs: "needs", before: ["comes", "before"] } as const;
-/** The links an action line and a told event are kept as. An event is "event 1", "event 2" ... in the order told. */
-export const ACTION_REL = { needs: "needs", marks: "marks", does: "does", part: "part", markedBy: "markedBy", event: "event" } as const;
+/** The links an action line and a told event are kept as. An event is "event 1", "event 2" ... in the order told. A
+ * value said in a part ("a red cup") is kept with the event, for that part (value, prop thing). */
+export const ACTION_REL = { needs: "needs", marks: "marks", does: "does", part: "part", markedBy: "markedBy", value: "value", event: "event" } as const;
 /** When a told event happened: a told story line says what happened before. Tense is not read yet. */
 export const ACTION_WHEN = { before: "before", now: "now" } as const;
 export const ACTION_SAY = {
