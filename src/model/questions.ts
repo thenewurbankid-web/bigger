@@ -9,7 +9,8 @@ import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
-import { SAY_STEP, STEP_FN } from "./words";
+import { MEANS, SAY_STEP, STEP_FN } from "./words";
+import { meaningsOf, tellParts } from "./means";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
@@ -41,6 +42,8 @@ export function readQaLine(m: Model, line: string): Said | null {
     // "Is means one thing.": only a word that opens a place is a number word ("Things means more than one thing." is a plural)
     if ((name === "meansOneThing" || name === "meansMore") && opens(m, c[0]!) === undefined) continue;
     const link: Omit<Link, "sentence"> | null = (() => {
+      // '"A word means a thing." gives its meaning.': the telling shape of the Means lesson (means.ts)
+      if (shape === QA_SHAPES.shapeGives) return tellParts(c[0]!) === null ? null : { from: c[1]!, rel: MEANS.tells, to: c[0]! };
       switch (name) {
         case "asksForMissing": kindOn(m, c[0]!); return { from: c[0]!, rel: "asksFor", to: MISSING };
         case "endsWith": return { from: c[0]!, rel: "endsWith", to: c[1]! };
@@ -73,6 +76,7 @@ export function readQaLine(m: Model, line: string): Said | null {
         case "oneKnown": return { from: c[0]!, rel: "article", to: "known" };
         case "isSays": return { from: c[0]!, rel: "says", to: "what a thing is" };
         case "isASays": return { from: `${c[0]} ${c[1]}`, rel: "says", to: "kind" };
+        default: return null;
       }
     })();
     if (link === null) return null;
@@ -179,12 +183,17 @@ export function answerQuestion(m: Model, line: string): Said {
   const asksFor = shaped !== undefined ? shaped.sh.asks : part!.asks;
   put("asks", asksFor);
   const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
+  // an answer found: the found step (unless the lookup said its own), then the answer
+  const given = (d: string, found = true): Said => { if (found) put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; };
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
+    // "What does big mean?": the meanings told by the shape that gives what this question asks for (means.ts)
+    const meant = meaningsOf(m, shaped.sh.asks, about.toLowerCase());
+    if (meant !== null) { trace.push(Q.step.found.replace("{v}", meant)); step(SAY_STEP.question.found.replace("{v}", meant.replace(/\.$/, "")), STEP_FN.meaningAnswer); return given(meant, false); }
     const d = describe(m, about.toLowerCase());
     if (d.startsWith("I don't know")) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   // the number word after the asking word ("what is" one thing, "what are" more than one), taught; then the thing part
   // the number word counts only where it is taught to sit: "Is and are come after what."
@@ -221,7 +230,7 @@ export function answerQuestion(m: Model, line: string): Said {
     // a kind kept before its meaning was taught is asked about the same way: nothing is made from the empty kind
     if (!plural && !goes && (!m.kinds.has(low) || meaningNotKnown(m, low)) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", m.kinds.has(low) ? SAY_STEP.found.notKnownYet.replace("{v}", name) : `"${name}" is a new word`); return notSure(trace, q); } }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
-    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; }
+    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); return given(d); }
   }
   if (asksFor === "thing") {
     // a thing part the reader can't take whole ("can you do"): the older lookup, said in the trace
@@ -238,7 +247,7 @@ export function answerQuestion(m: Model, line: string): Said {
     }
     const d = whatIs(m, thing.ref, t);
     if (d === null) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   return missing(null);
 }

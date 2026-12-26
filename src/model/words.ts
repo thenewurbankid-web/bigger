@@ -31,6 +31,10 @@ export const SHAPES = {
  * link saying its meaning is not known yet. A later line about it fills the same kind. */
 export const MEANING = { rel: "meaning", notKnown: "not known yet" } as const;
 
+/** A word told with its meaning ("Big means large."): kept as a link of this rel, read by the telling shape a lesson
+ * teaches ('"A word means a thing." gives its meaning.', kept as a link of the tells rel). */
+export const MEANS = { rel: "means", tells: "tellShape" } as const;
+
 /** The kind a told value is ("Bigger"): set up in code, so a value has a class before any lesson. Taught lines say what it is made of. */
 export const WORD_KIND = "word";
 
@@ -227,6 +231,7 @@ export const QA_SHAPES = {
   asksFor: "{x} asks for a {x}",
   atStart: "{x} at the start asks if something is true",
   shapeAsks: "{q} asks for its {x}",
+  shapeGives: "{q} gives its {x}",
   gives: "an {x} gives what is missing",
   meansTrue: "{x} means it is true",
   meansNotTrue: "{x} means it is not true",
@@ -289,8 +294,9 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", meaning: "a line that tells what a word means", madeOf: "a line about what a kind is made of" },
   nothing: "nothing", none: "none",
+  meaning: "I kept {x} as a new word: I don't know what it means yet, so I ask once.",
   found: { notKnownYet: "the meaning of \"{v}\" is not known yet", lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
   answer: { missing: "missing", given: "given" },
   chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
@@ -303,7 +309,7 @@ export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
   qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
-  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
+  things: "things.ts readThingsLine", meaning: "means.ts readMeaningLine", meaningAnswer: "means.ts meaningsOf", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
   question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
 } as const;
 
@@ -330,5 +336,8 @@ export const GEN = {
   thing: "new {K}({h}) /* {x} */", text: "new {W}({v})",
   things: "const {c}: {K}[] = [{l}]; // {n} learned{s}{p}", shown: ", {n} shown",
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
+  meaning: "const {a} = (w: {W}): {W} | undefined => meanings.get(w.text)?.(); // atom, linked by: {s}",
+  meaningOf: "const {f} = (): {W} => new {W}({v}); // {s}", meaningFn: "meaningOf{K}",
+  meanings: "const meanings = new Map<string, () => {W}>([{l}]);", meaningPair: "[{w}, {f}]",
   end: "export {};",
 } as const;
