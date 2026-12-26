@@ -12,11 +12,13 @@ import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
-import { describe, isAsked, pathTo, readThingsLine } from "./things";
+import { describe, isAsked, pathTo, readNamesJoined, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
+import { joins, kept, readJoined, readJoinLine } from "./join";
+import { readThereLine } from "./count";
 import { step } from "./steps";
-import { SAY_STEP, STEP_FN } from "./words";
+import { COUNT_REL, JOIN, SAY_STEP, STEP_FN } from "./words";
 import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
@@ -31,6 +33,7 @@ type Kind = new (has?: { readonly name?: string }) => Thing;
 export interface Link {
   readonly from: string; readonly rel: string; readonly to: string; readonly sentence: string;
   readonly not?: boolean; readonly optional?: boolean; readonly many?: boolean;
+  readonly count?: number; // rel "item": how many of the kind the list said ("two plates" -> 2)
   readonly prop?: string; // rel "value": the property it is the value of ("sh" -value-> "/sh/", prop sound)
   readonly kindLine?: KindLine; // rel "rule": a taught rule of a kind, kept as read
   readonly frozen?: boolean; // part of the frozen brain (frozen.ts): ordinary teaching can't go against it
@@ -183,6 +186,10 @@ function equalsTurned(m: Model, ws: readonly string[], raw: readonly string[]): 
   const v = value[0]!, low = v.toLowerCase(); // at the start a capital is only the start, unless it is a told value ("Bigger")
   return `${cap(ws[n - 2]!)} ${ws[n - 1]} ${ws[n - 3]} ${m.values.has(v) || !m.objects.has(`word ${low}`) ? v : low}.`;
 }
+/** A word with no meaning here: a known word ("UnknownMeaning") or not even a word yet. */
+export const unknownWord = (m: Model, w: string): StepError => ({ _tag: m.objects.has(`word ${w.toLowerCase()}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w });
+/** A thing missing from the line: after its last word ("You are a"), or before it. */
+export const missingThing = (line: string, after: boolean): StepError => ({ _tag: "MissingInput", kind: "input", line, missing: "thing", where: after ? "after" : "before" });
 function learnLine(m: Model, line: string, typed: string = line): Said {
   if (m.waiting.length > 0 && isAnswer(line)) return answer(m, line);
   const ws = words(line).map((w) => w.toLowerCase());
@@ -191,6 +198,11 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // the question lesson: "A question ends with "?".", "What asks about a thing.", "Is means one thing." ...
   const qa = readQaLine(m, line);
   if (qa !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.qa), STEP_FN.qa); return qa; }
+  // "And joins things.", "And joins sentences.": a joining word; "Are there asks if things are.": what may end a count
+  const join = readJoinLine(m, line);
+  if (join !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.join), STEP_FN.join); return join; }
+  const there = readThereLine(m, line);
+  if (there !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.there), STEP_FN.there); return there; }
   // the word lines: what a word does (the starting set reads these four shapes)
   const word = readWordLine(ws, line);
   if (word !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.word), STEP_FN.word); store(m, word); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
@@ -203,6 +215,16 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
   if (opens(m, ws[0] ?? "") !== undefined || ws[0] === ASK.what || linksOfRel(m, "askWith").some((l) => l.to === ws[0]))
     return { learned: [], asks: null, says: [], couldNot: [ERROR_SAY.looksLikeQuestion.replace("{l}", line.trim())], steps: 0, error: { _tag: "LooksLikeQuestion", kind: "input", line: typed } };
+  // "GZA and RZA are rappers.": "and" joins things first; when that reading can't keep it, "and" joining sentences is
+  // tried, and when neither keeps it, the question of the things reading is asked (never about a part that is a name)
+  const names = readNamesJoined(m, line, (t, l) => learnLine(t, l, line));
+  if (names !== null && kept(names)) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.things), STEP_FN.names); return names; }
+  if (names !== null) {
+    const jw = words(line).find((w) => joins(m, w, JOIN.sentences));
+    if (jw !== undefined) step(SAY_STEP.joinedThingsNot.replace("{j}", jw), STEP_FN.names);
+    const joined = jw === undefined ? null : readJoined(m, line, (t, l) => learnLine(t, l));
+    return joined !== null && kept(joined) ? joined : names;
+  }
   // the things lesson: "Every object is in space.", "A place is a part of space.", "Color, size and shape are properties."
   const thing = readThingsLine(m, ws, words(line), line, (l) => learnLine(m, l, line));
   if (thing !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.things), STEP_FN.things); return thing; }
@@ -215,6 +237,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a rule of a kind ("A word has at least one vowel sound."): read by the concept reader, kept as a link
   const kl = readKindLine(line, pluralsOf(m), (w) => isProperty(m, w));
   const ruled = kl !== null ? (store(m, { from: kl.k === "rule" ? kl.rule.kind : kl.k === "asks" ? kl.kind : kl.valueKind, rel: "rule", to: kl.k, sentence: line.trim(), kindLine: kl }), true) : false;
+  // "A bowl is an object and a spoon is an object.": sentences joined by a taught joining word, all kept or none
+  const joined = ruled ? null : readJoined(m, line, (t, l) => learnLine(t, l));
+  if (joined !== null) return joined;
   const { payload: p, steps } = runChain(m, line.trim());
   step(SAY_STEP.chain.replace("{a}", p.about?.word ?? SAY_STEP.nothing).replace("{o}", p.open?.place ?? SAY_STEP.none).replace("{f}", p.filler?.word ?? SAY_STEP.nothing), STEP_FN.chain);
   const done = (learned: string[], extra: Partial<Said> = {}): Said => ({ learned, asks: null, says: [], couldNot: [], steps, ...extra });
@@ -223,13 +248,13 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    if (!knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
+    if (!knowsMeaning(m, low)) return failed(unknownWord(m, w), old);
     const raw = words(line), at = raw.findIndex((x) => x === w);
     return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
   }
   if (p.open === null) return failed({ _tag: "NoOpening", kind: "input", line: typed }, SAY.dontKnow.replace("{w}", words(line).join(" ")));
-  if (p.about === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "before" }, SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
-  if (p.filler === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "after" }, SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
+  if (p.about === null) return failed(missingThing(typed, false), SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
+  if (p.filler === null) return failed(missingThing(typed, true), SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
   const s = typed.trim();
   const slot = SLOT_OF[p.open.place];
   // "Your name is Bigger.": a value told about one thing
@@ -277,7 +302,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
     if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
-    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
+    // a thing already of a narrower kind stays one ("RZA is a rapper." then "RZA is a person.")
+    if (!p.about.kind) { const K = m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!, had = m.objects.get(name); if (!(had instanceof K)) m.objects.set(name, new K()); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
     store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
     const q2 = q ?? (named === undefined ? null : newWordQuestion(m, named));
     return done([SAY.learned.replace("{s}", s)], q2 === null ? {} : { asks: q2 });
@@ -348,7 +374,20 @@ export function sentenceOf(m: Model, q: Question): string {
     : (q.negative ? SAY.isNotValue : SAY.isValue).replace("{V}", cap(q.value)).replace("{T}", t).replace("{p}", q.prop);
 }
 /** Everything it extends, nearest first. */
-export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = linked(m, w, "extends"); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
+/** A thing as it was written in the line that told its kind ("Anna is a person." -> Anna). */
+export const asWritten = (m: Model, x: string) => {
+  const l = linksFrom(m, x).find((k) => k.rel === COUNT_REL.extends && k.not !== true);
+  return l?.sentence.replace(/[.!?]$/, "").split(/\s+/).find((w) => w.toLowerCase() === x) ?? x;
+};
+/** The kind a thing was told first; for a thing told a narrower kind after it ("GZA is a person." then "GZA is a
+ * rapper.", with "A rapper is a person."), the told kind that has every other told kind above it. Kinds read as before. */
+const kindAbove = (m: Model, w: string): string | undefined => {
+  const first = linked(m, w, COUNT_REL.extends);
+  if (first === undefined || m.kinds.has(w) || !m.objects.has(w)) return first;
+  const ups = linksFrom(m, w).filter((l) => l.rel === COUNT_REL.extends && l.not !== true).map((l) => l.to);
+  return ups.find((u) => ups.every((o) => o === u || ancestors(m, u).includes(o))) ?? first;
+};
+export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = kindAbove(m, w); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
 /** What it knows that bears on "is P a property of X": the lines that say things of its kind have it, or have properties. */
 function reasons(m: Model, of: string, prop: string): string[] {
   const up = ancestors(m, of);

@@ -196,9 +196,15 @@ export const ERROR_SAY = {
 
 /** The things lesson's line shapes: "Every K is in X.", "A K is a part of X.",
  * "A, B and C are Ps." The words a reader looks for; what the kinds and properties are comes only from the lines. */
-export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", and: "and", anything: "anything you can talk about" } as const;
+export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", and: "and", anything: "anything you can talk about", are: "are", is: "is", oneLine: "{X} {v} {a} {k}." } as const;
+/** "A name starts with a capital letter." (BIGA-312): once taught, a word with no meaning is a name only when it starts
+ * with a capital letter, so "GZA and blorp are rappers." asks about "blorp". The whole line, word by word. */
+export const NAME_LINE = { line: "a name starts with a capital letter", from: "name", rel: "startsWith", to: "capital letter" } as const;
 export const THING_SAY = {
   isA: "{A} {x} is {a} {k}",
+  namedIs: "{X} is {a} {k}",
+  knowThat: "I know that {r}.",
+  andSo: ", and ",
   andIs: "{a} {x} is {b} {k}",
   isIn: "It is in {p}.",
   partOf: "It is a part of {p}.",
@@ -280,7 +286,7 @@ export const RULE_SAY = {
 } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
-export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", namedPos: "{x} is {p}.", arePos: "{T} {x} are {p}.", the: "The", then: "{a}. {b}", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
 
 /** The thinking steps, as sentences (steps.ts). */
 export const SAY_STEP = {
@@ -289,7 +295,9 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  readers: { join: "a line about a joining word", there: "a line about what ends a counting question", qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  joined: "\"{j}\" joins sentences, so I read each part on a copy first: {l}", joinedOk: "Every part can be read, so I keep them all.", joinedNot: "\"{h}\" can't be read, so I keep none of them.",
+  joinedThings: "\"{j}\" joins things, so I read each name as one {k} on a copy first: {l}", joinedThingsNot: "It can't be read as things joined, so I try \"{j}\" joining sentences.",
   nothing: "nothing", none: "none",
   found: { notKnownYet: "the meaning of \"{v}\" is not known yet", lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
   answer: { missing: "missing", given: "given" },
@@ -302,7 +310,7 @@ export const SAY_STEP = {
 export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
-  qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
+  join: "join.ts readJoinLine", joined: "join.ts readJoined", names: "things.ts readNamesJoined", there: "count.ts readThereLine", qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
   things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
   question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
 } as const;
@@ -332,3 +340,29 @@ export const GEN = {
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   end: "export {};",
 } as const;
+
+/** Counting (R7, count.ts). The rels it reads: a kind's things in order ("Two comes after one."), and a plural.
+ * Which question part counts, the numbers and their order come only from lines. */
+export const COUNT_REL = { after: "comesAfter", extends: "extends", plural: "plural", item: "item", asksIf: "asksIf" } as const;
+/** "Are there asks if things are.": the words that may end a counting question ("How many plates are there?"). */
+export const COUNT_SHAPE = { there: "{x} {x} asks if things are", thingsAre: "things are" } as const;
+export const COUNT_SAY = {
+  answer: "{N}: {l}.",
+  counted: "{N}.",
+  notListed: "{D}. The {x} are not in the list.",
+  mixed: "{D}. I know {l}, and the list said {n} {x}, but not if they are the same ones.",
+  foundListed: "{n} {x} in the list said last",
+  foundMixed: "{l}, and {n} {x} in the list",
+  none: "{D} of any {x}.",
+  tooMany: "{D}. I know more {x} than I can count: I can count only up to {n}.",
+  meanPlural: "Do you mean {p}?",
+  found: "{n} {x}: {l}",
+  foundNone: "no {x}",
+  foundTooMany: "more {x} than my numbers",
+  notPlural: "\"{x}\" is not more than one",
+  notOne: "the rest is not one plural",
+  newWord: "\"{x}\" is a new word",
+} as const;
+
+/** Joining words (1.4, join.ts). "And joins things." / "And joins sentences.": which word joins comes only from these lines. */
+export const JOIN = { shape: "{x} joins {w}", rel: "joins", things: "things", sentences: "sentences" } as const;
