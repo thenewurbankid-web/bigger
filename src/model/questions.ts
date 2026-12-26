@@ -7,7 +7,9 @@ import { ask, linksFrom, makeKind, opens, singular, store, valueOf, words, type 
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
+import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
+import { SAY_STEP, STEP_FN } from "./words";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
@@ -155,7 +157,7 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
 
 /** The five steps: 1 is it a question, 2 the question part, 3 the thing part, 4 look it up, 5 answer. */
 export function answerQuestion(m: Model, line: string): Said {
-  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => trace.push(Q.step[k].replace("{v}", v));
+  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), STEP_FN.question[k]); };
   const mark = one(m, QUESTION, "endsWith");
   if (!can(m, "answer")) { put("question", "I can't answer yet: \"You can answer.\" is not taught"); return { learned: [], asks: null, says: [], couldNot: [Q.cantAnswer.replace("{l}", line.trim())], steps: 0, trace }; }
   if (mark === undefined || one(m, QUESTION, "asksFor") === undefined) { put("question", "I don't know what a question is"); return { learned: [], asks: null, says: [], couldNot: [Q.noQuestion.replace("{l}", line.trim())], steps: 0, trace }; }
@@ -177,12 +179,12 @@ export function answerQuestion(m: Model, line: string): Said {
   const asksFor = shaped !== undefined ? shaped.sh.asks : part!.asks;
   put("asks", asksFor);
   const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
-  const missing = (know: string | null): Said => { put("found", "nothing"); put("answer", "missing"); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
+  const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
     const d = describe(m, about.toLowerCase());
     if (d.startsWith("I don't know")) return missing(null);
-    put("found", d); put("answer", "given"); return say(trace, d).said;
+    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
   }
   // the number word after the asking word ("what is" one thing, "what are" more than one), taught; then the thing part
   // the number word counts only where it is taught to sit: "Is and are come after what."
@@ -198,12 +200,12 @@ export function answerQuestion(m: Model, line: string): Said {
     if (tr === null) {
       // "Is the cup better?": a rule whose condition is looked up now
       const byList = listTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
-      if (byList !== null) { put("found", "the list said last"); put("answer", "given"); return say(trace, byList).said; }
+      if (byList !== null) { put("found", SAY_STEP.found.lastList.replace("{v}", byList)); put("answer", byList.startsWith(dont ?? "\u0000") ? SAY_STEP.answer.missing : SAY_STEP.answer.given); return say(trace, byList).said; }
       const byRule = ruleTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", dont ?? Q.noAnswerWord);
-      if (byRule !== null) { put("found", "a rule"); put("answer", byRule.startsWith(dont ?? "\u0000") ? "missing" : TRUE); return say(trace, byRule).said; }
+      if (byRule !== null) { put("found", SAY_STEP.found.rule.replace("{v}", byRule)); put("answer", byRule.startsWith(dont ?? "\u0000") ? SAY_STEP.answer.missing : TRUE); return say(trace, byRule).said; }
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);
-      if (!r.startsWith("I don't know")) { put("found", `${r} (by the older lookup)`); put("answer", "given"); return say(trace, r).said; }
+      if (!r.startsWith("I don't know")) { put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said; }
       put("found", "the rest is not one thing"); return notSure(trace, Q.notOneThing.replace("{x}", rest.join(" ")));
     }
     if (tr.truth === null) return missing(tr.know);
@@ -218,7 +220,7 @@ export function answerQuestion(m: Model, line: string): Said {
     // a word it doesn't know, as one thing or as a plural ("What are cups?" with no plural line): its own question
     if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
-    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", "given"); return say(trace, d).said; }
+    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; }
   }
   if (asksFor === "thing") {
     // a thing part the reader can't take whole ("can you do"): the older lookup, said in the trace
@@ -231,11 +233,11 @@ export function answerQuestion(m: Model, line: string): Said {
         const text = ends ? Q.notOneThing.replace("{x}", rest.join(" ")) : Q.notQuestionLeft.replace("{l}", t).replace("{r}", thing.rest.join(" ")).replace("{x}", thing.ref.said);
         return { learned: [], asks: null, says: [], couldNot: [text], steps: 0, trace, error: { _tag: "NotAQuestion", kind: "input", line: t } };
       }
-      put("found", `${r} (by the older lookup)`); put("answer", "given"); return say(trace, r).said;
+      put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said;
     }
     const d = whatIs(m, thing.ref, t);
     if (d === null) return missing(null);
-    put("found", d); put("answer", "given"); return say(trace, d).said;
+    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
   }
   return missing(null);
 }

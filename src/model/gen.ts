@@ -1,0 +1,71 @@
+/**
+ * The code underneath what Bigger learned: generated from the model by fixed rules, never by hand. Each class and field
+ * carries the line it came from. The generated source builds with tsc --strict, and running it gives the same answers.
+ * The code it writes comes from GEN in words.ts.
+ */
+import { GEN, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
+import { equalsFor, valueOf, type Link, type Model } from "./model";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const ident = (s: string) => cap(s.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map(cap).join(""));
+const fill = (t: string, v: Readonly<Record<string, string>>) => t.replace(/\{(\w)\}/g, (x, k: string) => v[k] ?? x);
+const SHOWN = 6; // things shown per kind; the rest are counted
+const R = GEN.rel;
+
+export function generate(m: Model): string {
+  const Rt = cap(ROOT), W = cap(WORD_KIND);
+  const out: string[] = [GEN.head, fill(GEN.root, { R: Rt }), fill(GEN.word, { W, R: Rt }), ...[PLACES.property, PLACES.action].map((p) => fill(GEN.place, { P: cap(p), R: Rt }))];
+  // "Is, for a property, means equals.": the word is linked to the atom equals, so a property's "is" is a check
+  const eq = m.links.find((l) => l.rel === fill(R.for, { p: PLACES.property }) && l.not !== true);
+  if (eq !== undefined) out.push(fill(GEN.atom, { a: eq.to, W, s: eq.sentence }));
+  const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you;
+  // a plural only from a taught line; without one, the name of one, and the line says so
+  const taught = (k: string) => m.links.find((l) => l.rel === R.plural && l.to === k && l.not !== true)?.from;
+  const plural = (k: string) => taught(k) ?? k;
+  const noPlural = (k: string) => (taught(k) === undefined ? fill(GEN.noPlural, { k }) : "");
+  // kinds, in the order they were taught (a particular thing is an object, not a class; you has a class of its own)
+  const made = new Set<string>();
+  for (const l of m.links) if (l.rel === R.extends && l.not !== true && m.kinds.has(l.from) && !made.has(l.from) && !ofThing(l) && l.from !== WORD_KIND) { made.add(l.from); out.push(fill(GEN.kind, { K: ident(l.from), B: ident(l.to), s: l.sentence })); }
+  for (const l of m.links) if (l.rel === R.madeOf && !made.has(l.from) && l.from !== WORD_KIND) { made.add(l.from); out.push(fill(GEN.kind, { K: ident(l.from), B: Rt, s: l.sentence })); }
+  // places on a kind: "has", "can" and "is a list of" lines, merged into the kind's type
+  const byKind = new Map<string, string[]>();
+  const add = (k: string, line: string) => byKind.set(k, [...(byKind.get(k) ?? []), line]);
+  for (const l of m.links) {
+    if (l.not === true) continue;
+    if ((l.rel === R.has || l.rel === R.can) && m.kinds.has(l.from) && !m.objects.has(l.from)) {
+      const type = m.kinds.has(l.to) && l.to !== NAME ? ident(l.to) : W, of = l.rel === R.can ? PLACES.action : l.to;
+      add(l.from, fill(GEN.field, { f: l.many ? plural(of) : l.to, t: l.many ? fill(GEN.many, { t: type }) : type, s: l.sentence, n: l.many ? noPlural(of) : "" }));
+    }
+    if (l.rel === R.can && l.from === PEOPLE.you) add(l.from, fill(GEN.field, { f: l.to, t: cap(PLACES.action), s: l.sentence, n: "" }));
+    if (l.rel === R.madeOf) add(l.from, fill(GEN.field, { f: plural(l.to), t: fill(GEN.many, { t: ident(l.to) }), s: l.sentence, n: noPlural(l.to) }));
+  }
+  for (const [k, lines] of byKind) out.push(fill(GEN.open, { K: ident(k) }), ...lines, GEN.close);
+  const has = (k: string, p: string) => {
+    const seen = new Set<string>();
+    for (let at: string | undefined = k; at !== undefined && !seen.has(at); at = (m.byFrom.get(at) ?? []).find((l) => l.rel === R.extends)?.to) { seen.add(at); if ((m.byFrom.get(at) ?? []).some((l) => l.rel === R.has && l.to === p && l.not !== true)) return true; }
+    return false;
+  };
+  const text = (v: string) => fill(GEN.text, { W, v: JSON.stringify(v) });
+  const value = (f: string, v: string) => fill(GEN.value, { f, W, v: JSON.stringify(v) });
+  // things: you, then each kind's things (the first few shown, the rest counted)
+  const you = PEOPLE.you;
+  const youName = m.links.find((l) => l.from === you && l.rel === R.value && l.not !== true && l.sentence.toLowerCase().includes(NAME))?.to;
+  if (m.objects.has(you)) {
+    for (const l of m.links.filter((x) => x.from === you && (x.rel === R.has || x.rel === R.value))) out.push(fill(GEN.said, { s: l.sentence, n: l.not === true ? GEN.not : "" }));
+    out.push(fill(GEN.you, { y: you, Y: ident(you), h: youName !== undefined && has(you, NAME) ? fill(GEN.has, { f: value(NAME, youName) }) : "" }));
+    if (eq !== undefined && equalsFor(m, eq.from)) for (const t of m.told.filter((x) => x.of === you)) { const v = valueOf(m, you, t.prop); if (v !== null && v.value === t.value) out.push(fill(GEN.check, { a: eq.to, y: you, p: t.prop, W, v: JSON.stringify(t.value), s: t.sentence })); }
+  }
+  for (const [kind, all] of m.ofKind) {
+    const names = all.filter((n) => n !== you);
+    if (names.length === 0) continue;
+    const shown = names.slice(0, SHOWN).map((n) => {
+      if (kind === WORD_KIND) return text(n);
+      const fields = (m.byFrom.get(n) ?? []).filter((l) => l.rel === R.value && l.prop !== undefined && has(kind, l.prop)).map((l) => value(l.prop!, l.to));
+      if (has(kind, NAME)) fields.unshift(value(NAME, n));
+      return fill(GEN.thing, { K: ident(kind), h: fields.length > 0 ? fill(GEN.has, { f: fields.join(", ") }) : "", x: n });
+    });
+    out.push(fill(GEN.things, { c: plural(kind).replace(/\W/g, ""), K: ident(kind), l: shown.join(", "), n: String(names.length), s: names.length > SHOWN ? fill(GEN.shown, { n: String(SHOWN) }) : "", p: noPlural(kind) }));
+  }
+  out.push(GEN.end);
+  return out.join("\n");
+}
