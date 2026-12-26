@@ -1,5 +1,5 @@
 /** "X has Y." with X not taught yet: X is kept as a kind whose meaning is not known yet, with the "has" line, in the chat only.
- * "Does X have Y?" is a yes/no question ("Does at the start asks if something is true.", "Have is used like has.");
+ * "Does X have Y?" is a yes/no question ("Does at the start asks if something is true.", "Have goes with does."; concept: Yes or no, linking to Answer types);
  * yes comes from the line as taught, and with nothing known it is "I don't know". */
 import { writeFileSync } from "node:fs";
 import { loadFrozen } from "../../src/model/frozen";
