@@ -11,9 +11,9 @@ import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
 import { MEANS, SAY_STEP, STEP_FN } from "./words";
 import { meaningsOf, tellParts } from "./means";
-import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
+import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, SHAPES, type QaShape } from "./words";
 
-const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
+const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true", SAY_WITH = "sayWith";
 
 /** Match one shape: literal tokens, {x} one word, {q} the quoted part. */
 function matchShape(shape: string, toks: readonly string[], quote: string | null): string[] | null {
@@ -51,9 +51,9 @@ export function readQaLine(m: Model, line: string): Said | null {
         case "atStart": return { from: TRUE, rel: "askWith", to: c[0]! };
         case "shapeAsks": return { from: c[1]!, rel: "askShape", to: c[0]! };
         case "gives": kindOn(m, c[0]!); return { from: c[0]!, rel: "gives", to: MISSING };
-        case "meansTrue": return { from: TRUE, rel: "sayWith", to: c[0]! };
-        case "meansNotTrue": return { from: NOT_TRUE, rel: "sayWith", to: c[0]! };
-        case "meansMissing": return { from: MISSING, rel: "sayWith", to: c[0]! };
+        case "meansTrue": return { from: TRUE, rel: SAY_WITH, to: c[0]! };
+        case "meansNotTrue": return { from: NOT_TRUE, rel: SAY_WITH, to: c[0]! };
+        case "meansMissing": return { from: MISSING, rel: SAY_WITH, to: c[0]! };
         case "whenNew": return { from: "new word", rel: "when", to: "meaning" };
         case "whenAlike": return { from: "alike", rel: "when", to: "name" };
         case "whenMissing": return { from: "missing answer", rel: "when", to: c[0]! };
@@ -67,6 +67,7 @@ export function readQaLine(m: Model, line: string): Said | null {
         case "replaced": return { from: "resolved", rel: "when", to: "replaced" };
         case "restSays": return { from: "rest", rel: "says", to: "kind" };
         case "everyTime": return { from: c[0]!, rel: "always", to: "every time" };
+        case "meansAll": return { from: c[0]!, rel: SHAPES.means[0], to: SHAPES.all };
         case "asksAboutOne": return { from: c[1]!, rel: "askWith", to: c[0]! };
         case "meansOneThing": return { from: c[0]!, rel: "number", to: "one" };
         case "meansMore": return { from: c[0]!, rel: "number", to: "more" };
@@ -87,6 +88,8 @@ export function readQaLine(m: Model, line: string): Said | null {
 }
 
 const one = (m: Model, from: string, rel: string) => linksFrom(m, from).find((l) => l.rel === rel && l.not !== true)?.to;
+/** A word taught to mean it is not true ("No means it is not true.", "Not means it is not true."). */
+export const saysNotTrue = (m: Model, w: string) => linksFrom(m, NOT_TRUE).some((l) => l.rel === SAY_WITH && l.to === w && l.not !== true);
 const asking = (m: Model) => linksOfRel(m, "askWith").filter((l) => l.rel === "askWith" && l.not !== true);
 /** A quoted shape ("What does a word mean?") as tokens with the slot marked, for matching and for asking. */
 function shapeOf(q: string): { toks: string[]; slot: number } {
@@ -182,7 +185,7 @@ export function answerQuestion(m: Model, line: string): Said {
   put("question", `yes (${ends ? `ends with ${mark}` : "no end mark"}, starts with ${shaped ? "a question shape" : `"${part!.toks.join(" ")}"`})`);
   const asksFor = shaped !== undefined ? shaped.sh.asks : part!.asks;
   put("asks", asksFor);
-  const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
+  const yes = one(m, TRUE, SAY_WITH), no = one(m, NOT_TRUE, SAY_WITH), dont = one(m, "missing answer", "when");
   // an answer found: the found step (unless the lookup said its own), then the answer
   const given = (d: string, found = true): Said => { if (found) put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; };
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
