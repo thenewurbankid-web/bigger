@@ -3,7 +3,7 @@
  * trace; a step that fails asks about that step only. A question never stores anything. Every word used to decide is
  * a taught link: the end mark, the asking words, the question shapes, the yes / no / "I don't know" words.
  */
-import { ask, linksFrom, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { ask, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
@@ -179,6 +179,8 @@ export function answerQuestion(m: Model, line: string): Said {
   const asksFor = shaped !== undefined ? shaped.sh.asks : part!.asks;
   put("asks", asksFor);
   const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
+  // a word it doesn't know: its own question, said in the trace
+  const newWord = (w: string): Said | null => { const q = newWordQuestion(m, w); if (q === null) return null; put("found", `"${w}" is a new word`); return notSure(trace, q); };
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
@@ -206,6 +208,11 @@ export function answerQuestion(m: Model, line: string): Said {
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);
       if (!r.startsWith("I don't know")) { put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said; }
+      // "Is Ben a person?" with Ben never told: a name and "a K" around it, so it asks about the name
+      // (a name is the one word the thing part takes, so "a K" is what is left)
+      const lr = rest.map((w) => w.toLowerCase()), named = lr.length === 3 && thing.rest.length === 2 && meansOne(m, lr[1]!) && m.kinds.has(lr[2]!) && !m.objects.has(lr[0]!);
+      const asked = named ? newWord(rest[0]!) : null;
+      if (asked !== null) return asked;
       put("found", "the rest is not one thing"); return notSure(trace, Q.notOneThing.replace("{x}", rest.join(" ")));
     }
     if (tr.truth === null) return missing(tr.know);
@@ -218,7 +225,7 @@ export function answerQuestion(m: Model, line: string): Said {
     const name = thing.ref.k === "your" ? thing.ref.prop : thing.ref.k === "answerOf" ? thing.ref.said : thing.ref.name, low = name.toLowerCase(), sing = singular(m, low), plural = sing !== low;
     const goes = one(m, low, "goesWith") === nw;
     // a word it doesn't know, as one thing or as a plural ("What are cups?" with no plural line): its own question
-    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
+    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWord(name); if (q !== null) return q; }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
     if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; }
   }
