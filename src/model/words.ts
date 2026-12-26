@@ -27,6 +27,10 @@ export const SHAPES = {
   forPlace: "for",
 } as const;
 
+/** A kind named before its meaning is taught ("A tiger is an animal." with no line about animal yet): kept as a kind, with a
+ * link saying its meaning is not known yet. A later line about it fills the same kind. */
+export const MEANING = { rel: "meaning", notKnown: "not known yet" } as const;
+
 /** The kind a told value is ("Bigger"): set up in code, so a value has a class before any lesson. Taught lines say what it is made of. */
 export const WORD_KIND = "word";
 
@@ -286,7 +290,7 @@ export const SAY_STEP = {
   reader: "I read it as {w}.", quoted: "\"{w}\"",
   readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
   nothing: "nothing", none: "none",
-  found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
+  found: { notKnownYet: "the meaning of \"{v}\" is not known yet", lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
   answer: { missing: "missing", given: "given" },
   chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
   failed: "A step could not run: {e}.",
