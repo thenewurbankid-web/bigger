@@ -327,3 +327,19 @@ export const GEN = {
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   end: "export {};",
 } as const;
+
+/** Counting (R7, count.ts). The rels it reads: a kind's things in order ("Two comes after one."), and a plural.
+ * Which question part counts, the numbers and their order come only from lines. */
+export const COUNT_REL = { after: "comesAfter", extends: "extends", plural: "plural" } as const;
+export const COUNT_SAY = {
+  answer: "{N}: {l}.",
+  none: "{D} of any {x}.",
+  tooMany: "{D}. I know more {x} than I can count: I can count only up to {n}.",
+  meanPlural: "Do you mean {p}?",
+  found: "{n} {x}: {l}",
+  foundNone: "no {x}",
+  foundTooMany: "more {x} than my numbers",
+  notPlural: "\"{x}\" is not more than one",
+  notOne: "the rest is not one plural",
+  newWord: "\"{x}\" is a new word",
+} as const;

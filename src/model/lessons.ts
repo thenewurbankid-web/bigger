@@ -140,7 +140,19 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** R7 Counting: "how many" as a question part that asks for a number, the numbers and their order, and people. Working
+ * copy only. "How many people?" counts the people known in the chat ("Anna is a person.") and names them. */
+export const COUNT_LINES = [
+  "A person is a thing.",
+  "People means more than one person.",
+  "A number is a thing.",
+  "Numbers means more than one number.",
+  "How many asks about a number.",
+  "One, two, three, four, five, six, seven, eight, nine and ten are numbers.",
+  "Two comes after one.", "Three comes after two.", "Four comes after three.", "Five comes after four.", "Six comes after five.",
+  "Seven comes after six.", "Eight comes after seven.", "Nine comes after eight.", "Ten comes after nine.",
+] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...COUNT_LINES] as const;
