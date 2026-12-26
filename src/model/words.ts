@@ -30,6 +30,8 @@ export const SHAPES = {
 /** A kind named before its meaning is taught ("A tiger is an animal." with no line about animal yet): kept as a kind, with a
  * link saying its meaning is not known yet. A later line about it fills the same kind. */
 export const MEANING = { rel: "meaning", notKnown: "not known yet" } as const;
+/** What an article word was taught to mean ("The means one you already know about."): the link and its value for one known thing. */
+export const ARTICLE = { rel: "article", known: "known" } as const;
 
 /** The kind a told value is ("Bigger"): set up in code, so a value has a class before any lesson. Taught lines say what it is made of. */
 export const WORD_KIND = "word";

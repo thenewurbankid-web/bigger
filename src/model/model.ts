@@ -11,7 +11,7 @@
 import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
-import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
+import { ARTICLE, ASKING_SHAPE, ERROR_SAY, MISSING, QA_SAY, type Missing } from "./words";
 import { describe, isAsked, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
@@ -94,7 +94,7 @@ export const words = (line: string) => line.trim().replace(/[.?!]$/, "").split(/
 /** The payload a line's chain carries. Each step returns a new one. */
 interface Payload {
   readonly sentence: string;
-  readonly about: { readonly word: string; readonly kind: boolean; readonly owner: boolean } | null; // owner: "your"
+  readonly about: { readonly word: string; readonly kind: boolean; readonly owner: boolean; readonly known?: string } | null; // owner: "your"; known: the article word when it means one thing already known, not every one of the kind
   readonly prop: string | null; // "your name": the property named after its owner
   readonly open: { readonly place: Place; readonly optional: boolean } | null;
   readonly one: boolean;
@@ -117,7 +117,7 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
       : p.open !== null && p.open.place === place ? p : { ...p, open: { place, optional: false } };
   } else if (meansOne(m, low)) next = { ...p, one: true, oneWord: w };
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
-  else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
+  else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false, ...(p.one && p.oneWord !== null && linked(m, p.oneWord.toLowerCase(), ARTICLE.rel) === ARTICLE.known ? { known: p.oneWord } : {}) }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };
   // "A living thing is ...": a known kind after one describing word (not a kind itself), before any opening word, makes one phrase
   else if (p.about.kind && !p.about.owner && p.open === null && p.prop === null && !p.one && !p.about.word.includes(" ") && !m.kinds.has(p.about.word) && m.kinds.has(singular(m, low)) && !meaningNotKnown(m, singular(m, low))) next = { ...p, about: { ...p.about, word: [p.about.word, singular(m, low)].join(" ") } };
@@ -231,6 +231,14 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (p.about === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "before" }, SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
   if (p.filler === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "after" }, SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
   const s = typed.trim();
+  // an article taught to mean one already known: the line is about one thing, never every one of the kind. Exactly one thing of the
+  // kind or a kind under it known: the line is read as if that thing were named; none or several: nothing is stored, and Bigger asks which one
+  if (p.about.known !== undefined && typed === line) {
+    const K = m.kinds.get(p.about.word), under = K === undefined ? [] : [...m.kinds].filter(([, C]) => C === K || C.prototype instanceof K).map(([k]) => k);
+    const ones = [...new Set(under.flatMap((k) => m.ofKind.get(k) ?? []))], raw = words(line), at = raw.findIndex((x, i) => x === p.about!.known && raw[i + 1] !== undefined && singular(m, raw[i + 1]!.toLowerCase()) === p.about!.word);
+    if (ones.length !== 1 || at < 0) return done([], { asks: QA_SAY.whichOne.replace("{x}", p.about.word) });
+    return learnLine(m, [...raw.slice(0, at), ones[0]!, ...raw.slice(at + 2)].join(" "), line);
+  }
   const slot = SLOT_OF[p.open.place];
   // "Your name is Bigger.": a value told about one thing
   if (p.about.owner && p.prop !== null && slot === "extends" && !p.filler.one) {
