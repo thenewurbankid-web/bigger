@@ -21,7 +21,7 @@ export function generate(m: Model): string {
   const eq = m.links.find((l) => l.rel === `for ${PLACES.property}` && l.not !== true);
   if (eq !== undefined) out.push(`const ${eq.to} = (a: ${W} | undefined, b: ${W}): boolean => a?.text === b.text; // atom, linked by: ${eq.sentence}`);
   const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you;
-  const plural = (k: string) => m.links.find((l) => l.rel === "plural" && l.to === k && l.not !== true)?.from ?? `${k}s`;
+  const plural = (k: string) => m.links.find((l) => l.rel === "plural" && l.to === k && l.not !== true)?.from ?? k; // no taught plural: the field keeps the kind's own name, no plural is guessed
   // kinds, in the order they were taught (a particular thing is an object, not a class; you has a class of its own)
   const made = new Set<string>();
   for (const l of m.links) if (l.rel === "extends" && l.not !== true && m.kinds.has(l.from) && !made.has(l.from) && !ofThing(l) && l.from !== WORD_KIND) { made.add(l.from); out.push(`class ${ident(l.from)} extends ${ident(l.to)} {} // ${l.sentence}`); }

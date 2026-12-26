@@ -2,6 +2,7 @@
  * No word-specific code: English words belong in taught lines and word files, not in the engine's logic.
  * Most files still hold some quoted text (tags, messages). This check is a ratchet: no file may hold more
  * quoted English text than its count in word-literals.json, and a new file outside the word files starts at 0.
+ * Strings that start with a file name ("model.ts store") point at code, so they are not counted.
  * When you remove some, lower the count with: npx tsx test/guards/words-in-code.ts --update
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -12,7 +13,7 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = 
 const count = (f: string) => readFileSync(f, "utf8").split("\n")
   .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/^\s*import\b|\bfrom\s+["']/.test(l))
   .flatMap((l) => l.replace(/\/\/ .*$/, "").match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [])
-  .filter((s) => /[A-Za-z]{2,}/.test(s)).length;
+  .filter((s) => /[A-Za-z]{2,}/.test(s) && !/^["'`][\w./-]+\.ts\b/.test(s)).length; // "model.ts store" names where a step ran: a code pointer, not a word
 const now = Object.fromEntries(walk("src").filter((f) => !WORD_FILES.has(f)).sort().map((f) => [f, count(f)]));
 if (process.argv.includes("--update")) { writeFileSync(BASE, JSON.stringify(now, null, 1) + "\n"); console.log("word-literals.json updated"); process.exit(0); }
 const base: Record<string, number> = JSON.parse(readFileSync(BASE, "utf8"));

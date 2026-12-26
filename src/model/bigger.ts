@@ -64,7 +64,8 @@ export interface Offer<R extends Said = Said> {
 
 /** One branch: an offer tried on a trial copy. */
 export interface Branch { readonly offer: string; readonly said: Said; readonly managed: boolean }
-export interface Ran extends Said { readonly thinking: readonly Step[]; readonly query: Query; readonly branches: readonly Branch[]; readonly chose: string | null; readonly notes: readonly string[] }
+export interface RanCore extends Said { readonly query: Query; readonly branches: readonly Branch[]; readonly chose: string | null; readonly notes: readonly string[] }
+export interface Ran extends RanCore { readonly thinking: readonly Step[] }
 
 const asSaid = (text: string): Said => ({ learned: [], asks: null, says: [text], couldNot: [], steps: 0 });
 /** Managed: it learned, asked, or gave a real answer (a doubt, "7 is not a letter"); not when it could not read the line. */
@@ -121,14 +122,15 @@ export class Bigger {
     const n = this.model.links.length;
     const { result: r0, steps } = recording(() => this.runOnce(text));
     const added = this.model.links.slice(n);
-    const stored: Step[] = added.length === 0 ? [{ say: SAY_STEP.storedNothing, fn: "model.ts store" }] : [{ say: (added.length === 1 ? SAY_STEP.storedOne : SAY_STEP.stored).replace("{n}", String(added.length)).replace("{l}", added.slice(0, 3).map((l) => [l.from, l.rel, l.to].map((w) => w.includes(" ") ? `"${w.replace(/\.$/, "")}"` : w).join(" ")).join("; ")), fn: "model.ts store" }];
+    const list = added.slice(0, 3).map((l) => [l.from, l.rel, l.to].map((w) => w.includes(" ") ? '"' + w.replace(/\.$/, "") + '"' : w).join(" ")).join("; ");
+    const stored: Step[] = added.length === 0 ? [{ say: SAY_STEP.storedNothing, fn: "model.ts store" }] : [{ say: (added.length === 1 ? SAY_STEP.storedOne : SAY_STEP.stored).replace("{n}", String(added.length)).replace("{l}", list), fn: "model.ts store", n: added.length, l: list }];
     const all = [...steps, ...stored].filter((x, i, xs) => i === 0 || x.say !== xs[i - 1]!.say); // a step said once
     const r: Ran = { ...r0, thinking: all };
     const later = exampleDue(this.model); // a shape example waiting behind a question just answered
     return later === null ? r : { ...r, asks: [r.asks, later].filter((x) => x !== null).join(" ") };
   }
 
-  private runOnce(text: string): Omit<Ran, "thinking"> {
+  private runOnce(text: string): RanCore {
     const m = this.model;
     const shaped = answerShape(m, text);
     if (shaped !== null) return { ...shaped, query: queryOf(m, text), branches: [], chose: "shape", notes: m.bus.take() };
@@ -146,7 +148,7 @@ export class Bigger {
     for (const b of branches) step(SAY_STEP.tried.replace("{o}", b.offer).replace("{r}", b.managed ? SAY_STEP.worked : SAY_STEP.didNot), "bigger.ts runOnce (a trial copy)");
     const ok = branches.map((b, i) => ({ b, o: matched[i]! })).filter((x) => x.b.managed);
     const distinct = [...new Map(ok.map((x) => [outcome(x.b.said), x])).values()];
-    const done = (said: Said, chose: string | null): Omit<Ran, "thinking"> => ({ ...said, query, branches, chose, notes: m.bus.take() });
+    const done = (said: Said, chose: string | null): RanCore => ({ ...said, query, branches, chose, notes: m.bus.take() });
     if (distinct.length === 1) {
       const { o } = distinct[0]!;
       const said = o.go(m, query); // for real: only learn stores
