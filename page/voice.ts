@@ -2,7 +2,8 @@
  * Bigger's voice on the page. Every voice offers the same two calls, so the built-in one here
  * and the Kokoro one can be swapped:
  *   say(textOrSounds): text is a reply exactly as Bigger said it; an array is Bigger's own sound names
- *     (as in voice/sounds.json), said one by one. Resolves when it has finished or was stopped.
+ *     (as in voice/sounds.json), said one by one. Stops anything playing first. Always resolves, when it
+ *     has finished or was stopped; a voice whose `sounds` is false says nothing for an array.
  *   stop(): stops at once.
  * `sounds` tells the page whether the voice can say sound names. Nothing is ever sent to a server.
  */
@@ -23,13 +24,13 @@ function localVoice(synth: SpeechSynthesis, lang: string): SpeechSynthesisVoice 
   return same.find((v) => v.default) ?? same[0] ?? null;
 }
 
-/** The browser's built-in speech, with an on-device voice only. It can't say sound names, only text. */
+/** The browser's built-in speech, with an on-device voice only. It can't say sound names: given them, it stops and says nothing. */
 function builtIn(synth: SpeechSynthesis, voice: SpeechSynthesisVoice): Voice {
   return {
     sounds: false,
     say(textOrSounds) {
-      if (typeof textOrSounds !== "string") return Promise.reject(new Error("the built-in voice says text only"));
       synth.cancel();
+      if (typeof textOrSounds !== "string") return Promise.resolve();
       return new Promise((done) => {
         const u = new SpeechSynthesisUtterance(textOrSounds);
         u.voice = voice; u.lang = voice.lang; u.pitch = PITCH; u.rate = RATE;
