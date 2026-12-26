@@ -16,6 +16,7 @@ import { describe, isAsked, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
+import { comesAfterWord } from "./positions";
 import { SAY_STEP, STEP_FN } from "./words";
 import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
@@ -101,6 +102,9 @@ interface Payload {
   readonly oneWord: string | null; // the word that said "one" ("a"), in case it is the thing itself ("a is a letter.")
   readonly filler: { readonly word: string; readonly many: boolean; readonly one: boolean } | null;
   readonly unknown: readonly string[];
+  readonly not: boolean; // a word linked to the opposite atom for the open place, read where its line says it comes
+  readonly outOfPlace: string | null; // such a word where it can't be read ("Not America is a place.")
+  readonly last: string | null; // the word before, for where a word comes
 }
 
 /** One word's step: a generator that takes the payload and yields the next one. */
@@ -115,19 +119,25 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
     // an opening word: after an open action ("can have"), the place is optional
     next = p.open !== null && p.open.place === PLACES.action && place !== PLACES.action ? { ...p, open: { place, optional: true } }
       : p.open !== null && p.open.place === place ? p : { ...p, open: { place, optional: false } };
+  } else if ((Object.keys(PLACES) as Place[]).some((pl) => atomFor(m, low, pl) === ATOMS.opposite)) {
+    // "Not, for a kind, means opposite." and "Not comes after is.": between the opening word and its filler, it keeps the
+    // line with its not; anywhere else the line is not read
+    const here = p.open !== null && p.filler === null && !p.not && atomFor(m, low, p.open.place) === ATOMS.opposite && p.last !== null && comesAfterWord(m, canon(m, low), canon(m, p.last));
+    next = here ? { ...p, not: true } : { ...p, outOfPlace: p.outOfPlace ?? w };
   } else if (meansOne(m, low)) next = { ...p, one: true, oneWord: w };
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
   else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };
   else if (p.open !== null && p.filler === null) next = { ...p, filler: { word: p.open.place === PLACES.kind && !p.one ? w : singular(m, low), many: isPlural(m, low), one: p.one }, one: false };
   else next = { ...p, unknown: [...p.unknown, w] };
+  next = { ...next, last: low };
   yield next;
   return next;
 }
 
 /** The chain: every word in the order written, then the payload is what the line says. */
 function* chain(m: Model, sentence: string): Generator<Payload, Payload> {
-  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [] };
+  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [], not: false, outOfPlace: null, last: null };
   for (const w of words(sentence)) p = yield* wordStep(m, w, p);
   return p;
 }
@@ -169,7 +179,9 @@ export function learn(m: Model, line: string): Said {
   return learnLine(m, line);
 }
 /** Does this word mean equals after a property ("Is, for a property, means equals.")? */
-export const equalsFor = (m: Model, w: string) => linked(m, canon(m, w), `${SHAPES.forPlace} ${PLACES.property}`) === ATOMS.equals;
+export const equalsFor = (m: Model, w: string) => atomFor(m, w, PLACES.property) === ATOMS.equals;
+/** The atom a word is linked to after a place ("Not, for a kind, means opposite." -> opposite), if taught. */
+export const atomFor = (m: Model, w: string, place: Place) => linked(m, canon(m, w), `${SHAPES.forPlace} ${place}`);
 /** "Bigger is your name.": with is as equals, the two sides can swap; read as "Your name is Bigger.", kept as typed. */
 function equalsTurned(m: Model, ws: readonly string[], raw: readonly string[]): string | null {
   const n = ws.length;
@@ -217,6 +229,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (ruled && (p.unknown.length > 0 || p.about === null || p.open === null || p.filler === null)) return done([SAY.learned.replace("{s}", line.trim())]);
   // a step that can't run: a typed error, made into a question by one path (errors.ts); nothing is stored
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
+  // a word read only where its line says it comes, found elsewhere: not sure how to read the line, so it asks
+  if (p.outOfPlace !== null) return failed({ _tag: "NotSureQuestion", kind: "input", line: typed }, ERROR_SAY.outOfPlace.replace("{l}", typed.trim()).replace("{w}", p.outOfPlace), true);
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
     if (!knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
@@ -254,17 +268,19 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     // "You are a thing." / "A robot is a thing.": a kind, made as a class extending the parent
     const name = p.about.word, k = p.filler.word;
     // a kind named before its meaning is taught: kept as a kind under the root, its meaning not known yet; the doubt is asked.
-    // Only for a thing with nothing above it yet: a second kind above it would not be read by the lookups, so that still only asks
-    const base = m.kinds.get(ROOT), q = m.kinds.has(k) ? null : newWordQuestion(m, k);
-    if (!m.kinds.has(k) && (q === null || base === undefined || ancestors(m, name).length > 0)) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: { _tag: "UnknownMeaning", kind: "input", word: k } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: k } });
+    // Only for a thing with nothing above it yet: a second kind above it would not be read by the lookups, so that still only
+    // asks. A line with its not ("America is not a place.") is only asked about too: nothing is kept from an empty kind
+    const base = m.kinds.get(ROOT), q = m.kinds.has(k) ? null : newWordQuestion(m, k), e: StepError = { _tag: "UnknownMeaning", kind: "input", word: k };
+    if (!m.kinds.has(k) && (p.not || q === null || base === undefined || ancestors(m, name).length > 0)) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: e } : { asks: q, error: e });
     if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base!)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
     const parent = m.kinds.get(k)!;
     // a kind gets its class; a particular thing is an object of its kind's class. You (Bigger) also gets a class of its own,
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
-    if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
-    if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
-    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
-    store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
+    // with its not, only the link is kept, with the not: no class and no object is made from it
+    if (!p.not && (p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
+    if (!p.not && (p.about.kind || name === PEOPLE.you)) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
+    if (!p.not && !p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
+    store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s, ...(p.not ? { not: true } : {}) });
     return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
