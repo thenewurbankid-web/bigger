@@ -12,7 +12,7 @@ import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
-import { describe, isAsked, readThingsLine } from "./things";
+import { describe, isAsked, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
@@ -119,7 +119,11 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
   else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };
+  // "A living thing is ...": a known kind after one describing word (not a kind itself), before any opening word, makes one phrase
+  else if (p.about.kind && !p.about.owner && p.open === null && p.prop === null && !p.one && !p.about.word.includes(" ") && !m.kinds.has(p.about.word) && m.kinds.has(singular(m, low)) && !meaningNotKnown(m, singular(m, low))) next = { ...p, about: { ...p.about, word: [p.about.word, singular(m, low)].join(" ") } };
   else if (p.open !== null && p.filler === null) next = { ...p, filler: { word: p.open.place === PLACES.kind && !p.one ? w : singular(m, low), many: isPlural(m, low), one: p.one }, one: false };
+  // "a living thing": a word after the kind's filler, with no new opening or "one" word between, makes the kind one phrase
+  else if (p.open !== null && p.open.place === PLACES.kind && p.filler !== null && p.filler.one && !p.one && p.prop === null) next = { ...p, filler: { ...p.filler, word: [p.filler.word, singular(m, low)].join(" "), many: isPlural(m, low) } };
   else next = { ...p, unknown: [...p.unknown, w] };
   yield next;
   return next;
@@ -255,9 +259,19 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     const name = p.about.word, k = p.filler.word;
     // a kind named before its meaning is taught: kept as a kind under the root, its meaning not known yet; the doubt is asked.
     // Only for a thing with nothing above it yet: a second kind above it would not be read by the lookups, so that still only asks
-    const base = m.kinds.get(ROOT), q = m.kinds.has(k) ? null : newWordQuestion(m, k);
-    if (!m.kinds.has(k) && (q === null || base === undefined || ancestors(m, name).length > 0)) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: { _tag: "UnknownMeaning", kind: "input", word: k } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: k } });
-    if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base!)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
+    // a phrase ("living thing") is one kind: under its last word when that is a known kind and the one word before it is not a
+    // kind (it describes); else kept like a new kind. Only a word in it with no meaning yet is asked about
+    const ph = k.split(" "), last = ph[ph.length - 1]!, under = ph.length === 2 && m.kinds.has(last) && !meaningNotKnown(m, last) && !m.kinds.has(ph[0]!) ? last : null;
+    const asked = ph.length === 1 ? k : ph.find((x) => !knowsMeaning(m, x));
+    // the phrase it is about ("A living thing is a thing."): its word with no meaning is asked, unless the kind was kept before
+    const named = m.kinds.has(name) ? undefined : name.split(" ").find((x) => name.includes(" ") && !knowsMeaning(m, x));
+    const base = m.kinds.get(ROOT), q = m.kinds.has(k) || asked === undefined ? null : newWordQuestion(m, asked);
+    // a second kind above a thing is kept only for a phrase kind: the is-it-true lookup reads every kind above (things.ts)
+    if (!m.kinds.has(k) && under === null && (q === null || base === undefined || (ph.length === 1 && ancestors(m, name).length > 0))) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: { _tag: "UnknownMeaning", kind: "input", word: k } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: k } });
+    // "A cup is a blue cup.": the phrase would sit under the thing it describes, a loop, so nothing is stored
+    if (!m.kinds.has(k) && under !== null && pathTo(m, under, name) !== null) return done([], { couldNot: [ERROR_SAY.makesLoop.replace("{l}", typed.trim()).replace("{x}", name)] });
+    if (!m.kinds.has(k) && under !== null) { m.kinds.set(k, makeKind(k, m.kinds.get(under)!)); store(m, { from: k, rel: SLOT_OF.kind, to: under, sentence: s }); }
+    else if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base!)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
     const parent = m.kinds.get(k)!;
     // a kind gets its class; a particular thing is an object of its kind's class. You (Bigger) also gets a class of its own,
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
@@ -265,7 +279,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
     if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
     store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
-    return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
+    const q2 = q ?? (named === undefined ? null : newWordQuestion(m, named));
+    return done([SAY.learned.replace("{s}", s)], q2 === null ? {} : { asks: q2 });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
   if (!m.kinds.has(p.about.word)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });

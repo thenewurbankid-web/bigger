@@ -40,6 +40,9 @@ is("Is a cup a red thing?", "Yes. A cup is a red thing.");
 starts("Is a cup a thing?", "Yes.");
 { const t = say("What is a cup?"); check("What is a cup? (still an object)", t.startsWith("A cup is ") && t.includes("an object"), t); }
 notYes("Is a plate a red thing?"); // not copied from the cup
+notYes("A cup red is a thing."); // cup is a kind, so "cup red" is not one phrase
+notYes("A cup is a blue cup."); // a blue cup is a cup: a cup under it would be a loop
+notYes("Is a cup a blue cup?");
 
 // 3 a name and an adjective: Rex is a dog, and big says what kind of dog
 log.push("== a big dog, a new chat"); c = new Chat(b);
