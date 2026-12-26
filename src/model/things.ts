@@ -3,7 +3,7 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { ancestors, asWritten, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
 import { PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -102,6 +102,14 @@ export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | nul
     if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
     const top = ks[ks.length - 1]!;
     return { truth: null, why: "", know: ks.length > 1 ? `I know that ${reason(m, x, top).replace(/^A/, "a")}.` : null };
+  }
+  // "Is Ben a person?": one thing told by name ("Ben is a person."), up the kinds it was told; a name not told: null
+  if (lw.length === 4 && meansOne(m, lw[2]!) && m.objects.has(lw[1]!) && !m.kinds.has(lw[1]!)) {
+    const x = lw[1]!, k = lw[3]!, up = ancestors(m, x), X = asWritten(m, x);
+    if (up.length === 0) return null;
+    const why = (end: number) => [S.namedIs.replace("{X}", X).replace("{a}", an(up[0]!)).replace("{k}", up[0]!), ...up.slice(0, end).map((u, i) => S.andIs.replace("{a}", an(u)).replace("{x}", u).replace("{b}", an(up[i + 1]!)).replace("{k}", up[i + 1]!))].join(S.andSo);
+    const at = up.indexOf(k);
+    return at >= 0 ? { truth: true, why: why(at), know: null } : { truth: null, why: "", know: S.knowThat.replace("{r}", why(up.length - 1)) };
   }
   // "Is your name Bigger?" / "Is Bigger your name?": only with is as equals for a property (the frozen line)
   const at = lw[1] === PEOPLE.your ? 1 : lw[2] === PEOPLE.your ? 2 : -1;

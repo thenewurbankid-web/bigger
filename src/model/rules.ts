@@ -9,6 +9,8 @@ import { findPart, readThingPart } from "./questions";
 import { positionAtom } from "./positions";
 import { CHAT_SAY as C, RULE_SAY as R } from "./words";
 import { pick } from "./positions";
+import { listParts } from "./join";
+import { countedItem } from "./count";
 
 const gate = (m: Model) => ["nested", "resolved"].every((f) => linksFrom(m, f).some((l) => l.rel === "when")) && linksFrom(m, "rest").some((l) => l.rel === "says");
 const learned = (s: string): Said => ({ learned: [`Learned: ${s}`], asks: null, says: [], couldNot: [], steps: 0 });
@@ -58,36 +60,55 @@ export function ruleTruth(m: Model, lw: readonly string[], yes: string, dont: st
   return R.dontKnow.replace("{D}", dont).replace("{r}", r(rule.sentence)).replace("{t}", art).replace("{x}", x).replace("{c}", rule.from);
 }
 
-/** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught). */
+/** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught).
+ * The things are split on commas and on the taught words that join things ("And joins things."); a thing may have a
+ * taught number ("two plates"), kept as how many of the kind the list holds. */
 export function readThingList(m: Model, line: string): Said | null {
   if (!linksFrom(m, "list").some((l) => l.rel === "is" && l.not !== true)) return null;
-  const parts = line.trim().replace(/\.$/, "").split(/,\s*|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
+  const parts = listParts(m, line);
   if (parts.length < 2) return null;
-  const items: string[] = [];
-  for (const p of parts) { const t = readThingPart(m, p.split(/\s+/)); if (t === null || t.rest.length > 0 || (t.ref.k !== "any" && t.ref.k !== "one" && t.ref.k !== "known")) return null; items.push(t.ref.name); }
+  const items: { name: string; n: number }[] = [];
+  for (const p of parts) {
+    const t = readThingPart(m, p);
+    if (t !== null && t.rest.length === 0 && (t.ref.k === "any" || t.ref.k === "one" || t.ref.k === "known")) { items.push({ name: t.ref.name, n: 1 }); continue; }
+    const c = countedItem(m, p);
+    if (c === null) return null;
+    items.push(c);
+  }
   const s = line.trim();
-  items.forEach((x, i) => store(m, { from: x, rel: "item", to: s, prop: String(i), sentence: s }));
+  items.forEach((x, i) => store(m, { from: x.name, rel: "item", to: s, prop: String(i), count: x.n, sentence: s }));
   return learned(s);
 }
 /** The items of the list said last, in order. */
-export function lastList(m: Model): string[] {
+export function lastList(m: Model): string[] { return lastItems(m).map((x) => x.name); }
+/** The items of the list said last, in order, each with how many the list said and its words as written ("two plates"). */
+function lastItems(m: Model): { name: string; count: number; said: string }[] {
   const its = m.byFrom.get("\u0001item") ?? [];
   const last = its[its.length - 1]?.to;
-  return last === undefined ? [] : its.filter((l) => l.to === last).sort((a, b) => Number(a.prop) - Number(b.prop)).map((l) => l.from);
+  if (last === undefined) return [];
+  const parts = listParts(m, last);
+  return its.filter((l) => l.to === last).sort((a, b) => Number(a.prop) - Number(b.prop))
+    .map((l) => ({ name: l.from, count: l.count ?? 1, said: (parts[Number(l.prop)] ?? [l.from]).join(" ").toLowerCase() }));
 }
+/** "The cup is first." / "The two plates are first.": more than one of a kind is said as the list said it, never as one. */
+const sayPos = (x: { name: string; count: number; said: string }, p: string) =>
+  x.count > 1 ? C.arePos.replace("{T}", C.the).replace("{x}", x.said).replace("{p}", p) : C.isPos.replace("{T}", C.the).replace("{x}", x.name).replace("{p}", p);
 /** "What is first?": the item a taught position word picks in the list said last. */
 export function positionInList(m: Model, word: string): string {
-  const list = lastList(m);
+  const list = lastItems(m);
   if (list.length === 0) return C.notInList;
   const got = pick(m, word, list);
-  return got.length === 0 ? C.none.replace("{p}", word) : got.map((x) => C.isPos.replace("{T}", "The").replace("{x}", x).replace("{p}", word)).join(" ");
+  return got.length === 0 ? C.none.replace("{p}", word) : got.map((x) => sayPos(x, word)).join(" ");
 }
 
-/** "Is the cup first?": checked against the list said last; not in the list: I don't know. */
+/** "Is the cup first?": checked against the list said last; not in the list: I don't know. "The" asks about one thing,
+ * so when the list said more than one of it ("two plates"), it says it doesn't know and what the list said. */
 export function listTruth(m: Model, lw: readonly string[], yes: string, no: string, dont: string): string | null {
   if (lw.length !== 4 || !meansOne(m, lw[1]!) || positionAtom(m, lw[3]!) === undefined) return null;
-  const x = lw[2]!, w = lw[3]!, list = lastList(m);
-  if (!list.includes(x)) return `${dont}. ${list.length === 0 ? C.notInList.replace(/^I don't know\. /, "") : C.notListed.replace("{x}", x)}`;
+  const x = lw[2]!, w = lw[3]!, list = lastItems(m), item = list.find((i) => i.name === x);
+  const two = (a: string, b: string) => C.then.replace("{a}", a).replace("{b}", b);
+  if (item === undefined) return two(dont, list.length === 0 ? C.notInList.replace(/^I don't know\. /, "") : C.notListed.replace("{x}", x));
   const got = pick(m, w, list);
-  return got.includes(x) ? `${cap(yes)}. ${C.isPos.replace("{T}", "The").replace("{x}", x).replace("{p}", w)}` : `${cap(no)}. ${C.isPos.replace("{T}", "The").replace("{x}", got[0] ?? "").replace("{p}", w)}`;
+  if (item.count > 1) return two(dont, got.includes(item) ? sayPos(item, w) : got.map((g) => sayPos(g, w)).join(" "));
+  return got.includes(item) ? two(cap(yes), sayPos(item, w)) : two(cap(no), got[0] === undefined ? "" : sayPos(got[0], w));
 }

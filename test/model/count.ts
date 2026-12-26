@@ -21,7 +21,8 @@ run([
   ["How many people?", "Three: Anna, Ben and Mia."],
   ["How many person?", "Do you mean people?"], // one of a kind: asks back, never counts it
   ["How many dogs?", "What does dogs mean?"], // a word it doesn't know
-  ["How many people are there?", "I could not read \"people are there\" as one thing, so I don't know what you are asking."], // not read yet: asks
+  ["How many people are there?", "Three: Anna, Ben and Mia."], // "Are there asks if things are." (BIGA-103)
+  ["How many people are here?", "I could not read \"people are here\" as one thing, so I don't know what you are asking."], // not taught: asks
   ["How many cups?", "I don't know of any cups."], // a kind with nothing of it told
   ["How many letters?", "I don't know. I know more letters than I can count: I can count only up to ten."], // past the last taught number
 ]);
