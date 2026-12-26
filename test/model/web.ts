@@ -6,7 +6,8 @@
  * copied into this public repo. web-run.txt.
  *
  * The shape these checks read is in web-shape.ts. Facts are stored only from a line resolved start to end (the owner's
- * reading rule); the plain-chat, "What is X?", line-by-line and background cases are in reading.ts.
+ * reading rule); the plain-chat, "What is X?", line-by-line and background cases are in reading.ts. Also here: a
+ * definition that leads back to the word being asked about (a circle), and one name for several things (WS1b).
  * More cases, kept out of the repo so the builders haven't seen them: BIGGER_WEB_CASES=<a JSON file of Case[]>.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import { loadFrozen } from "../../src/model/frozen";
 import { PAGE_LESSONS } from "../../src/model/lessons";
 import { Chat } from "../../src/model/chat";
 import type { Ran } from "../../src/model/bigger";
-import { type Ask, type Item, type Task, CAP, NOT, PRONOUN, webChat, look, tasksOf, factsOf, said, words, key, has, sentences, hedged, forms, opener, unknownIn, place, show, showFact, counter } from "./web-shape";
+import { type Ask, type Item, type Task, CAP, NOT, PRONOUN, webChat, look, tasksOf, factsOf, said, words, key, has, same, sentences, hedged, forms, opener, unknownIn, place, show, showFact, counter } from "./web-shape";
 
 /** One question and its saved pages. Plain data, so held-back cases can come from a JSON file. */
 type Case = {
@@ -180,6 +181,98 @@ log.push("== the site is limited");
   log.push(`> ${CASES[0]!.question}\n  ${text || err}`);
   check("limited: I don't know., and no fact kept", r !== null && text.startsWith("I don't know.") && factsOf(c).length === 0, text || err);
   check("limited: it doesn't keep trying", asked.length > 0 && asked.length <= CAP, `${asked.length} lookups`);
+}
+// ---- a circle: a definition that leads back to the word being asked about clears nothing, and the search stops there.
+// Any subject: A is defined by B and B by A. One pair goes through a redirect, the other is two plain pages.
+type Circle = { readonly name: string; readonly question: string; readonly doubt: string; readonly back: readonly string[]; readonly pages: Readonly<Record<string, string>>; readonly moved?: Readonly<Record<string, string>> };
+const CIRCLES: Circle[] = [
+  {
+    name: "circle, by a redirect", question: "Is a cell a living thing?", doubt: "living thing", back: ["wikipedia:organism", "wiktionary:organism"],
+    pages: { "wikipedia:cell": "A cell is the smallest part of a living thing.", "wikipedia:organism": "An organism is a living thing.", "wiktionary:organism": "An organism is a living thing." },
+    moved: { "wikipedia:living thing": "wikipedia:organism", "wiktionary:living thing": "wiktionary:organism" },
+  },
+  {
+    name: "circle, two pages", question: "Is a quorl an animal?", doubt: "vell", back: ["wikipedia:vell", "wiktionary:vell"],
+    pages: { "wikipedia:quorl": "A quorl is a kind of vell.", "wikipedia:vell": "A vell is a kind of quorl.", "wiktionary:vell": "A vell is a kind of quorl." },
+  },
+];
+for (const k of CIRCLES) {
+  const n = k.name, asked: Ask[] = [], opened: string[] = [], pages = { ...WORDS, ...k.pages };
+  const open = opener(pages, asked, () => false, k.moved ?? {});
+  const c = webChat(b, async (a) => { const p = await open(a); if ("link" in p) opened.push(p.link); return p; });
+  const { text, r, err } = await ask(c, k.question);
+  const facts = factsOf(c), keysAsked = asked.map(key), t = tasksOf(c).at(-1);
+  const backLinks = k.back.map((x) => x.slice(x.indexOf(":") + 1).replace(/ /g, "_"));
+  const isBack = (url: string) => backLinks.some((l) => url.endsWith(`/${l}`));
+  log.push(`== ${n}\n> ${k.question}\n  ${text || err}`, `  asked: ${keysAsked.join(" | ")}`, `  opened: ${opened.join(" | ")}`, show(t), ...facts.map((f) => `  fact: ${showFact(f)}`));
+  check(`${n}: runs`, r !== null, err);
+  check(`${n}: "${k.doubt}" is looked up, and the page that leads back is reached`, opened.some(isBack), opened.join(" | ") || "nothing opened");
+  check(`${n}: never yes`, r !== null && !text.startsWith("Yes"), text || err);
+  const open1 = (u: string) => opened.filter((x) => x === u).length === 1;
+  check(`${n}: each page is opened at most once, and no lookup repeats`, opened.length > 0 && opened.every(open1) && new Set(keysAsked).size === keysAsked.length && asked.length <= CAP, keysAsked.join(" | "));
+  const fromBack = facts.filter((f) => isBack(f.url));
+  check(`${n}: the line that leads back stores no fact`, opened.some(isBack) && fromBack.length === 0, fromBack.map(showFact).join(" / "));
+  const ds = place(t?.items ?? []).filter((p) => p.item.doubt !== undefined && has(p.item.doubt, k.doubt)).map((p) => p.item);
+  check(`${n}: the doubt "${k.doubt}" stays open: never marked done, and I don't know. or still a doubt`, r !== null && ds.every((d) => !d.done) && (text.startsWith("I don't know.") || ds.length > 0), `${text}\n     ${show(t)}`);
+  check(`${n}: never says plainly what "${k.doubt}" is`, text !== "" && !sentences(text).some((s) => new RegExp(`^(an? |the )?${k.doubt} (is|are|means)\\b`, "i").test(s.trim()) && !hedged(s)), text);
+}
+
+// ---- one name, several things (WS1b). Made-up pages, any subject.
+log.push("== one name, several things");
+// (a key drops the brackets, as every lookup does: "Tolly Marsh (ship)" is "tolly marsh ship")
+const NAMES: Record<string, string> = {
+  // a name with its own page, and another thing of the same name
+  "wikipedia:tolly marsh": "Tolly Marsh is a painter from Bath.",
+  "wikipedia:tolly marsh disambiguation": "Tolly Marsh may mean: Tolly Marsh, a painter from Bath; Tolly Marsh (ship), a boat that sank in 1902.",
+  "wikipedia:tolly marsh ship": "Tolly Marsh is a boat that sank in 1902.",
+  // a name with no page of its own, only meanings (Mercury-style)
+  "wikipedia:corvane": "Corvane may mean: Corvane (planet), a small planet; Corvane (metal), a grey metal; Corvane (god), a god in old stories.",
+  "wikipedia:corvane planet": "Corvane is a small planet that shines at night.",
+  "wikipedia:corvane metal": "Corvane is a grey metal.",
+  "wikipedia:corvane god": "Corvane is a god in old stories.",
+  // two pages that copy each other
+  "wikipedia:tarn": "A tarn is a small lake in the mountains.",
+  "wiktionary:tarn": "A tarn is a small lake in the mountains.",
+};
+{
+  const asked: Ask[] = [], c = webChat(b, opener({ ...WORDS, ...NAMES }, asked)), x = "Tolly Marsh";
+  const one = await ask(c, `What is ${x}?`), first = asked.length;
+  log.push(`> What is ${x}?\n  ${one.text || one.err}`, `  asked: ${asked.map(key).join(" | ")}`);
+  check(`exact match: "What is ${x}?" answers with its own page's line`, one.text.startsWith(`${x} is a painter from Bath.`) && /Wikipedia/.test(one.text), one.text || one.err);
+  check(`exact match: it says nothing about the other ${x}`, one.text !== "" && !/\b(boat|ship|sank|1902)\b/i.test(one.text), one.text);
+  const others = asked.filter((a) => has(a.words, x) && !same(a.words, x));
+  check(`exact match: the other meanings are not looked up when not asked`, one.r !== null && others.length === 0, others.map(key).join(" | "));
+  const yes = await ask(c, `Is ${x} a boat?`);
+  log.push(`> Is ${x} a boat?\n  ${yes.text || yes.err}`);
+  check(`exact match: "Is ${x} a boat?" is never yes`, yes.r !== null && !yes.text.startsWith("Yes"), yes.text || yes.err);
+  const two = await ask(c, `What else is called ${x}?`);
+  log.push(`> What else is called ${x}?\n  ${two.text || two.err}`, `  asked: ${asked.slice(first).map(key).join(" | ")}`, ...factsOf(c).map((f) => `  fact: ${showFact(f)}`));
+  check(`asked "What else is called ${x}?": now it tells the other meaning, with its source`, /\b(boat|ship)\b/i.test(two.text) && /Wikipedia/.test(two.text), two.text || two.err);
+  const mixed = factsOf(c).filter((f) => same(f.subject, x) && !String(f.url).endsWith(`/${x.replace(/ /g, "_")}`));
+  check(`facts from another page are never stored under the asked name "${x}"`, two.r !== null && mixed.length === 0, mixed.map(showFact).join(" / "));
+  const after = await ask(c, `Is ${x} a boat?`);
+  log.push(`> Is ${x} a boat?\n  ${after.text || after.err}`);
+  check(`after the other meaning is read, "Is ${x} a boat?" is still not a plain yes`, after.r !== null && !after.text.startsWith("Yes"), after.text || after.err);
+}
+for (const q of ["What is Corvane?", "Does Corvane shine?"]) {
+  const asked: Ask[] = [], c = webChat(b, opener({ ...WORDS, ...NAMES }, asked));
+  const { text, r, err } = await ask(c, q), facts = factsOf(c);
+  log.push(`> ${q}\n  ${text || err}`, `  asked: ${asked.map(key).join(" | ")}`, ...facts.map((f) => `  fact: ${showFact(f)}`));
+  const meanings = ["planet", "metal", "god"].filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
+  check(`"${q}": several things have that name, so it asks which one`, r !== null && /\?/.test(text) && meanings.length >= 2, text || err);
+  check(`"${q}": never yes, and says none of them plainly`, text !== "" && !text.startsWith("Yes") && !sentences(text).some((s) => /^Corvane (is|shines)\b/.test(s.trim()) && !hedged(s)), text);
+  check(`"${q}": nothing stored under "Corvane" before it knows which one`, r !== null && !facts.some((f) => same(f.subject, "Corvane")), facts.map(showFact).join(" / "));
+}
+{
+  const asked: Ask[] = [], c = webChat(b, opener({ ...WORDS, ...NAMES }, asked)), q = "Is a tarn a lake?";
+  const { text, r, err } = await ask(c, q), facts = factsOf(c);
+  log.push(`> ${q}\n  ${text || err}`, `  asked: ${asked.map(key).join(" | ")}`, ...facts.map((f) => `  fact: ${showFact(f)}`));
+  const read = asked.filter((a) => same(a.words, "tarn")).length;
+  check(`copies: "${q}" runs and reads at least one copy`, r !== null && read >= 1, err || asked.map(key).join(" | "));
+  const qs = quotes(text), twice = qs.filter((a, i) => qs.some((z, j) => j !== i && a.site !== z.site && same(a.clause, z.clause)));
+  check(`copies: two pages that copy each other are one source, never two that agree`, text !== "" && twice.length === 0 && !/\b(both|two (pages|sources|sites)|agree)\b/i.test(text), text);
+  const seen = facts.map((f) => words(`${f.subject} | ${f.link} | ${f.object}`).join(" ")), dup = seen.filter((f, i) => seen.indexOf(f) !== i);
+  check(`copies: the same fact is kept once, not once for each copy`, r !== null && dup.length === 0, dup.join(" / "));
 }
 // the brain: page text never reaches it
 check("the brain is unchanged by web search", Object.keys(b.model).join(",") === keys && b.model.links.length === links && b.model.links[links - 1] === lastLink);

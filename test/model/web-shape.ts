@@ -12,6 +12,9 @@
  *     that is resolved start to end.
  *   chat.aside: lines still not resolved after the round limit, with their doubts: { line, source, url, doubts }.
  *     A line that could hold the answer is worked on, not set aside; a line that couldn't is passed over.
+ *   A page may lead on to another one (a redirect): open gives that page's text and its own link.
+ *   A name with several meanings (WS1b): its page says "X may mean: …", and the other meanings of a name that has its
+ *     own page are on Wikipedia's "X (disambiguation)" page. Each meaning has its own page, "X (ship)".
  */
 import { Chat } from "../../src/model/chat";
 import type { Bigger, Ran } from "../../src/model/bigger";
@@ -46,11 +49,13 @@ export const sentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter((s) => s
 export const hedged = (s: string) => /\b(I think|maybe|I'm not sure|I don't know)\b/i.test(s);
 // the saved pages: a looser match only for word forms on Wiktionary, the way its pages lead to the base word
 export const forms = (k: string) => [k, k.replace(/(ing|ed|es|s|d)$/, ""), k.replace(/(ing|ed)$/, "e")];
-export const opener = (pages: Record<string, string>, asked: Ask[], limited = () => false): Open => async (a) => {
+// moved: a name that sends you on to another page, the way "Living thing" leads to "Organism" ("wikipedia:a" -> "wikipedia:b")
+export const opener = (pages: Record<string, string>, asked: Ask[], limited = () => false, moved: Record<string, string> = {}): Open => async (a) => {
   asked.push(a);
   if (limited()) return { error: "The site is busy. Try again later." };
-  const k = key(a), found = (a.site === "wiktionary" ? forms(k) : [k]).find((f) => pages[f] !== undefined);
-  if (found === undefined) return { error: "No page with that name." };
+  const k = key(a), hit = (a.site === "wiktionary" ? forms(k) : [k]).find((f) => pages[f] !== undefined || moved[f] !== undefined);
+  const found = hit !== undefined && moved[hit] !== undefined ? moved[hit] : hit;
+  if (found === undefined || pages[found] === undefined) return { error: "No page with that name." };
   const title = found.slice(found.indexOf(":") + 1).replace(/ /g, "_");
   return a.site === "wikipedia"
     ? { text: pages[found]!, source: "Simple English Wikipedia", link: `https://simple.wikipedia.org/wiki/${title}` }
