@@ -275,4 +275,55 @@ export const RULE_SAY = {
 } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
-export const CHAT_SAY = { ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+
+/** The thinking steps, as sentences (steps.ts). */
+export const SAY_STEP = {
+  ways: "I looked at how the line ends and starts, and it can be read by: {l}.", or: " or ", noWay: "nothing I know",
+  oneWay: "Only {o} fits, so I read it for real.",
+  tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
+  stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
+  reader: "I read it as {w}.", quoted: "\"{w}\"",
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  nothing: "nothing", none: "none",
+  found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
+  answer: { missing: "missing", given: "given" },
+  chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
+  failed: "A step could not run: {e}.",
+  question: { question: "I checked if it is a question: {v}.", asks: "I looked at what it asks for: {v}.", about: "I read the thing part: {v}.", found: "I looked it up: {v}.", answer: "The answer is {v}." },
+} as const;
+
+/** The function behind each thinking step, shown next to it (steps.ts). */
+export const STEP_FN = {
+  store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
+  ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
+  qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
+  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
+  question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
+} as const;
+
+/** Concept features (concepts.ts): a word a line holds, and a relation it stored. */
+export const FEATURE = { word: "word ", stores: "stores " } as const;
+
+/**
+ * The generated code (gen.ts): the relations it reads and the code it writes, with {x} filled in. A plural comes
+ * only from a taught line ("Cups means more than one cup."); without one the one-thing name is used, and the code says so.
+ */
+export const GEN = {
+  rel: { plural: "plural", extends: "extends", madeOf: "madeOf", has: "has", can: "can", value: "value", for: "for {p}" },
+  head: "// starting set (code, before the first lesson)",
+  root: "class {R} { constructor(has: Partial<{R}> = {}) { Object.assign(this, has); } }",
+  word: "class {W} extends {R} { constructor(readonly text: string) { super(); } } // a value said in words: \"Bigger\"",
+  place: "class {P} extends {R} {}",
+  atom: "const {a} = (a: {W} | undefined, b: {W}): boolean => a?.text === b.text; // atom, linked by: {s}",
+  kind: "class {K} extends {B} {} // {s}",
+  field: "  readonly {f}?: {t}; // {s}{n}", many: "readonly {t}[]",
+  open: "interface {K} {", close: "}",
+  said: "// {s}{n}", not: " (not)",
+  you: "const {y} = new {Y}({h}); // the thing itself", has: "{ {f} }", value: "{f}: new {W}({v})",
+  check: "{a}({y}.{p}, new {W}({v})); // {s} -> true",
+  thing: "new {K}({h}) /* {x} */", text: "new {W}({v})",
+  things: "const {c}: {K}[] = [{l}]; // {n} learned{s}{p}", shown: ", {n} shown",
+  noPlural: " (no plural of {k} is taught, so the name of one is used)",
+  end: "export {};",
+} as const;

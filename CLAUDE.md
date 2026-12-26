@@ -7,8 +7,7 @@ Bigger is a helper robot, not a superhuman. Before you start a task, say in one 
 ```sh
 npm ci
 npm run typecheck      # tsc --strict
-npm run test:build1    # replies of build 1 (15 checks)
-npm run test:r3        # use mode: lists said in a chat (12 checks)
+npm run test:model     # the 12 model checks: replies, questions, lessons
 npm run test:frozen    # the frozen part matches its lock, and rebuilding it from code gives the same lock
 npm run test:guards    # nothing private, no language model, no new words in code
 npm run build          # the page, into page/out/
@@ -19,7 +18,10 @@ The full run takes about a minute. GitHub runs the same parts side by side on ev
 
 ## Layout
 
-- `src/model/` is the engine. `bigger.ts` runs a line; `model.ts` holds kinds, things and links; `questions.ts` answers; `chat.ts` is use mode; `frozen.ts` builds, saves and loads the frozen part; `lessons.ts` holds the taught lines.
+HANDOFF.md explains how the engine works, its known gaps, and what the next releases (R4 to R10) need.
+
+
+- `src/model/` is the engine. `bigger.ts` runs a line; `model.ts` holds kinds, things and links; `questions.ts` answers; `chat.ts` is use mode; `steps.ts` records the thinking; `frozen.ts` builds, saves and loads the frozen part; `lessons.ts` holds the taught lines.
 - `src/plain/` and `src/*.ts` are older parts the engine still uses.
 - `data/frozen/` is the frozen brain and its lock. `data/wordlist/` and `data/starter-words.json` are what it was taught from.
 - `page/` is the live chat page (`app.ts`, `brain.ts`, `index.src.html`, `build.mjs`).

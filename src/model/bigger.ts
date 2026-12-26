@@ -12,6 +12,7 @@ import { ask, isAnswer, learn, linked, plugIdentify, startModel, trialOf, words,
 import { findAsked, findIn } from "./findin";
 import { answerShape, exampleDue, readByShape } from "./shapes";
 import { answerQuestion, startsWithQuestionPart } from "./questions";
+import { recording, step, type Step } from "./steps";
 import { countAllPairs, identify, learnThing, recheckDoubts } from "./learnword";
 
 plugIdentify(identify);
@@ -37,7 +38,7 @@ export function learnByName(m: Model, q: Query): Said {
   }
   return learn(m, q.rest);
 }
-import { ASK, MARKS, PEOPLE, SAY } from "./words";
+import { ASK, MARKS, PEOPLE, SAY, SAY_STEP, STEP_FN } from "./words";
 
 /** What run reads off a line before anything runs. The keys an offer can match. */
 export interface Query {
@@ -63,7 +64,11 @@ export interface Offer<R extends Said = Said> {
 
 /** One branch: an offer tried on a trial copy. */
 export interface Branch { readonly offer: string; readonly said: Said; readonly managed: boolean }
-export interface Ran extends Said { readonly query: Query; readonly branches: readonly Branch[]; readonly chose: string | null; readonly notes: readonly string[] }
+export interface RanCore extends Said { readonly query: Query; readonly branches: readonly Branch[]; readonly chose: string | null; readonly notes: readonly string[] }
+export interface Ran extends RanCore { readonly thinking: readonly Step[] }
+/** How the last step says what was stored: a lesson stores in the brain, a chat keeps it on its notepad (chat.ts). */
+export interface StoredSay { readonly none: string; readonly one: string; readonly many: string; readonly fn: string }
+const BRAIN_STORED: StoredSay = { none: SAY_STEP.storedNothing, one: SAY_STEP.storedOne, many: SAY_STEP.stored, fn: STEP_FN.store };
 
 const asSaid = (text: string): Said => ({ learned: [], asks: null, says: [text], couldNot: [], steps: 0 });
 /** Managed: it learned, asked, or gave a real answer (a doubt, "7 is not a letter"); not when it could not read the line. */
@@ -107,7 +112,7 @@ function waitingQuestion(m: Model, text: string): BusNode {
 
 export class Bigger {
   readonly model: Model;
-  constructor(model: Model = startModel(), readonly offers: readonly Offer[] = OFFERS) {
+  constructor(model: Model = startModel(), readonly offers: readonly Offer[] = OFFERS, readonly stored: StoredSay = BRAIN_STORED) {
     this.model = model;
     // a new rule (of any kind: a rule about vowel sounds bears on words): every held doubt is tried again
     const m = model;
@@ -117,27 +122,36 @@ export class Bigger {
   }
 
   run(text: string): Ran {
-    const r = this.runOnce(text);
+    const n = this.model.links.length;
+    const { result: r0, steps } = recording(() => this.runOnce(text));
+    const added = this.model.links.slice(n);
+    const list = added.slice(0, 3).map((l) => [l.from, l.rel, l.to].map((w) => w.includes(" ") ? SAY_STEP.quoted.replace("{w}", w.replace(/\.$/, "")) : w).join(" ")).join("; ");
+    const S = this.stored, stored: Step[] = [{ say: added.length === 0 ? S.none : (added.length === 1 ? S.one : S.many).replace("{n}", String(added.length)).replace("{l}", list), fn: S.fn }];
+    const all = [...steps, ...stored].filter((x, i, xs) => i === 0 || x.say !== xs[i - 1]!.say); // a step said once
+    const r: Ran = { ...r0, thinking: all };
     const later = exampleDue(this.model); // a shape example waiting behind a question just answered
     return later === null ? r : { ...r, asks: [r.asks, later].filter((x) => x !== null).join(" ") };
   }
 
-  private runOnce(text: string): Ran {
+  private runOnce(text: string): RanCore {
     const m = this.model;
     const shaped = answerShape(m, text);
     if (shaped !== null) return { ...shaped, query: queryOf(m, text), branches: [], chose: "shape", notes: m.bus.take() };
     const query = queryOf(m, text);
     const matched = this.offers.filter((o) => o.keys.some((k) => matches(query, k)));
+    step(SAY_STEP.ways.replace("{l}", matched.map((o) => o.name).join(SAY_STEP.or) || SAY_STEP.noWay), STEP_FN.ways);
     // every match is a branch, tried on its own trial copy
     // one way in, by learning: no other reading to compare, so it runs for real (a failing line stores nothing); saves a copy
     if (matched.length === 1 && matched[0]!.name === "learn" && matched[0]!.keys.some((k) => k.mark === MARKS.told)) {
-      const o = matched[0]!, said = o.go(m, query), b: Branch = { offer: o.name, said, managed: o.managed(said) };
+      const o = matched[0]!; step(SAY_STEP.oneWay.replace("{o}", o.name), STEP_FN.oneWay);
+      const said = o.go(m, query), b: Branch = { offer: o.name, said, managed: o.managed(said) };
       if (b.managed) return { ...said, query, branches: [b], chose: o.name, notes: m.bus.take() };
     }
-    const branches: Branch[] = matched.map((o) => { const r = o.go(trialOf(m), query); return { offer: o.name, said: r, managed: o.managed(r) }; });
+    const branches: (Branch & { steps: Step[] })[] = matched.map((o) => { const { result: r, steps } = recording(() => o.go(trialOf(m), query)); return { offer: o.name, said: r, managed: o.managed(r), steps }; });
+    for (const b of branches) step(SAY_STEP.tried.replace("{o}", b.offer).replace("{r}", b.managed ? SAY_STEP.worked : SAY_STEP.didNot), STEP_FN.tried);
     const ok = branches.map((b, i) => ({ b, o: matched[i]! })).filter((x) => x.b.managed);
     const distinct = [...new Map(ok.map((x) => [outcome(x.b.said), x])).values()];
-    const done = (said: Said, chose: string | null): Ran => ({ ...said, query, branches, chose, notes: m.bus.take() });
+    const done = (said: Said, chose: string | null): RanCore => ({ ...said, query, branches, chose, notes: m.bus.take() });
     if (distinct.length === 1) {
       const { o } = distinct[0]!;
       const said = o.go(m, query); // for real: only learn stores
@@ -150,6 +164,7 @@ export class Bigger {
     }
     // no branch managed it: say what the best try said; a question waits for what it needs
     const best = branches.find((b) => b.offer === "ask" && query.mark === MARKS.asked) ?? branches[0];
+    if (best !== undefined) for (const x of best.steps) step(x.say, x.fn);
     if (best === undefined) return done({ learned: [], asks: null, says: [], couldNot: [SAY.dontKnow.replace("{w}", query.text)], steps: 0 }, null);
     // a word with no meaning: no order of the words can help, so its typed error asks (errors.ts questionOf)
     const unknown = branches.find((b) => b.said.error?._tag === "UnknownMeaning" || b.said.error?._tag === "UnknownWord");

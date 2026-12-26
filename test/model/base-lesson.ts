@@ -1,0 +1,71 @@
+
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+const BIN = fileURLToPath(new URL("../../node_modules/.bin/", import.meta.url));
+const GEN_DIR = mkdtempSync(join(tmpdir(), "model-gen-"));
+const GEN = join(GEN_DIR, "model-gen.ts");
+import { writeFileSync } from "node:fs";
+import { ask, run, sentenceOf, startModel, Thing, type Model } from "../../src/model/model";
+import { generate } from "../../src/model/gen";
+import { BASE_LESSON, WORD_LINES } from "../../src/model/lessons";
+let ok = 0, bad = 0;
+const check = (label: string, good: boolean, detail = "") => { if (good) ok++; else bad++; console.log((good ? "ok   " : "FAIL ") + label + (good ? "" : "\n     " + detail)); };
+const talk = (m: Model, line: string, show = true) => { const r = run(m, line); const out = [...r.learned, ...r.couldNot, ...r.says, ...(r.asks !== null ? [r.asks] : [])].join(" "); if (show) console.log(`  > ${line}\n    ${out}`); return r; };
+const taught = (lines: readonly string[], show = false) => { const m = startModel(); for (const l of lines) talk(m, l, show); return m; };
+
+console.log("== the lesson");
+const m = taught(WORD_LINES);
+for (const l of BASE_LESSON.slice(0, -1)) talk(m, l);
+const last = talk(m, BASE_LESSON[BASE_LESSON.length - 1]!);
+const q1 = m.waiting[0];
+check("after \"Your name is Bigger.\" it asks, in the words it will store: \"Name is Bigger's property. Is that right?\"", last.asks?.endsWith("Name is Bigger's property. Is that right?") === true && last.asks.includes("a thing can have a name"), last.asks ?? "");
+check("\"What is your name?\" answers from the line itself, before any answer", ask(m, "What is your name?") === "My name is Bigger.", ask(m, "What is your name?"));
+check("\"What are you?\"", ask(m, "What are you?") === "I am a thing.", ask(m, "What are you?"));
+const yes1 = talk(m, "Yes");
+check("yes stores exactly the asked sentence", m.links.some((l) => l.sentence === sentenceOf(m, q1!) + "." && l.rel === "has"), JSON.stringify(m.links.slice(-1)));
+check("then it asks the value: \"Bigger is the value of Bigger's name. Is that right?\"", yes1.asks?.endsWith("Bigger is the value of Bigger's name. Is that right?") === true, yes1.asks ?? "");
+const q2 = m.waiting[0]!;
+talk(m, "Yes");
+check("yes stores that sentence too", m.links.some((l) => l.sentence === sentenceOf(m, q2) + "." && l.rel === "value"));
+for (const q of ["What are you?", "What is your name?", "What can you do?", "What is Bigger?", "What has a name?", "Is name your property?"]) console.log(`  ? ${q}\n    ${ask(m, q)}`);
+check("\"What is Bigger?\" follows the name link back", ask(m, "What is Bigger?") === "Bigger is me: I am a thing.");
+check("\"What has a name?\" uses links only", ask(m, "What has a name?") === "A thing and I have a name.", ask(m, "What has a name?"));
+check("\"What can you do?\": no actions taught yet", ask(m, "What can you do?") === "I have not learned any actions yet.");
+check("asking stores nothing", (() => { const n = m.links.length; for (const q of ["What are you?", "What has a name?", "Is name your property?"]) ask(m, q); return m.links.length === n; })());
+
+console.log("== no, then the negative");
+const n = taught([...WORD_LINES, ...BASE_LESSON]);
+const neg = talk(n, "No");
+check("no asks the negative the same way: \"Name is not Bigger's property. Is that right?\"", neg.asks === "Name is not Bigger's property. Is that right?", neg.asks ?? "");
+talk(n, "Yes");
+check("yes stores the negative as a real fact, word for word", n.links.some((l) => l.not === true && l.sentence === "Name is not Bigger's property."));
+check("asking about it: \"No, because you told me ...\"", ask(n, "Is name your property?") === "No, because you told me \"Name is not Bigger's property.\".", ask(n, "Is name your property?"));
+const clash = talk(n, "Your name is Bigger.");
+check("teaching the opposite later raises a clash that shows both sentences", clash.couldNot[0]?.includes("Name is not Bigger's property.") === true && clash.couldNot[0].includes("Your name is Bigger.") , clash.couldNot.join(" "));
+const u = taught([...WORD_LINES, ...BASE_LESSON]); talk(u, "No"); const unsure = talk(u, "No");
+check("no to both: nothing stored, stays unsure, not asked again", unsure.says[0]?.startsWith("I will stay unsure") === true && !u.links.some((l) => l.rel === "has" && l.from === "you") && talk(u, "Your name is Bigger.", false).asks === null);
+
+console.log("== general, not written for name");
+const c = taught([...WORD_LINES, ...BASE_LESSON.slice(0, -1)]);
+const color = talk(c, "Your color is blue.");
+check("\"Your color is blue.\" asks the same way, with the reason it has", color.asks?.endsWith("Color is your property. Is that right?") === true && color.asks.includes("a thing has properties"), color.asks ?? "");
+const open = talk(c, "You are a");
+check("\"You are a\" leaves the place open: nothing stored, \"You are a what?\"", open.asks === "You are a what?", open.asks ?? "");
+const none = startModel();
+check("without the lesson it can't answer", !ask(none, "What are you?").startsWith("I am") && !ask(none, "What is your name?").startsWith("My name"), ask(none, "What are you?"));
+
+console.log("== the code underneath");
+const code = generate(m);
+console.log(code.split("\n").map((l) => "    " + l).join("\n"));
+writeFileSync(GEN, code + `\nconsole.log(JSON.stringify([you instanceof Thing, you.name?.text]));\n`);
+let built = true, msg = "";
+try { execFileSync(BIN + "tsc", ["--ignoreConfig", "--strict", "--noEmit", "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "--skipLibCheck", GEN], { stdio: "pipe", cwd: GEN_DIR }); } catch (e) { built = false; msg = String((e as { stdout?: Buffer }).stdout ?? e); }
+check("the generated code builds with tsc --strict", built, msg);
+const ran = execFileSync(BIN + "tsx", [GEN], { encoding: "utf8", cwd: GEN_DIR }).trim();
+check("running it gives the same answers: you is a Thing, its name is Bigger", ran === JSON.stringify([true, "Bigger"]), ran);
+check("the kinds are real classes: the robot is an instance of You and of Thing", m.objects.get("you") instanceof m.kinds.get("you")! && m.objects.get("you") instanceof Thing);
+console.log(`\n${ok} of ${ok + bad} base-lesson checks pass`);
+if (bad > 0) process.exit(1);
