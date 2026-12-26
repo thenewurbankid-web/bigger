@@ -1,6 +1,6 @@
 /** The animal concepts (Living thing, Animal) and their small tests. No animal is taught: the user names one in the chat.
  * Before that, Bigger must not say yes; after "A tiger is an animal." it answers from the concepts, through the kinds,
- * and must-not lines never answer yes. Loaded on the frozen part and the page lessons, the way the page would load it.
+ * and must-not lines never answer yes. Loaded on the frozen part and the page lessons, the way the page loads it.
  * Writes animals-run.txt. */
 import { writeFileSync } from "node:fs";
 import { loadFrozen } from "../../src/model/frozen";
@@ -13,10 +13,15 @@ const say = (b: Bigger, line: string) => { const r = b.run(line), t = [...r.lear
 const is = (b: Bigger, line: string, want: string) => { const t = say(b, line); check(line, t === want, t); };
 const never = (b: Bigger, line: string) => { const t = say(b, line); check(`${line} never yes`, t.startsWith("I don't know."), t); };
 
+// On a brain without the concepts (the page lessons before them), the first line also asks what "living" means:
+// Bigger knows "living thing" only as a phrase, not the word "living".
+const concepts: readonly string[] = ANIMAL_CONCEPTS.flatMap((c) => c.lines);
+const fresh = loadFrozen(); for (const l of PAGE_LESSONS) if (!concepts.includes(l)) fresh.run(l);
+log.push("== fresh brain");
+is(fresh, "A living thing is a thing.", "Learned: A living thing is a thing. What does living mean?");
+// The page loads the concepts, so each line is already known there.
 const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
-// The first line also asks what "living" means: Bigger knows "living thing" only as a phrase, not the word "living".
-const asks: Record<string, string> = { "A living thing is a thing.": "Learned: A living thing is a thing. What does living mean?" };
-for (const c of ANIMAL_CONCEPTS) { log.push(`== ${c.name}`); for (const l of c.lines) is(b, l, asks[l] ?? `Learned: ${l}`); }
+for (const c of ANIMAL_CONCEPTS) { log.push(`== ${c.name}`); for (const l of c.lines) is(b, l, `Learned: ${l}`); }
 log.push("== concepts");
 is(b, "What is an animal?", "An animal is a living thing. It has a body, and it can have a name, a color, a size and a shape, and it can move, eat, live, grow, act and reproduce.");
 never(b, "Is a living thing an animal?");
