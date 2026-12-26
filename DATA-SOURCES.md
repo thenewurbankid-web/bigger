@@ -16,4 +16,4 @@ Sources:
 - WordNet: https://wordnet.princeton.edu (WordNet licence, permissive)
 - UniMorph: https://unimorph.github.io (CC BY-SA)
 
-The code itself has no licence yet.
+The code is under the Apache License 2.0 (see LICENSE). The data files above keep their own licences.

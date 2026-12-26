@@ -116,4 +116,4 @@ The letter sounds and all the lessons were written for Bigger. The word list and
 
 ## Licence
 
-The code has no licence yet. Until one is chosen, please ask before reusing it.
+The code is under the [Apache License 2.0](LICENSE). The word list and the frozen brain built from it stay under CC BY-SA 4.0, as [DATA-SOURCES.md](DATA-SOURCES.md) explains.
