@@ -184,25 +184,25 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (turned !== null) return learnLine(m, turned, line);
   // the question lesson: "A question ends with "?".", "What asks about a thing.", "Is means one thing." ...
   const qa = readQaLine(m, line);
-  if (qa !== null) { step(SAY_STEP.reader.replace("{w}", "a line of the question lesson"), "questions.ts readQaLine"); return qa; }
+  if (qa !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.qa), "questions.ts readQaLine"); return qa; }
   // the word lines: what a word does (the starting set reads these four shapes)
   const word = readWordLine(ws, line);
-  if (word !== null) { step(SAY_STEP.reader.replace("{w}", "a line about what a word does"), "model.ts readWordLine"); store(m, word); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
+  if (word !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.word), "model.ts readWordLine"); store(m, word); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
   // "To ask for a thing, use what.", "To ask if something is true, put is first and end with ?.": the asking lessons
   const asking = readAskingLine(ws, line);
-  if (asking !== null) { step(SAY_STEP.reader.replace("{w}", "an asking lesson line"), "model.ts readAskingLine"); store(m, asking); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
+  if (asking !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.asking), "model.ts readAskingLine"); store(m, asking); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
   // a question inside a sentence: kept as a rule ("What is first is always better."); a state the rule looks up
   const nested = readNestedRule(m, typed) ?? readStateLine(m, typed) ?? readThingList(m, typed);
-  if (nested !== null) { step(SAY_STEP.reader.replace("{w}", "a rule, a state or a list of things"), "rules.ts readNestedRule / readStateLine / readThingList"); return nested; }
+  if (nested !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.rule), "rules.ts readNestedRule / readStateLine / readThingList"); return nested; }
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
   if (opens(m, ws[0] ?? "") !== undefined || ws[0] === ASK.what || linksOfRel(m, "askWith").some((l) => l.to === ws[0]))
     return { learned: [], asks: null, says: [], couldNot: [ERROR_SAY.looksLikeQuestion.replace("{l}", line.trim())], steps: 0, error: { _tag: "LooksLikeQuestion", kind: "input", line: typed } };
   // the things lesson: "Every object is in space.", "A place is a part of space.", "Color, size and shape are properties."
   const thing = readThingsLine(m, ws, words(line), line, (l) => learnLine(m, l, line));
-  if (thing !== null) { step(SAY_STEP.reader.replace("{w}", "a line of the things lesson"), "things.ts readThingsLine"); return thing; }
+  if (thing !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.things), "things.ts readThingsLine"); return thing; }
   // "A word is a list of letters.": what a kind is made of; the kind's class stays, and things made before are re-read (bus)
   const made = readListLine(m, ws, line) ?? readCanBeInLine(m, ws, line);
-  if (made !== null) { step(SAY_STEP.reader.replace("{w}", "a line about what a kind is made of"), "model.ts readListLine / readCanBeInLine"); return made; }
+  if (made !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.madeOf), "model.ts readListLine / readCanBeInLine"); return made; }
   // "The verb comes after the naming part.", "\"Is\", \"can\" ... are helping words.": lines about where words sit in a sentence
   const sl = readSentenceLine(line);
   if (sl !== null) { learnSentenceLine(m, sl); store(m, { from: sl.k === "place" ? sl.place.kind : sl.k, rel: "sentenceRule", to: sl.k, sentence: line.trim() }); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
@@ -210,7 +210,7 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const kl = readKindLine(line, pluralsOf(m), (w) => isProperty(m, w));
   const ruled = kl !== null ? (store(m, { from: kl.k === "rule" ? kl.rule.kind : kl.k === "asks" ? kl.kind : kl.valueKind, rel: "rule", to: kl.k, sentence: line.trim(), kindLine: kl }), true) : false;
   const { payload: p, steps } = runChain(m, line.trim());
-  step(SAY_STEP.chain.replace("{a}", p.about?.word ?? "nothing").replace("{o}", p.open?.place ?? "none").replace("{f}", p.filler?.word ?? "nothing"), "model.ts runChain");
+  step(SAY_STEP.chain.replace("{a}", p.about?.word ?? SAY_STEP.nothing).replace("{o}", p.open?.place ?? SAY_STEP.none).replace("{f}", p.filler?.word ?? SAY_STEP.nothing), "model.ts runChain");
   const done = (learned: string[], extra: Partial<Said> = {}): Said => ({ learned, asks: null, says: [], couldNot: [], steps, ...extra });
   if (ruled && (p.unknown.length > 0 || p.about === null || p.open === null || p.filler === null)) return done([SAY.learned.replace("{s}", line.trim())]);
   // a step that can't run: a typed error, made into a question by one path (errors.ts); nothing is stored
