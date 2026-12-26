@@ -45,12 +45,38 @@ async function ask(q: string) {
 const scroll = () => { const v = $("chatView"); v.scrollTop = v.scrollHeight; };
 const syncGo = () => { ($("go") as HTMLButtonElement).disabled = busy || !chat || !($("q") as HTMLTextAreaElement).value.trim(); };
 function reset() { if (!page) return; chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
-type View = "chat" | "can" | "docs";
-const TITLES: Record<View, string> = { chat: "Bigger", can: "What I can do", docs: "Docs" };
-function show(v: View) { for (const k of ["chat", "can", "docs"] as View[]) { $(k + "View").hidden = k !== v; $("to" + k[0]!.toUpperCase() + k.slice(1)).classList.toggle("on", k === v); } $("composer").hidden = v !== "chat"; $("title").textContent = TITLES[v]; $("side").classList.remove("open"); if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); }
-const hashView = (): View => (location.hash === "#docs" ? "docs" : location.hash === "#can" ? "can" : "chat");
+type View = "chat" | "can" | "know" | "docs";
+const TITLES: Record<View, string> = { chat: "Bigger", can: "What I can do", know: "What I know", docs: "Docs" };
+function show(v: View) { for (const k of ["chat", "can", "know", "docs"] as View[]) { $(k + "View").hidden = k !== v; $("to" + k[0]!.toUpperCase() + k.slice(1)).classList.toggle("on", k === v); } $("composer").hidden = v !== "chat"; $("title").textContent = TITLES[v]; $("side").classList.remove("open"); if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); }
+const hashView = (): View => (["#docs", "#can", "#know"].includes(location.hash) ? (location.hash.slice(1) as View) : "chat");
 /** Example questions per ability: chosen by the page, answered live by Bigger when tapped. */
 const TRIES: Record<string, string[]> = { describe: ["What is a cup?", "What are plates?"], answer: ["Is a towel an object?", "What is your name?", "Is a table a place?"], ask: ["What is a spoon?", "A cup?"], identify: ["Is ship a word?", "Is hw a word?"] };
+/** What I know: counted from the brain's own links, in the browser. */
+const SPELLING = new Set(["isA", "letter", "phonic", "vowel sound", "together", "cameFrom"]);
+function renderKnow() {
+  if (!page) return;
+  const m = page.model;
+  const meant = new Set<string>(), parent = new Map<string, string>();
+  for (const l of m.links) {
+    if (l.rel === "extends" && l.from !== l.to && !/^[a-z]$/.test(l.from) && l.from !== "'") parent.set(l.from, l.to);
+    if (!SPELLING.has(l.rel) || (l.rel === "isA" && l.to !== "word")) { meant.add(l.from); meant.add(l.to); }
+  }
+  const words = [...m.objects.keys()].filter((k) => k.startsWith("word ")).map((k) => k.slice(5));
+  const understood = words.filter((w) => meant.has(w) || m.kinds.has(w));
+  const unsure = m.doubts.size;
+  const stats = $("knowStats"); stats.innerHTML = "";
+  for (const [n, l, d] of [[understood.length, "words I understand", "A taught line gives them a meaning."], [words.length - understood.length, "words I can only spell", "I know their letters and sounds, not what they mean."], [unsure, "words I'm not sure about", "They have no vowel sound, so I asked."]] as [number, string, string][]) {
+    const c = el("div", "stat"); c.append(el("div", "n", n.toLocaleString()), el("b", "", l), el("div", "note", d)); stats.append(c);
+  }
+  // kinds, from the "is a" lines
+  const kids = new Map<string, string[]>(); for (const [c, p] of parent) (kids.get(p) ?? kids.set(p, []).get(p)!).push(c);
+  const tree = (k: string, seen: Set<string>): HTMLElement => { const li = el("li", "", k); seen.add(k); const c = (kids.get(k) ?? []).filter((x) => !seen.has(x)).sort(); if (c.length) { const ul = el("ul"); c.forEach((x) => ul.append(tree(x, seen))); li.append(ul); } return li; };
+  const ul = el("ul", "tree"); ul.append(tree("thing", new Set())); $("knowTree").replaceChildren(ul);
+  $("knowWords").textContent = understood.sort().join(", ");
+  // lessons, as the lessons file groups them
+  const box = $("knowLessons"); box.innerHTML = "";
+  for (const g of LESSON_GROUPS) { const d = el("details", "ab"); const s = el("summary"); s.append(el("b", "", g.name), el("span", "fn", `${g.lines.length} lines · ${g.frozen ? "frozen" : "being taught"}`)); const ol = el("ol", "abin"); g.lines.forEach((l) => ol.append(el("li", "", l))); d.append(s, ol); box.append(d); }
+}
 function renderCan() {
   if (!page) return;
   const list = abilitiesOf(page).filter((a) => a.ability !== "learn"); // use mode: visitors can't teach, so learn is left out
@@ -88,7 +114,7 @@ async function boot() {
     const notRead = lessons.filter((l) => !l.reply.startsWith("Learned"));
     (window as any).__lessons = lessons;
     status(`Ready · ${((performance.now() - t0) / 1000).toFixed(1)} s · frozen part ${lock.trim()} + ${lessons.length} lesson lines${notRead.length ? `, ${notRead.length} not read` : ""}`);
-    renderCan();
+    renderCan(); renderKnow();
     const v0 = hashView(); reset(); if (v0 !== "chat") show(v0);
     const q = $("q") as HTMLTextAreaElement; q.disabled = false; q.focus();
   } catch (e) { status("Could not start Bigger: " + (e as Error).message); }
@@ -102,6 +128,7 @@ $("new").addEventListener("click", reset);
 $("toChat").addEventListener("click", () => show("chat"));
 $("toDocs").addEventListener("click", () => show("docs"));
 $("toCan").addEventListener("click", () => show("can"));
+$("toKnow").addEventListener("click", () => show("know"));
 $("menu").addEventListener("click", () => $("side").classList.toggle("open"));
 addEventListener("hashchange", () => show(hashView()));
 if (hashView() !== "chat") show(hashView());
