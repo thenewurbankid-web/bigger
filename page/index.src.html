@@ -40,6 +40,12 @@ aside .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px}
 .u{display:flex;justify-content:flex-end}.u div{background:var(--user);padding:10px 18px;border-radius:22px;max-width:75%;white-space:pre-wrap}
 .b{display:flex;gap:14px}.b .body{padding-top:2px}.b .meta{font-size:13px;color:var(--muted);margin-top:4px}
 .think{margin:0 0 8px;font-size:14px;color:var(--muted)}.think summary{cursor:pointer;min-height:28px}.think ol{margin:6px 0 4px;padding-left:20px;border-left:2px solid var(--line)}.think li{margin:3px 0}.ans{white-space:pre-wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+details.todo{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;font-size:15px}
+details.todo summary{cursor:pointer;display:flex;gap:8px;align-items:center;padding:10px 14px;min-height:44px}
+details.todo .st{font-size:13px;color:var(--muted)}details.todo .st.waiting{color:var(--acc)}details.todo .st.cancelled{font-style:italic}
+details.todo ol{margin:0 0 10px;padding:0 14px 0 40px}details.todo ul{margin:2px 0;padding-left:20px;list-style:none;border-left:2px solid var(--line)}
+details.todo li{margin:3px 0}details.todo .mk{display:inline-block;width:1.4em;color:var(--muted)}details.todo .done>.mk{color:var(--acc)}details.todo em{color:var(--muted)}
 .vh{font-size:32px;line-height:1.1;margin:24px 0 8px}.lead{color:var(--muted)}.note{font-size:14px;color:var(--muted)}
 .abs{display:grid;gap:10px;padding-bottom:40px}
 details.ab{border:1px solid var(--line);border-radius:14px}
@@ -91,6 +97,8 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inher
 </div>
 </div>
 <div class="col" id="log"></div>
+<div class="col" id="todo" hidden></div>
+<div class="sr" id="todoSay" aria-live="polite"></div>
 </div>
 
 <div class="view" id="canView" hidden><div class="col">
