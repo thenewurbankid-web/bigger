@@ -74,6 +74,15 @@ run([
   ["No.", "I will stay unsure about it, and not ask again unless you teach me something new about it."],
   ["Is Mo a person?", "I could not read \"Mo a person\" as one thing, so I don't know what you are asking."],
 ]);
+log.push("== no, then yes to the not sentence: only that answer is kept, a new chat"); c = new Chat(b);
+run([
+  ["Your color is Blue and Mo is a person.", color],
+  ["No.", "Color is not Bigger's property. Is that right?"],
+]);
+{ const r = c.run("Yes."), t = [...r.learned, ...r.couldNot, ...r.says, ...(r.asks ? [r.asks] : [])].join(" "), think = r.thinking.map((s) => s.say).join(" ");
+  log.push(`> Yes.\n  ${t}`); check("Yes. (to the not sentence)", t === "OK.", t);
+  check("the thinking says only that answer is kept", think.includes("You said no to a part of") && !think.includes("can't be read"), think); }
+run([["Is Mo a person?", "I could not read \"Mo a person\" as one thing, so I don't know what you are asking."]]);
 check("the brain is unchanged by the waiting chats", b.model.links.length === n);
 log.push("== no joining word taught: a list with and is not read as one");
 const bare = loadFrozen(); for (const l of PAGE_LESSONS.filter((l) => !/ joins /.test(l))) bare.run(l);

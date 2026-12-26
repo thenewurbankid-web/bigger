@@ -411,7 +411,7 @@ function answer(m: Model, line: string): Said {
   if (yes && q.joined !== undefined && !q.negative) return answerJoined(m, q, q.joined);
   if (yes) {
     keepAnswer(m, q);
-    if (q.joined !== undefined) step(SAY_STEP.joinedNot.replace("{h}", q.joined.line), STEP_FN.answer); // a yes to the "not" sentence: that is kept, the line is not
+    if (q.joined !== undefined) step(SAY_STEP.joinedSaidNo.replace("{l}", q.joined.line), STEP_FN.answer); // a yes to the "not" sentence: that is kept, the line is not
     if (q.kind === "property" && !q.negative) { const n = nextQuestion(m, q.of, q.prop, q.value); if (n !== null) { m.waiting.push(n); return said([SAY.learned.replace("{s}", s)], askText(m, n)); } }
     return said([SAY.learned.replace("{s}", s)], null);
   }
