@@ -77,7 +77,23 @@ is("What is a tiger?", "A tiger is an animal."); // no noun added as a kind
 notYes("Is a tiger a noun?"); // still not, asked again
 never("Is a tiger a thing?", "noun");
 
-// 7 every line above has a word with only a spelling (living, red, big, of, car, noun...): never "I know every word"
+// 7 questions about a phrase kind (B1q): "What is a living thing?" reads the phrase as one name, for any taught phrase
+log.push("== what is a phrase kind, a new chat"); c = new Chat(b);
+starts("An animal is a living thing.", "OK."); // the page lessons may already teach it
+is("A living thing is a thing.", "OK.");
+starts("What is a living thing?", "A living thing is a thing.");
+is("Is a living thing a thing?", "Yes. A living thing is a thing.");
+notYes("Is a living thing an animal?"); // the link goes one way only
+is("A crew is a rowing team.", "OK. What does rowing mean?");
+is("What is a rowing team?", "What does rowing mean?"); // linked to nothing yet: only the word with no meaning is asked
+is("A team is a thing.", "OK.");
+is("A rowing team is a team.", "OK.");
+starts("What is a rowing team?", "A rowing team is a team.");
+is("Is a rowing team a team?", "Yes. A rowing team is a team.");
+is("Is a crew a team?", "Yes. A crew is a rowing team, and a rowing team is a team.");
+never("What is a rowing?", "a rowing is"); // only a spelling: never a made-up meaning
+
+// 8 every line above has a word with only a spelling (living, red, big, of, car, noun...): never "I know every word"
 check("never \"I know every word\" while a word has no meaning", !replies.some((t) => t.startsWith("I know every word")),
   replies.find((t) => t.startsWith("I know every word")));
 check("the brain is unchanged by the chats", b.model.links.length === n && b.model.links[n - 1] === last);
