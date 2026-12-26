@@ -12,7 +12,7 @@ import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
-import { describe, isAsked, readThingsLine } from "./things";
+import { describe, isAsked, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
@@ -119,8 +119,8 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
   else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };
-  // "A living thing is ...": a word after a kind it is about, before any opening word, makes that kind one phrase too
-  else if (p.about.kind && !p.about.owner && p.open === null && p.prop === null && !p.one) next = { ...p, about: { ...p.about, word: [p.about.word, singular(m, low)].join(" ") } };
+  // "A living thing is ...": a known kind after one describing word (not a kind itself), before any opening word, makes one phrase
+  else if (p.about.kind && !p.about.owner && p.open === null && p.prop === null && !p.one && !p.about.word.includes(" ") && !m.kinds.has(p.about.word) && m.kinds.has(singular(m, low)) && !meaningNotKnown(m, singular(m, low))) next = { ...p, about: { ...p.about, word: [p.about.word, singular(m, low)].join(" ") } };
   else if (p.open !== null && p.filler === null) next = { ...p, filler: { word: p.open.place === PLACES.kind && !p.one ? w : singular(m, low), many: isPlural(m, low), one: p.one }, one: false };
   // "a living thing": a word after the kind's filler, with no new opening or "one" word between, makes the kind one phrase
   else if (p.open !== null && p.open.place === PLACES.kind && p.filler !== null && p.filler.one && !p.one && p.prop === null) next = { ...p, filler: { ...p.filler, word: [p.filler.word, singular(m, low)].join(" "), many: isPlural(m, low) } };
@@ -268,6 +268,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     const base = m.kinds.get(ROOT), q = m.kinds.has(k) || asked === undefined ? null : newWordQuestion(m, asked);
     // a second kind above a thing is kept only for a phrase kind: the is-it-true lookup reads every kind above (things.ts)
     if (!m.kinds.has(k) && under === null && (q === null || base === undefined || (ph.length === 1 && ancestors(m, name).length > 0))) return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", k)], error: { _tag: "UnknownMeaning", kind: "input", word: k } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: k } });
+    // "A cup is a blue cup.": the phrase would sit under the thing it describes, a loop, so nothing is stored
+    if (!m.kinds.has(k) && under !== null && pathTo(m, under, name) !== null) return done([], { couldNot: [ERROR_SAY.makesLoop.replace("{l}", typed.trim()).replace("{x}", name)] });
     if (!m.kinds.has(k) && under !== null) { m.kinds.set(k, makeKind(k, m.kinds.get(under)!)); store(m, { from: k, rel: SLOT_OF.kind, to: under, sentence: s }); }
     else if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base!)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
     const parent = m.kinds.get(k)!;

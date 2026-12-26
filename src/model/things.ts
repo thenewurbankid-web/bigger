@@ -51,7 +51,7 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
 const chainOf = (m: Model, x: string) => [x, ...ancestors(m, x)];
 const kindsOf = (m: Model, x: string) => chainOf(m, x);
 /** The kinds from x up to k by any kind above ("A cup is a red thing." beside "A cup is an object."); null: k is not above x. */
-function pathTo(m: Model, x: string, k: string, seen: readonly string[] = []): string[] | null {
+export function pathTo(m: Model, x: string, k: string, seen: readonly string[] = []): string[] | null {
   if (x === k) return [x];
   if (seen.includes(x)) return null;
   for (const l of linksFrom(m, x)) if (l.rel === SLOT_OF.kind && l.not !== true) { const up = pathTo(m, l.to, k, [...seen, x]); if (up !== null) return [x, ...up]; }

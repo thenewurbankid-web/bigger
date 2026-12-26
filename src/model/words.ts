@@ -190,6 +190,7 @@ export const ERROR_SAY = {
   noFunctionUntaught: "I don't know how to {a} yet.",
   noWayToSay: "How do I say it back?",
   looksLikeQuestion: "\"{l}\" starts like a question, so I could not read it as telling yet. I stored nothing.",
+  makesLoop: "I could not learn \"{l}\": it would make {x} a kind of itself. I stored nothing.",
   cannotPlace: "I could not place \"{l}\": {w} is a thing, and I know a property's value only as a word. Can you say it another way?",
 } as const;
 
