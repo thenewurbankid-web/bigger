@@ -9,6 +9,8 @@ import { findPart, readThingPart } from "./questions";
 import { positionAtom } from "./positions";
 import { CHAT_SAY as C, RULE_SAY as R } from "./words";
 import { pick } from "./positions";
+import { listParts } from "./join";
+import { countedItem } from "./count";
 
 const gate = (m: Model) => ["nested", "resolved"].every((f) => linksFrom(m, f).some((l) => l.rel === "when")) && linksFrom(m, "rest").some((l) => l.rel === "says");
 const learned = (s: string): Said => ({ learned: [`Learned: ${s}`], asks: null, says: [], couldNot: [], steps: 0 });
@@ -58,15 +60,23 @@ export function ruleTruth(m: Model, lw: readonly string[], yes: string, dont: st
   return R.dontKnow.replace("{D}", dont).replace("{r}", r(rule.sentence)).replace("{t}", art).replace("{x}", x).replace("{c}", rule.from);
 }
 
-/** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught). */
+/** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught).
+ * The things are split on commas and on the taught words that join things ("And joins things."); a thing may have a
+ * taught number ("two plates"), kept as how many of the kind the list holds. */
 export function readThingList(m: Model, line: string): Said | null {
   if (!linksFrom(m, "list").some((l) => l.rel === "is" && l.not !== true)) return null;
-  const parts = line.trim().replace(/\.$/, "").split(/,\s*|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
+  const parts = listParts(m, line);
   if (parts.length < 2) return null;
-  const items: string[] = [];
-  for (const p of parts) { const t = readThingPart(m, p.split(/\s+/)); if (t === null || t.rest.length > 0 || (t.ref.k !== "any" && t.ref.k !== "one" && t.ref.k !== "known")) return null; items.push(t.ref.name); }
+  const items: { name: string; n: number }[] = [];
+  for (const p of parts) {
+    const t = readThingPart(m, p);
+    if (t !== null && t.rest.length === 0 && (t.ref.k === "any" || t.ref.k === "one" || t.ref.k === "known")) { items.push({ name: t.ref.name, n: 1 }); continue; }
+    const c = countedItem(m, p);
+    if (c === null) return null;
+    items.push(c);
+  }
   const s = line.trim();
-  items.forEach((x, i) => store(m, { from: x, rel: "item", to: s, prop: String(i), sentence: s }));
+  items.forEach((x, i) => store(m, { from: x.name, rel: "item", to: s, prop: String(i), count: x.n, sentence: s }));
   return learned(s);
 }
 /** The items of the list said last, in order. */
