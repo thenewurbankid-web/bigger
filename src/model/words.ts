@@ -164,7 +164,7 @@ export const SHAPE_SAY = {
 } as const;
 
 /** The Fluent atoms a word can be linked to ("Is, for a property, means equals."). The atom is code; the link is taught. */
-export const ATOMS = { equals: "equals" } as const;
+export const ATOMS = { equals: "equals", opposite: "opposite" } as const;
 export const EQUALS_SAY = {
   knowIt: "I know that: you told me \"{a}\".",
   notEqual: "You told me \"{a}\". Now you say \"{b}\". My {p} is {v}, and a {p} is one value. Which is right? I kept \"{a}\".",
@@ -190,6 +190,7 @@ export const ERROR_SAY = {
   noFunctionUntaught: "I don't know how to {a} yet.",
   noWayToSay: "How do I say it back?",
   looksLikeQuestion: "\"{l}\" starts like a question, so I could not read it as telling yet. I stored nothing.",
+  outOfPlace: "I could not read \"{l}\": \"{w}\" is not where it can be read. Can you say it another way?",
   cannotPlace: "I could not place \"{l}\": {w} is a thing, and I know a property's value only as a word. Can you say it another way?",
 } as const;
 
