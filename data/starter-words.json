@@ -1,0 +1,1881 @@
+{
+ "source": "Dolch word list (220 non-nouns + 97 nouns), as listed on English Wikipedia 'Dolch word list'",
+ "taught": [
+  {
+   "words": [
+    "person",
+    "people"
+   ],
+   "lines": [
+    "A person is a thing.",
+    "People means more than one person."
+   ]
+  },
+  {
+   "words": [
+    "animal"
+   ],
+   "lines": [
+    "An animal is a thing."
+   ]
+  },
+  {
+   "words": [
+    "plant"
+   ],
+   "lines": [
+    "A plant is a thing."
+   ]
+  },
+  {
+   "words": [
+    "food"
+   ],
+   "lines": [
+    "A food is a thing."
+   ]
+  },
+  {
+   "words": [
+    "drink"
+   ],
+   "lines": [
+    "A drink is a thing."
+   ]
+  },
+  {
+   "words": [
+    "place"
+   ],
+   "lines": [
+    "A place is a thing."
+   ]
+  },
+  {
+   "words": [
+    "toy"
+   ],
+   "lines": [
+    "A toy is a thing."
+   ]
+  },
+  {
+   "words": [
+    "time"
+   ],
+   "lines": [
+    "A time is a thing."
+   ]
+  },
+  {
+   "words": [
+    "boy"
+   ],
+   "lines": [
+    "A boy is a person."
+   ]
+  },
+  {
+   "words": [
+    "girl"
+   ],
+   "lines": [
+    "A girl is a person."
+   ]
+  },
+  {
+   "words": [
+    "baby"
+   ],
+   "lines": [
+    "A baby is a person."
+   ]
+  },
+  {
+   "words": [
+    "man",
+    "men"
+   ],
+   "lines": [
+    "A man is a person.",
+    "Men means more than one man."
+   ]
+  },
+  {
+   "words": [
+    "woman",
+    "women"
+   ],
+   "lines": [
+    "A woman is a person.",
+    "Women means more than one woman."
+   ]
+  },
+  {
+   "words": [
+    "child",
+    "children"
+   ],
+   "lines": [
+    "A child is a person.",
+    "Children means more than one child."
+   ]
+  },
+  {
+   "words": [
+    "mother"
+   ],
+   "lines": [
+    "A mother is a person."
+   ]
+  },
+  {
+   "words": [
+    "father"
+   ],
+   "lines": [
+    "A father is a person."
+   ]
+  },
+  {
+   "words": [
+    "brother"
+   ],
+   "lines": [
+    "A brother is a person."
+   ]
+  },
+  {
+   "words": [
+    "sister"
+   ],
+   "lines": [
+    "A sister is a person."
+   ]
+  },
+  {
+   "words": [
+    "farmer"
+   ],
+   "lines": [
+    "A farmer is a person."
+   ]
+  },
+  {
+   "words": [
+    "bear"
+   ],
+   "lines": [
+    "A bear is an animal."
+   ]
+  },
+  {
+   "words": [
+    "bird"
+   ],
+   "lines": [
+    "A bird is an animal."
+   ]
+  },
+  {
+   "words": [
+    "cat"
+   ],
+   "lines": [
+    "A cat is an animal."
+   ]
+  },
+  {
+   "words": [
+    "cow"
+   ],
+   "lines": [
+    "A cow is an animal."
+   ]
+  },
+  {
+   "words": [
+    "dog"
+   ],
+   "lines": [
+    "A dog is an animal."
+   ]
+  },
+  {
+   "words": [
+    "duck"
+   ],
+   "lines": [
+    "A duck is an animal."
+   ]
+  },
+  {
+   "words": [
+    "fish"
+   ],
+   "lines": [
+    "A fish is an animal."
+   ]
+  },
+  {
+   "words": [
+    "goat"
+   ],
+   "lines": [
+    "A goat is an animal."
+   ]
+  },
+  {
+   "words": [
+    "horse"
+   ],
+   "lines": [
+    "A horse is an animal."
+   ]
+  },
+  {
+   "words": [
+    "pig"
+   ],
+   "lines": [
+    "A pig is an animal."
+   ]
+  },
+  {
+   "words": [
+    "rabbit"
+   ],
+   "lines": [
+    "A rabbit is an animal."
+   ]
+  },
+  {
+   "words": [
+    "squirrel"
+   ],
+   "lines": [
+    "A squirrel is an animal."
+   ]
+  },
+  {
+   "words": [
+    "chicken"
+   ],
+   "lines": [
+    "A chicken is an animal."
+   ]
+  },
+  {
+   "words": [
+    "robin"
+   ],
+   "lines": [
+    "A robin is a bird."
+   ]
+  },
+  {
+   "words": [
+    "kitty"
+   ],
+   "lines": [
+    "A kitty is a cat."
+   ]
+  },
+  {
+   "words": [
+    "sheep"
+   ],
+   "lines": [
+    "A sheep is an animal.",
+    "Sheep means more than one sheep."
+   ]
+  },
+  {
+   "words": [
+    "tree"
+   ],
+   "lines": [
+    "A tree is a plant."
+   ]
+  },
+  {
+   "words": [
+    "flower"
+   ],
+   "lines": [
+    "A flower is a plant."
+   ]
+  },
+  {
+   "words": [
+    "grass"
+   ],
+   "lines": [
+    "Grass is a plant."
+   ]
+  },
+  {
+   "words": [
+    "seed"
+   ],
+   "lines": [
+    "A seed is a thing."
+   ]
+  },
+  {
+   "words": [
+    "apple"
+   ],
+   "lines": [
+    "An apple is a food."
+   ]
+  },
+  {
+   "words": [
+    "cake"
+   ],
+   "lines": [
+    "A cake is a food."
+   ]
+  },
+  {
+   "words": [
+    "egg"
+   ],
+   "lines": [
+    "An egg is a food."
+   ]
+  },
+  {
+   "words": [
+    "bread"
+   ],
+   "lines": [
+    "Bread is a food."
+   ]
+  },
+  {
+   "words": [
+    "corn"
+   ],
+   "lines": [
+    "Corn is a food."
+   ]
+  },
+  {
+   "words": [
+    "milk"
+   ],
+   "lines": [
+    "Milk is a drink."
+   ]
+  },
+  {
+   "words": [
+    "water"
+   ],
+   "lines": [
+    "Water is a drink."
+   ]
+  },
+  {
+   "words": [
+    "farm"
+   ],
+   "lines": [
+    "A farm is a place."
+   ]
+  },
+  {
+   "words": [
+    "garden"
+   ],
+   "lines": [
+    "A garden is a place."
+   ]
+  },
+  {
+   "words": [
+    "hill"
+   ],
+   "lines": [
+    "A hill is a place."
+   ]
+  },
+  {
+   "words": [
+    "home"
+   ],
+   "lines": [
+    "A home is a place."
+   ]
+  },
+  {
+   "words": [
+    "house"
+   ],
+   "lines": [
+    "A house is a place."
+   ]
+  },
+  {
+   "words": [
+    "school"
+   ],
+   "lines": [
+    "A school is a place."
+   ]
+  },
+  {
+   "words": [
+    "street"
+   ],
+   "lines": [
+    "A street is a place."
+   ]
+  },
+  {
+   "words": [
+    "ball"
+   ],
+   "lines": [
+    "A ball is a toy."
+   ]
+  },
+  {
+   "words": [
+    "doll"
+   ],
+   "lines": [
+    "A doll is a toy."
+   ]
+  },
+  {
+   "words": [
+    "bed"
+   ],
+   "lines": [
+    "A bed is a thing."
+   ]
+  },
+  {
+   "words": [
+    "bell"
+   ],
+   "lines": [
+    "A bell is a thing."
+   ]
+  },
+  {
+   "words": [
+    "boat"
+   ],
+   "lines": [
+    "A boat is a thing."
+   ]
+  },
+  {
+   "words": [
+    "box"
+   ],
+   "lines": [
+    "A box is a thing."
+   ]
+  },
+  {
+   "words": [
+    "car"
+   ],
+   "lines": [
+    "A car is a thing."
+   ]
+  },
+  {
+   "words": [
+    "chair"
+   ],
+   "lines": [
+    "A chair is a thing."
+   ]
+  },
+  {
+   "words": [
+    "coat"
+   ],
+   "lines": [
+    "A coat is a thing."
+   ]
+  },
+  {
+   "words": [
+    "door"
+   ],
+   "lines": [
+    "A door is a thing."
+   ]
+  },
+  {
+   "words": [
+    "floor"
+   ],
+   "lines": [
+    "A floor is a thing."
+   ]
+  },
+  {
+   "words": [
+    "nest"
+   ],
+   "lines": [
+    "A nest is a thing."
+   ]
+  },
+  {
+   "words": [
+    "picture"
+   ],
+   "lines": [
+    "A picture is a thing."
+   ]
+  },
+  {
+   "words": [
+    "ring"
+   ],
+   "lines": [
+    "A ring is a thing."
+   ]
+  },
+  {
+   "words": [
+    "shoe"
+   ],
+   "lines": [
+    "A shoe is a thing."
+   ]
+  },
+  {
+   "words": [
+    "stick"
+   ],
+   "lines": [
+    "A stick is a thing."
+   ]
+  },
+  {
+   "words": [
+    "table"
+   ],
+   "lines": [
+    "A table is a thing."
+   ]
+  },
+  {
+   "words": [
+    "watch"
+   ],
+   "lines": [
+    "A watch is a thing."
+   ]
+  },
+  {
+   "words": [
+    "window"
+   ],
+   "lines": [
+    "A window is a thing."
+   ]
+  },
+  {
+   "words": [
+    "eye"
+   ],
+   "lines": [
+    "An eye is a thing."
+   ]
+  },
+  {
+   "words": [
+    "hand"
+   ],
+   "lines": [
+    "A hand is a thing."
+   ]
+  },
+  {
+   "words": [
+    "head"
+   ],
+   "lines": [
+    "A head is a thing."
+   ]
+  },
+  {
+   "words": [
+    "leg"
+   ],
+   "lines": [
+    "A leg is a thing."
+   ]
+  },
+  {
+   "words": [
+    "feet"
+   ],
+   "lines": [
+    "A foot is a thing.",
+    "Feet means more than one foot."
+   ]
+  },
+  {
+   "words": [
+    "wood"
+   ],
+   "lines": [
+    "Wood is a thing."
+   ]
+  },
+  {
+   "words": [
+    "paper"
+   ],
+   "lines": [
+    "Paper is a thing."
+   ]
+  },
+  {
+   "words": [
+    "money"
+   ],
+   "lines": [
+    "Money is a thing."
+   ]
+  },
+  {
+   "words": [
+    "fire"
+   ],
+   "lines": [
+    "Fire is a thing."
+   ]
+  },
+  {
+   "words": [
+    "rain"
+   ],
+   "lines": [
+    "Rain is a thing."
+   ]
+  },
+  {
+   "words": [
+    "snow"
+   ],
+   "lines": [
+    "Snow is a thing."
+   ]
+  },
+  {
+   "words": [
+    "wind"
+   ],
+   "lines": [
+    "Wind is a thing."
+   ]
+  },
+  {
+   "words": [
+    "sun"
+   ],
+   "lines": [
+    "A sun is a thing."
+   ]
+  },
+  {
+   "words": [
+    "ground"
+   ],
+   "lines": [
+    "Ground is a thing."
+   ]
+  },
+  {
+   "words": [
+    "day"
+   ],
+   "lines": [
+    "A day is a time."
+   ]
+  },
+  {
+   "words": [
+    "morning"
+   ],
+   "lines": [
+    "A morning is a time."
+   ]
+  },
+  {
+   "words": [
+    "night"
+   ],
+   "lines": [
+    "A night is a time."
+   ]
+  },
+  {
+   "words": [
+    "blue",
+    "red",
+    "yellow",
+    "black",
+    "brown",
+    "white",
+    "green"
+   ],
+   "lines": [
+    "Color is a property.",
+    "Blue is a color.",
+    "Red is a color.",
+    "Yellow is a color.",
+    "Black is a color.",
+    "Brown is a color.",
+    "White is a color.",
+    "Green is a color."
+   ]
+  },
+  {
+   "words": [
+    "big",
+    "little"
+   ],
+   "lines": [
+    "Size is a property.",
+    "Big is an adjective that describes size.",
+    "Big means the size is high.",
+    "Little is an adjective that describes size.",
+    "Little means the size is low."
+   ]
+  },
+  {
+   "words": [
+    "hot",
+    "cold",
+    "warm"
+   ],
+   "lines": [
+    "Temperature is a property.",
+    "Hot is an adjective that describes temperature.",
+    "Hot means the temperature is high.",
+    "Cold is an adjective that describes temperature.",
+    "Cold means the temperature is low.",
+    "Warm is an adjective that describes temperature."
+   ]
+  },
+  {
+   "words": [
+    "fast"
+   ],
+   "lines": [
+    "Speed is a property.",
+    "Fast is an adjective that describes speed.",
+    "Fast means the speed is high."
+   ]
+  },
+  {
+   "words": [
+    "old",
+    "new"
+   ],
+   "lines": [
+    "Age is a property.",
+    "Old is an adjective that describes age.",
+    "Old means the age is high.",
+    "New is an adjective that describes age.",
+    "New means the age is low."
+   ]
+  },
+  {
+   "words": [
+    "full"
+   ],
+   "lines": [
+    "Full is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "clean"
+   ],
+   "lines": [
+    "Clean is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "good",
+    "best"
+   ],
+   "lines": [
+    "Good is an adjective.",
+    "Best is good with est."
+   ]
+  },
+  {
+   "words": [
+    "pretty"
+   ],
+   "lines": [
+    "Pretty is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "funny"
+   ],
+   "lines": [
+    "Funny is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "round"
+   ],
+   "lines": [
+    "Round is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "open"
+   ],
+   "lines": [
+    "Open is an adjective."
+   ]
+  },
+  {
+   "words": [
+    "help"
+   ],
+   "lines": [
+    "Help is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "find"
+   ],
+   "lines": [
+    "Find is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "make"
+   ],
+   "lines": [
+    "Make is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "see"
+   ],
+   "lines": [
+    "See is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "like"
+   ],
+   "lines": [
+    "Like is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "want"
+   ],
+   "lines": [
+    "Want is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "eat"
+   ],
+   "lines": [
+    "Eat is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "get"
+   ],
+   "lines": [
+    "Get is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "say"
+   ],
+   "lines": [
+    "Say is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "ride"
+   ],
+   "lines": [
+    "Ride is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "carry"
+   ],
+   "lines": [
+    "Carry is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "bring"
+   ],
+   "lines": [
+    "Bring is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "cut"
+   ],
+   "lines": [
+    "Cut is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "draw"
+   ],
+   "lines": [
+    "Draw is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "hold"
+   ],
+   "lines": [
+    "Hold is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "keep"
+   ],
+   "lines": [
+    "Keep is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "pick"
+   ],
+   "lines": [
+    "Pick is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "pull"
+   ],
+   "lines": [
+    "Pull is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "read"
+   ],
+   "lines": [
+    "Read is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "wash"
+   ],
+   "lines": [
+    "Wash is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "write"
+   ],
+   "lines": [
+    "Write is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "buy"
+   ],
+   "lines": [
+    "Buy is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "call"
+   ],
+   "lines": [
+    "Call is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "give"
+   ],
+   "lines": [
+    "Give is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "know"
+   ],
+   "lines": [
+    "Know is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "take"
+   ],
+   "lines": [
+    "Take is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "tell"
+   ],
+   "lines": [
+    "Tell is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "thank"
+   ],
+   "lines": [
+    "Thank is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "use"
+   ],
+   "lines": [
+    "Use is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "try"
+   ],
+   "lines": [
+    "Try is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "show"
+   ],
+   "lines": [
+    "Show is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "ask"
+   ],
+   "lines": [
+    "Ask is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "grow"
+   ],
+   "lines": [
+    "Grow is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "hurt"
+   ],
+   "lines": [
+    "Hurt is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "start"
+   ],
+   "lines": [
+    "Start is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "stop"
+   ],
+   "lines": [
+    "Stop is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "play"
+   ],
+   "lines": [
+    "Play is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "sing"
+   ],
+   "lines": [
+    "Sing is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "own"
+   ],
+   "lines": [
+    "Own is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "look"
+   ],
+   "lines": [
+    "Look at is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "live"
+   ],
+   "lines": [
+    "Live in is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "work"
+   ],
+   "lines": [
+    "Work in is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "go"
+   ],
+   "lines": [
+    "Go to is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "come"
+   ],
+   "lines": [
+    "Come to is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "walk"
+   ],
+   "lines": [
+    "Walk to is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "run"
+   ],
+   "lines": [
+    "Run to is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "jump"
+   ],
+   "lines": [
+    "Jump over is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "sit"
+   ],
+   "lines": [
+    "Sit on is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "sleep"
+   ],
+   "lines": [
+    "Sleep in is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "fall"
+   ],
+   "lines": [
+    "Fall off is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "fly"
+   ],
+   "lines": [
+    "Fly to is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "laugh"
+   ],
+   "lines": [
+    "Laugh at is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "ate"
+   ],
+   "lines": [
+    "Ate is eat with past."
+   ]
+  },
+  {
+   "words": [
+    "came"
+   ],
+   "lines": [
+    "Came is come with past."
+   ]
+  },
+  {
+   "words": [
+    "ran"
+   ],
+   "lines": [
+    "Ran is run with past."
+   ]
+  },
+  {
+   "words": [
+    "said"
+   ],
+   "lines": [
+    "Said is say with past."
+   ]
+  },
+  {
+   "words": [
+    "saw"
+   ],
+   "lines": [
+    "Saw is see with past."
+   ]
+  },
+  {
+   "words": [
+    "went"
+   ],
+   "lines": [
+    "Went is go with past."
+   ]
+  },
+  {
+   "words": [
+    "made"
+   ],
+   "lines": [
+    "Made is make with past."
+   ]
+  },
+  {
+   "words": [
+    "gave"
+   ],
+   "lines": [
+    "Gave is give with past."
+   ]
+  },
+  {
+   "words": [
+    "found"
+   ],
+   "lines": [
+    "Found is find with past."
+   ]
+  },
+  {
+   "words": [
+    "got"
+   ],
+   "lines": [
+    "Got is get with past."
+   ]
+  },
+  {
+   "words": [
+    "had"
+   ],
+   "lines": [
+    "Had is have with past."
+   ]
+  },
+  {
+   "words": [
+    "goes"
+   ],
+   "lines": [
+    "Goes is go with es."
+   ]
+  },
+  {
+   "words": [
+    "going"
+   ],
+   "lines": [
+    "Going is go with ing."
+   ]
+  },
+  {
+   "words": [
+    "wish"
+   ],
+   "lines": [
+    "Wish for is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "think"
+   ],
+   "lines": [
+    "Think about is a relationship."
+   ]
+  },
+  {
+   "words": [
+    "have"
+   ],
+   "lines": [
+    "Have is a relationship."
+   ]
+  }
+ ],
+ "leftOut": {
+  "away": "says where something is; no plain line says where one thing is from another",
+  "down": "says where something is; no plain line says where one thing is from another",
+  "here": "says where something is; no plain line says where one thing is from another",
+  "I": "points at a speaker or another person, so what it means depends on who says it",
+  "me": "points at a speaker or another person, so what it means depends on who says it",
+  "my": "points at a speaker or another person, so what it means depends on who says it",
+  "not": "says the opposite; Bigger's plain lines have no 'not' yet",
+  "three": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "two": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "up": "says where something is; no plain line says where one thing is from another",
+  "where": "says where something is; no plain line says where one thing is from another",
+  "am": "a helping word; no plain line can say what it means",
+  "be": "a helping word; no plain line can say what it means",
+  "four": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "into": "says where something is; no plain line says where one thing is from another",
+  "must": "a helping word; no plain line can say what it means",
+  "now": "says when or in what order; Bigger has no lines about time order",
+  "on": "says where something is; no plain line says where one thing is from another",
+  "our": "points at a speaker or another person, so what it means depends on who says it",
+  "out": "says where something is; no plain line says where one thing is from another",
+  "please": "a polite or answer word, not a thing or a doing word",
+  "soon": "says when or in what order; Bigger has no lines about time order",
+  "there": "points at a place, so what it means depends on where you are",
+  "this": "points at something, so what it means depends on what you point at",
+  "under": "says where something is; no plain line says where one thing is from another",
+  "well": "a polite or answer word, not a thing or a doing word",
+  "will": "a helping word; no plain line can say what it means",
+  "after": "says when or in what order; Bigger has no lines about time order",
+  "as": "a joining word; it works between other words, not as a thing",
+  "by": "a joining word; it works between other words, not as a thing",
+  "could": "a helping word; no plain line can say what it means",
+  "from": "a joining word; it works between other words, not as a thing",
+  "him": "points at a speaker or another person, so what it means depends on who says it",
+  "just": "says when or in what order; Bigger has no lines about time order",
+  "let": "a helping word; no plain line can say what it means",
+  "may": "a helping word; no plain line can say what it means",
+  "once": "says when or in what order; Bigger has no lines about time order",
+  "over": "says where something is; no plain line says where one thing is from another",
+  "always": "says when or in what order; Bigger has no lines about time order",
+  "around": "says where something is; no plain line says where one thing is from another",
+  "because": "a joining word; it works between other words, not as a thing",
+  "been": "a helping word; no plain line can say what it means",
+  "before": "says when or in what order; Bigger has no lines about time order",
+  "both": "an amount word; no plain line says how much",
+  "don't": "a short form of two words",
+  "five": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "left": "says where something is; no plain line says where one thing is from another",
+  "many": "an amount word; no plain line says how much",
+  "or": "a joining word; it works between other words, not as a thing",
+  "these": "points at something, so what it means depends on what you point at",
+  "those": "points at something, so what it means depends on what you point at",
+  "upon": "says where something is; no plain line says where one thing is from another",
+  "us": "points at a speaker or another person, so what it means depends on who says it",
+  "very": "an amount word; no plain line says how much",
+  "why": "a question word; Bigger asks questions but no line teaches what why means",
+  "would": "a helping word; no plain line can say what it means",
+  "your": "points at a speaker or another person, so what it means depends on who says it",
+  "better": "a comparing ending (er) that is not taught yet",
+  "done": "a helping word; no plain line can say what it means",
+  "eight": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "far": "says where something is; no plain line says where one thing is from another",
+  "light": "has two meanings (not heavy, or bright), and one line can't keep them apart",
+  "much": "an amount word; no plain line says how much",
+  "myself": "points at a speaker or another person, so what it means depends on who says it",
+  "never": "says when or in what order; Bigger has no lines about time order",
+  "only": "an amount word; no plain line says how much",
+  "seven": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "shall": "a helping word; no plain line can say what it means",
+  "six": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "ten": "a number word: Bigger reads numbers written as digits, and no plain line says a number word is a number",
+  "today": "says when or in what order; Bigger has no lines about time order",
+  "together": "says when or in what order; Bigger has no lines about time order",
+  "back": "says where something is; no plain line says where one thing is from another",
+  "birthday": "a happening, not a kind of thing",
+  "Christmas": "a happening, not a kind of thing",
+  "game": "a happening, not a kind of thing",
+  "name": "too wide to teach truthfully in one line",
+  "party": "a happening, not a kind of thing",
+  "Santa Claus": "a story person, not a real one",
+  "song": "a happening, not a kind of thing",
+  "top": "says where something is; no plain line says where one thing is from another",
+  "way": "too wide to teach truthfully in one line",
+  "small": "already a property in the basic lessons (the small form of a letter), so it can't also be taught as a size word"
+ },
+ "lists": {
+  "Pre-primer": [
+   "a",
+   "and",
+   "away",
+   "big",
+   "blue",
+   "can",
+   "come",
+   "down",
+   "find",
+   "for",
+   "funny",
+   "go",
+   "help",
+   "here",
+   "I",
+   "in",
+   "is",
+   "it",
+   "jump",
+   "little",
+   "look",
+   "make",
+   "me",
+   "my",
+   "not",
+   "one",
+   "play",
+   "red",
+   "run",
+   "said",
+   "see",
+   "the",
+   "three",
+   "to",
+   "two",
+   "up",
+   "we",
+   "where",
+   "yellow",
+   "you"
+  ],
+  "Primer": [
+   "all",
+   "am",
+   "are",
+   "at",
+   "ate",
+   "be",
+   "black",
+   "brown",
+   "but",
+   "came",
+   "did",
+   "do",
+   "eat",
+   "four",
+   "get",
+   "good",
+   "have",
+   "he",
+   "into",
+   "like",
+   "must",
+   "new",
+   "no",
+   "now",
+   "on",
+   "our",
+   "out",
+   "please",
+   "pretty",
+   "ran",
+   "ride",
+   "saw",
+   "say",
+   "she",
+   "so",
+   "soon",
+   "that",
+   "there",
+   "they",
+   "this",
+   "too",
+   "under",
+   "want",
+   "was",
+   "well",
+   "went",
+   "what",
+   "white",
+   "who",
+   "will",
+   "with",
+   "yes"
+  ],
+  "1st Grade": [
+   "after",
+   "again",
+   "an",
+   "any",
+   "as",
+   "ask",
+   "by",
+   "could",
+   "every",
+   "fly",
+   "from",
+   "give",
+   "going",
+   "had",
+   "has",
+   "her",
+   "him",
+   "his",
+   "how",
+   "just",
+   "know",
+   "let",
+   "live",
+   "may",
+   "of",
+   "old",
+   "once",
+   "open",
+   "over",
+   "put",
+   "round",
+   "some",
+   "stop",
+   "take",
+   "thank",
+   "them",
+   "then",
+   "think",
+   "walk",
+   "were",
+   "when"
+  ],
+  "2nd Grade": [
+   "always",
+   "around",
+   "because",
+   "been",
+   "before",
+   "best",
+   "both",
+   "buy",
+   "call",
+   "cold",
+   "does",
+   "don't",
+   "fast",
+   "first",
+   "five",
+   "found",
+   "gave",
+   "goes",
+   "green",
+   "its",
+   "left",
+   "made",
+   "many",
+   "off",
+   "or",
+   "pull",
+   "read",
+   "right",
+   "sing",
+   "sit",
+   "sleep",
+   "tell",
+   "their",
+   "these",
+   "those",
+   "upon",
+   "us",
+   "use",
+   "very",
+   "wash",
+   "which",
+   "why",
+   "wish",
+   "work",
+   "would",
+   "write",
+   "your"
+  ],
+  "3rd Grade": [
+   "about",
+   "better",
+   "bring",
+   "carry",
+   "clean",
+   "cut",
+   "done",
+   "draw",
+   "drink",
+   "eight",
+   "fall",
+   "far",
+   "full",
+   "got",
+   "grow",
+   "hold",
+   "hot",
+   "hurt",
+   "if",
+   "keep",
+   "kind",
+   "laugh",
+   "light",
+   "long",
+   "much",
+   "myself",
+   "never",
+   "only",
+   "own",
+   "pick",
+   "seven",
+   "shall",
+   "show",
+   "six",
+   "small",
+   "start",
+   "ten",
+   "today",
+   "together",
+   "try",
+   "warm"
+  ],
+  "Nouns": [
+   "apple",
+   "baby",
+   "back",
+   "ball",
+   "bear",
+   "bed",
+   "bell",
+   "bird",
+   "birthday",
+   "boat",
+   "box",
+   "boy",
+   "bread",
+   "brother",
+   "cake",
+   "car",
+   "cat",
+   "chair",
+   "chicken",
+   "children",
+   "Christmas",
+   "coat",
+   "corn",
+   "cow",
+   "day",
+   "dog",
+   "doll",
+   "door",
+   "duck",
+   "egg",
+   "eye",
+   "farm",
+   "farmer",
+   "father",
+   "feet",
+   "fire",
+   "fish",
+   "floor",
+   "flower",
+   "game",
+   "garden",
+   "girl",
+   "goat",
+   "grass",
+   "ground",
+   "hand",
+   "head",
+   "hill",
+   "home",
+   "horse",
+   "house",
+   "kitty",
+   "leg",
+   "letter",
+   "man",
+   "men",
+   "milk",
+   "money",
+   "morning",
+   "mother",
+   "name",
+   "nest",
+   "night",
+   "paper",
+   "party",
+   "picture",
+   "pig",
+   "rabbit",
+   "rain",
+   "ring",
+   "robin",
+   "Santa Claus",
+   "school",
+   "seed",
+   "sheep",
+   "shoe",
+   "sister",
+   "snow",
+   "song",
+   "squirrel",
+   "stick",
+   "street",
+   "sun",
+   "table",
+   "thing",
+   "time",
+   "top",
+   "toy",
+   "tree",
+   "watch",
+   "water",
+   "way",
+   "wind",
+   "window",
+   "woman",
+   "women",
+   "wood"
+  ]
+ },
+ "knownBefore": [
+  "a",
+  "and",
+  "can",
+  "for",
+  "in",
+  "is",
+  "it",
+  "one",
+  "the",
+  "to",
+  "we",
+  "you",
+  "all",
+  "are",
+  "at",
+  "but",
+  "did",
+  "do",
+  "he",
+  "no",
+  "she",
+  "so",
+  "that",
+  "they",
+  "too",
+  "was",
+  "what",
+  "who",
+  "with",
+  "yes",
+  "again",
+  "an",
+  "any",
+  "every",
+  "has",
+  "her",
+  "his",
+  "how",
+  "of",
+  "put",
+  "some",
+  "them",
+  "then",
+  "were",
+  "when",
+  "does",
+  "first",
+  "its",
+  "off",
+  "right",
+  "their",
+  "which",
+  "about",
+  "if",
+  "kind",
+  "long",
+  "letter",
+  "thing"
+ ],
+ "notes": {
+  "drink": "taught as a kind (a drink is a thing); its doing-word job is left out, because one word can't be a kind and a relationship in Bigger's lines"
+ }
+}

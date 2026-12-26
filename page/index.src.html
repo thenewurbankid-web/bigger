@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with Bigger</title>
+<meta name="claude:search" content="A full-page chat with Bigger, a small program that only knows what it was taught, running live in the browser. Type a question and Bigger answers from its taught lines or says it doesn't know; nothing you say is kept after the chat. Looks like a modern AI chat app: sidebar, centred conversation, rounded message box at the bottom, with a short docs page.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#212121);--side:light-dark(#f9f9f9,#171717);--ink:light-dark(#0d0d0d,#ececec);--muted:light-dark(#5d5d5d,#b4b4b4);
+--line:light-dark(#e5e5e5,#2f2f2f);--user:light-dark(#f1f1f1,#303030);--field:light-dark(#ffffff,#303030);--hover:light-dark(#ececec,#2a2a2a);
+--acc:light-dark(#5b2bb5,#a98bf0);--accbg:light-dark(#efe8fc,#2c2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,.box:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+aside{width:260px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:10px;gap:2px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;padding:8px 10px 14px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+aside button,aside a{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 10px;border-radius:10px;min-height:40px;color:var(--ink);text-decoration:none;font-size:15px}
+aside button:hover,aside a:hover,aside .on{background:var(--hover)}
+aside .soon{font-size:12px;color:var(--muted)}
+aside .sep{height:1px;background:var(--line);margin:8px 4px}
+aside .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px}
+.main{flex:1;display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+.top .t{font-weight:600;font-size:17px}.top .sub{font-size:13px;color:var(--muted)}
+#menu{display:none;width:40px;height:40px;border-radius:10px}#menu:hover{background:var(--hover)}
+.view{flex:1;overflow-y:auto}
+.col{max-width:768px;margin:auto;padding:0 20px}
+.hero{min-height:calc(100% - 20px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px}
+.hero h1{font-size:clamp(28px,4vw,34px);font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+.hero p{color:var(--muted);max-width:52ch;margin:0 0 26px}
+.sugg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.sugg button{border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;min-height:44px}
+.sugg button:hover{background:var(--hover)}.sugg b{display:block;font-weight:500}.sugg span{font-size:14px;color:var(--muted)}
+.turn{padding:14px 0}
+.u{display:flex;justify-content:flex-end}.u div{background:var(--user);padding:10px 18px;border-radius:22px;max-width:75%;white-space:pre-wrap}
+.b{display:flex;gap:14px}.b .body{padding-top:2px}.b .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.think{margin:0 0 8px;font-size:14px;color:var(--muted)}.think summary{cursor:pointer;min-height:28px}.think ol{margin:6px 0 4px;padding-left:20px;border-left:2px solid var(--line)}.think li{margin:3px 0}.ans{white-space:pre-wrap}
+.vh{font-size:32px;line-height:1.1;margin:24px 0 8px}.lead{color:var(--muted)}.note{font-size:14px;color:var(--muted)}
+.abs{display:grid;gap:10px;padding-bottom:40px}
+details.ab{border:1px solid var(--line);border-radius:14px}
+details.ab summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;min-height:44px}
+details.ab summary::-webkit-details-marker{display:none}details.ab summary b{font-size:18px;font-weight:600}
+details.ab .fn{font-size:13px;color:var(--muted);font-family:ui-monospace,monospace}
+details.ab[open] summary{border-bottom:1px solid var(--line)}
+.abin{padding:4px 16px 14px}.abin h4{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}.abin p{margin:0 0 4px}.abin ul{margin:4px 0;padding-left:20px}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tries button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}.tries button:hover{background:var(--hover)}
+.composer{padding:8px 20px 14px}
+.box{max-width:768px;margin:auto;background:var(--field);border:1px solid var(--line);border-radius:28px;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:8px 0;max-height:200px;outline:none}
+#go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+#go:disabled{opacity:.3;cursor:default}
+.fine{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+#status{font-size:13px;color:var(--muted)}
+.docs h1{font-size:32px;line-height:1.1;margin:24px 0 8px}.docs h2{font-size:21px;margin:28px 0 6px}
+.docs code{background:var(--user);padding:1px 6px;border-radius:6px;font-size:14px}
+.docs pre{background:var(--user);padding:14px;border-radius:12px;overflow-x:auto;font-size:14px}
+.docs .draft{display:inline-block;font-size:13px;color:var(--acc);background:var(--accbg);border-radius:8px;padding:2px 8px}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:9;transform:translateX(-100%);transition:transform .2s,visibility .2s;visibility:hidden}aside.open{transform:none;visibility:visible;box-shadow:0 0 30px rgba(0,0,0,.3)}#menu{display:grid;place-items:center}.sugg{grid-template-columns:1fr}.u div{max-width:88%}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+<div class="brand"><span class="av">b</span>Bigger</div>
+<button id="new" type="button">New chat <span class="soon">✎</span></button>
+<button id="toChat" class="on" type="button">Chat</button>
+<button id="toCan" type="button">What I can do</button>
+<button type="button" disabled>What I know <span class="soon">next build</span></button>
+<button type="button" disabled>All words A to Z <span class="soon">next build</span></button>
+<div class="sep"></div>
+<button id="toDocs" type="button">Docs</button>
+<div class="foot">Build 1b + R3 · runs in your browser · nothing you say is kept</div>
+</aside>
+<div class="main">
+<div class="top"><button id="menu" aria-label="Menu">☰</button><div><div class="t" id="title">Bigger</div><div id="status" aria-live="polite">Starting…</div></div></div>
+
+<div class="view" id="chatView">
+<div class="hero" id="hero">
+<h1>Ask Bigger</h1>
+<p>Bigger only knows what it was taught. It answers from its taught lines, or says it doesn't know. It knows five home things: cup, plate, table, towel and jug.</p>
+<div class="sugg" id="sugg">
+<button type="button" data-q="What is a cup?"><b>What is a cup?</b><span>describe a home thing</span></button>
+<button type="button" data-q="What are towels?"><b>What are towels?</b><span>more than one</span></button>
+<button type="button" data-q="Is a jug an object?"><b>Is a jug an object?</b><span>yes or no</span></button>
+<button type="button" data-q="A cup, a jug, a plate.|What is first?"><b>A cup, a jug, a plate.</b><span>then: What is first?</span></button>
+</div>
+</div>
+<div class="col" id="log"></div>
+</div>
+
+<div class="view" id="canView" hidden><div class="col">
+<h1 class="vh">What I can do</h1>
+<p class="lead">Each ability is a line Bigger was taught, like "You can describe.", tied to the code that does it. Asked "What can you do?", Bigger says: <b id="canSays"></b></p>
+<p class="note">"Learn" isn't listed here: this page is use mode, so visitors can't teach it.</p>
+<div id="canList" class="abs"></div>
+</div></div>
+<div class="view docs" id="docsView" hidden><div class="col">
+<h1>Docs</h1>
+<p><span class="draft">Draft</span> These docs grow with each small build.</p>
+<h2>What Bigger is</h2>
+<p>Bigger is a small helper program that only knows what it was taught in plain English lines. It doesn't guess facts. When something is missing it says "I don't know" or asks what a word means.</p>
+<h2>How to ask</h2>
+<p>Use words it knows. Start a question with <b>What</b> or <b>Is</b> and end it with <b>?</b>. For example: <code>What is a cup?</code>, <code>Is a jug an object?</code>, <code>What are plates?</code>, <code>What is your name?</code></p>
+<h2>What it was taught</h2>
+<p>Its <b>frozen part</b> (finished and checked): what is, has and can do, letters, phonics and their sounds, and 47,418 words by spelling. On top of that, the lessons being taught now: questions and answers, first and last, objects, space and properties, and five home things.</p>
+<h2>Use mode</h2>
+<p>This chat is use mode. Each chat gets its own notepad. When you tell Bigger something, like "A cup, a jug, a plate.", it says "OK." and keeps it in that chat's notepad only. Its brain doesn't change. A new chat or a reload starts clean, so nothing a visitor says stays.</p>
+<h2>For developers</h2>
+<p>One way in for everything a person says:</p>
+<pre><code>const bigger = new Bigger(model)
+const r = bigger.run("What is a cup?")
+// r.says, r.asks, r.couldNot, r.learned</code></pre>
+<p>The page loads the frozen part (<code>brain-frozen.json.gz</code>), checks it against its lock, then teaches the page lessons.</p>
+</div></div>
+
+<div class="composer" id="composer">
+<form class="box" id="askf"><textarea id="q" rows="1" placeholder="Ask Bigger" aria-label="Your question" disabled></textarea><button id="go" type="submit" aria-label="Send" disabled>↑</button></form>
+<div class="fine">Replies are exactly what Bigger says. Nothing is rewritten.</div>
+</div>
+</div>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

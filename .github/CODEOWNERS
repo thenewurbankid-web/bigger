@@ -1,0 +1,5 @@
+# The frozen part of the brain, its guard, and the rules for checks change only with the teacher's review.
+/data/frozen/            @thenewurbankid-web
+/test/guards/            @thenewurbankid-web
+/.github/                @thenewurbankid-web
+/CLAUDE.md               @thenewurbankid-web
