@@ -7,7 +7,7 @@ import { loadFrozen } from "../../src/model/frozen";
 import { PAGE_LESSONS } from "../../src/model/lessons";
 import { Chat, type ListHands } from "../../src/model/chat";
 import { ListRule, Notepad, waitingOf, type Item, type Task } from "../../src/model/todo";
-import { Work, type Found, type Job } from "../../src/model/work";
+import { MOST_STEPS, Work, type Found, type Job } from "../../src/model/work";
 let pass = 0, fail = 0;
 const check = (name: string, ok: boolean, got = "") => { if (ok) pass++; else fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     ${got}`}`); };
 const line = (i: Item, d = "  "): string[] => [`${d}[${i.done ? "x" : " "}] ${i.say}${i.note ? ` -- ${i.note}` : ""}`, ...i.subs.flatMap((s) => line(s, d + "    "))];
@@ -17,9 +17,10 @@ const all = (xs: readonly Item[]): Item[] => xs.flatMap((x) => [x, ...all(x.subs
 const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
 const keys = Object.keys(b.model).join(","), links = b.model.links.length;
 
-// every job that ran, with what it found: a tick must match one of these, so no line is ticked without its step running
+// every job that ran, with what it found: a tick must match one of these, so no line is ticked without its step running.
+// A job that runs far too often stops the check with a plain error, so a list that never ends fails rather than hangs.
 let ran: string[] = [];
-const job = (say: string, f: (heard: readonly string[]) => Found): Job => ({ say, run: (h) => { const r = f(h); ran.push(`${say} => ${r.found ?? r.stuck ?? "under"}`); return r; } });
+const job = (say: string, f: (heard: readonly string[]) => Found): Job => ({ say, run: (h) => { if (ran.length > MOST_STEPS * 4) throw new Error("never stopped"); const r = f(h); ran.push(`${say} => ${r.found ?? r.stuck ?? "under"}`); return r; } });
 // the asking subtasks are the asking part's own steps, not jobs
 const ASKING = ["Ask.", "Wait for the reply.", "Read the reply.", "Analyze the reply."];
 const ticksAfter3 = (t: Task) => all(t.items.slice(3)).filter((i) => i.done && !ASKING.includes(i.say)).map((i) => `${i.say} => ${i.note}`);
@@ -132,6 +133,16 @@ const { task: ns, understand: nsu } = new Notepad().begin("No subs.");
 ns.tick(nsu, "It's about nothing."); ns.tick(ns.write("Identify the intent."), "You want nothing.");
 const wn = new Work(ns); wn.add([job("Go down.", () => ({ under: [] }))]);
 check("refused: a job that goes down into no subtasks (it would run forever)", refused(() => wn.go()), show(ns));
+// a job that always goes down, or always adds itself again, would never end: the list is refused at its most steps
+const loop = (name: string, j: (self: () => Job) => Job) => {
+  const { task, understand } = new Notepad().begin(name);
+  task.tick(understand, "It's about going round."); task.tick(task.write("Identify the intent."), "You want nothing.");
+  ran = []; const self = (): Job => j(self);
+  const w = new Work(task); w.add([self()]);
+  return refused(() => w.go()) && all(task.items).length <= MOST_STEPS + 3;
+};
+check("refused: a job that always goes down (it would run forever)", loop("Down.", () => job("Go down again.", () => ({ under: [job("Leaf.", () => ({ found: "Done." }))] }))));
+check("refused: a job that adds itself again (it would run forever)", loop("Again.", (self) => job("Do it again.", () => ({ found: "Once more.", then: [self()] }))));
 check("refused: an open item with nothing to run it is not ticked", refused(() => new Work(nj).go()) && !nu.done, show(nj));
 
 // the list lives on the notepad: the brain is unchanged

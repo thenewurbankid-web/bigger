@@ -10,6 +10,10 @@ import type { Item, Task } from "./todo";
 import { ListRule } from "./todo";
 import { TASK_STATE as S, TODO_RULE as R, TODO_SAY as T } from "./words";
 
+/** The most steps one task's list may hold. A job that keeps going down, or keeps adding itself, would grow the list
+ * forever and freeze the page, so the list is refused past this instead of left to each job. */
+export const MOST_STEPS = 200;
+
 /** What running one job found. */
 export type Found =
   /** Found: the item is ticked with this short result. then: new items next at its level (a doubt it raised).
@@ -66,7 +70,9 @@ export class Work {
       return;
     }
   }
-  private put(job: Job, under: Item | null): Item { const i = this.task.write(job.say, under); this.jobOf.set(i, job); return i; }
+  private put(job: Job, under: Item | null): Item {
+    if (this.jobOf.size >= MOST_STEPS) throw new ListRule(R.tooLong.replace("{n}", () => String(MOST_STEPS)).replace("{a}", () => job.say));
+    const i = this.task.write(job.say, under); this.jobOf.set(i, job); return i; }
   private queue(under: Item | null): Job[] { let q = this.next.get(under); if (q === undefined) this.next.set(under, q = []); return q; }
   private above(item: Item): Item | null {
     const find = (xs: readonly Item[], up: Item | null): Item | null | undefined => {

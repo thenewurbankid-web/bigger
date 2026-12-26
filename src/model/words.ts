@@ -346,4 +346,5 @@ export const TODO_RULE = {
   notState: "The task is {a}, not {b}.",
   noSubs: "\"{a}\" asked for subtasks but gave none.",
   noJob: "\"{a}\" has nothing to run it, so it is not ticked.",
+  tooLong: "The list already has {n} steps, so \"{a}\" is not written: a step keeps coming back.",
 } as const;
