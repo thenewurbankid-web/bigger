@@ -54,6 +54,19 @@ details.ab[open] summary{border-bottom:1px solid var(--line)}
 .sh{font-size:20px;margin:28px 0 4px}
 ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid var(--line)}ul.tree{border:0;padding:0}ul.tree li{margin:4px 0}
 #knowWords{line-height:1.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.az{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}.az button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;font-weight:600}
+.az button:hover{background:var(--hover)}.az button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.find{display:block;width:100%;max-width:360px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+.find:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wl{display:flex;flex-wrap:wrap;gap:4px 6px;list-style:none;margin:10px 0 40px;padding:0}.wl button{padding:4px 10px;min-height:36px;border-radius:8px;font-size:15px}
+.wl button:hover{background:var(--hover)}.wl button.m{font-weight:700;color:var(--acc)}
+dialog.card{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 48px)}
+dialog.card::backdrop{background:rgba(0,0,0,.4)}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.card h2{margin:0;font-size:24px}.card .x{width:40px;height:40px;border-radius:10px;font-size:20px}.card .x:hover{background:var(--hover)}
+.card .in{padding:4px 16px 16px}.card h3{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:600}.card p{margin:0 0 4px}
+.card .said{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.card .said q{font-weight:600}.card .said dl{margin:6px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:15px}.card dt{color:var(--muted)}.card dd{margin:0}
 .composer{padding:8px 20px 14px}
 .box{max-width:768px;margin:auto;background:var(--field);border:1px solid var(--line);border-radius:28px;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:8px 0;max-height:200px;outline:none}
@@ -76,10 +89,10 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inher
 <button id="toChat" class="on" type="button">Chat</button>
 <button id="toCan" type="button">What I can do</button>
 <button id="toKnow" type="button">What I know</button>
-<button type="button" disabled>All words A to Z <span class="soon">next build</span></button>
+<button id="toWords" type="button">All words A to Z</button>
 <div class="sep"></div>
 <button id="toDocs" type="button">Docs</button>
-<div class="foot">Build 1c · runs in your browser · nothing you say is kept</div>
+<div class="foot">Build 1d · runs in your browser · nothing you say is kept</div>
 </aside>
 <div class="main">
 <div class="top"><button id="menu" aria-label="Menu">☰</button><div><div class="t" id="title">Bigger</div><div id="status" aria-live="polite">Starting…</div></div></div>
@@ -117,6 +130,16 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inher
 <p class="note">Grouped as they are taught today. Lessons grouped by idea come in a later build.</p>
 <div id="knowLessons" class="abs"></div>
 </div></div>
+<div class="view" id="wordsView" hidden><div class="col">
+<h1 class="vh">All words A to Z</h1>
+<p class="lead">Every word in my brain. Tap a word to open its card: what I know about it, and the line that taught me each part.</p>
+<p class="note" id="wordsCount"></p>
+<label class="note" for="wordsFind">Find a word</label>
+<input class="find" id="wordsFind" type="search" autocomplete="off" spellcheck="false">
+<div class="az" id="wordsAz" role="group" aria-label="First letter"></div>
+<ul class="wl" id="wordsList" aria-live="off"></ul>
+</div></div>
+<dialog class="card" id="card" aria-labelledby="cardWord"><div class="hd"><h2 id="cardWord"></h2><button class="x" id="cardClose" type="button" aria-label="Close the card">×</button></div><div class="in" id="cardBody"></div></dialog>
 <div class="view docs" id="docsView" hidden><div class="col">
 <h1>Docs</h1>
 <p><span class="draft">Draft</span> These docs grow with each small build.</p>
