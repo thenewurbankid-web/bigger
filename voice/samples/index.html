@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bigger's voice: pick one</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#212121);--ink:light-dark(#0d0d0d,#ececec);--muted:light-dark(#5d5d5d,#b4b4b4);
+--line:light-dark(#e5e5e5,#2f2f2f);--hover:light-dark(#ececec,#2a2a2a);--acc:light-dark(#5b2bb5,#a98bf0);--accbg:light-dark(#efe8fc,#2c2342)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:auto;padding:32px 20px}
+h1{font-size:28px;font-weight:600;margin:0 0 4px}
+p,li{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:18px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;font-size:14px;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:none;border-radius:12px;padding:8px 14px;min-height:44px}
+button:hover{background:var(--hover)}button.on{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Bigger's voice: pick one</h1>
+<p>Every sample says: <b>"Hello, I am Bigger. I can learn and answer."</b></p>
+<p>Kokoro has no child voice. These are its five lightest and brightest English voices. The plain sample is the voice as it is. The higher sample has its pitch and tone raised by 12% (about two semitones), at the same speed. Every voice here is made by the model. No voice comes from a recording of a real person.</p>
+<table>
+<thead><tr><th>Voice</th><th>Plain</th><th>Higher</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p><button id="stop">Stop</button></p>
+<p>To pick a voice, write its name and "plain" or "higher" on the task. For example: <code>af_heart higher</code>.</p>
+<p>Voices by <a href="https://github.com/hexgrad/kokoro">Kokoro-82M</a> (Apache-2.0 licence), made with <a href="https://github.com/hexgrad/kokoro/tree/main/kokoro.js">kokoro-js</a>. README.md next to this page says how the samples were made and how long the voice takes to load.</p>
+</main>
+<script>
+// say(src) plays one sample and stops the one before it. stop() stops it. Only files next to this page are played.
+const VOICES = [["af_heart", "American, warm"], ["af_bella", "American, bright"], ["bf_emma", "British, the brightest tone"], ["bf_isabella", "British, high"], ["bf_alice", "British, the highest"]];
+const player = new Audio();
+let lit = null;
+function stop() { player.pause(); player.currentTime = 0; if (lit) lit.classList.remove("on"); lit = null; }
+function say(src, button) { stop(); player.src = src; lit = button; button.classList.add("on"); player.play(); }
+player.addEventListener("ended", stop);
+const cell = (name, label) => { const td = document.createElement("td"), b = document.createElement("button"); b.textContent = "Play " + label; b.addEventListener("click", () => say(name + ".mp3", b)); td.append(b); return td; };
+for (const [id, about] of VOICES) {
+  const tr = document.createElement("tr"), name = document.createElement("td");
+  name.innerHTML = "<b></b><br><small></small>"; name.querySelector("b").textContent = id; name.querySelector("small").textContent = about;
+  tr.append(name, cell(id, "plain"), cell(id + "-raised", "higher"));
+  document.getElementById("rows").append(tr);
+}
+document.getElementById("stop").addEventListener("click", stop);
+</script>
+</body>
+</html>
