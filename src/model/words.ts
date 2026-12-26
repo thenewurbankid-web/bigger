@@ -283,7 +283,7 @@ export const RULE_SAY = {
 } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
-export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", arePos: "{T} {x} are {p}.", the: "The", then: "{a}. {b}", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", namedPos: "{x} is {p}.", arePos: "{T} {x} are {p}.", the: "The", then: "{a}. {b}", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
 
 /** The thinking steps, as sentences (steps.ts). */
 export const SAY_STEP = {
