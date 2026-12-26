@@ -3,9 +3,8 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { ancestors, asWritten, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
 import { PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
-import { asWritten } from "./count";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");

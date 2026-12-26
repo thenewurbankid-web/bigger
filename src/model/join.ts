@@ -57,7 +57,7 @@ export function readJoined(m: Model, line: string, read: (m: Model, line: string
   step(SAY_STEP.joined.replace("{j}", raw[cuts[0]!]!).replace("{l}", parts.map((p) => SAY_STEP.quoted.replace("{w}", p)).join(", ")), STEP_FN.joined);
   for (const p of parts) {
     const r = read(trial, p);
-    if (!kept(r)) { step(SAY_STEP.joinedNot.replace("{h}", p), STEP_FN.joined); return r; }
+    if (!kept(r)) { step(SAY_STEP.joinedNot.replace("{h}", p), STEP_FN.joined); return { ...r, learned: [] }; } // nothing is kept, so never "OK."
   }
   step(SAY_STEP.joinedOk, STEP_FN.joined);
   const out = parts.map((p) => read(m, p));

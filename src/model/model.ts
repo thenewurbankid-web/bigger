@@ -18,7 +18,7 @@ import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { readJoined, readJoinLine } from "./join";
 import { readThereLine } from "./count";
 import { step } from "./steps";
-import { SAY_STEP, STEP_FN } from "./words";
+import { COUNT_REL, SAY_STEP, STEP_FN } from "./words";
 import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
@@ -337,6 +337,11 @@ export function sentenceOf(m: Model, q: Question): string {
     : (q.negative ? SAY.isNotValue : SAY.isValue).replace("{V}", cap(q.value)).replace("{T}", t).replace("{p}", q.prop);
 }
 /** Everything it extends, nearest first. */
+/** A thing as it was written in the line that told its kind ("Anna is a person." -> Anna). */
+export const asWritten = (m: Model, x: string) => {
+  const l = linksFrom(m, x).find((k) => k.rel === COUNT_REL.extends && k.not !== true);
+  return l?.sentence.replace(/[.!?]$/, "").split(/\s+/).find((w) => w.toLowerCase() === x) ?? x;
+};
 export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = linked(m, w, "extends"); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
 /** What it knows that bears on "is P a property of X": the lines that say things of its kind have it, or have properties. */
 function reasons(m: Model, of: string, prop: string): string[] {

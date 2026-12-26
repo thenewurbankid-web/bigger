@@ -5,7 +5,7 @@
  * things as they were written ("Two: Anna and Ben."). No number word is in code: past the last taught number it says
  * it can't count that far, and with none known it says so. It never guesses a number.
  */
-import { ancestors, linksFrom, linksOfRel, singular, store, type Model, type Said } from "./model";
+import { ancestors, asWritten, linksFrom, linksOfRel, singular, store, type Model, type Said } from "./model";
 import { matchWords } from "./join";
 import { newWordQuestion, type ThingRef } from "./questions";
 import { COUNT_REL as R, COUNT_SAY as S, COUNT_SHAPE as C, QA_SAY as Q, SAY, THING_SHAPE } from "./words";
@@ -35,12 +35,6 @@ export function inOrder(m: Model, kind: string): string[] | null {
   }
   return seq.length === xs.length ? seq : null;
 }
-
-/** A thing as it was written in the line that told its kind ("Anna is a person." -> Anna). */
-export const asWritten = (m: Model, x: string) => {
-  const l = linksFrom(m, x).find((k) => k.rel === R.extends && k.not !== true);
-  return l?.sentence.replace(/[.!?]$/, "").split(/\s+/).find((w) => w.toLowerCase() === x) ?? x;
-};
 
 export type Counted = { readonly ok: boolean; readonly said: string; readonly found: string };
 /** "How many people?": the number from the taught order, then the things. plural is the word as asked ("people").

@@ -18,9 +18,19 @@ run([
   ["How many towels are there?", "One."],
   ["How many objects are there?", "Four."], // a towel and the jugs are objects
   ["How many tables are there?", "I don't know. The tables are not in the list."],
-  ["What is last?", "The jug is last."],
+  ["What is last?", "The three jugs are last."], // more than one: said as the list said it, never "the jug"
+  ["Is the jug last?", "I don't know. The three jugs are last."], // "the jug" is one, the list said three
+  ["Is the towel first?", "Yes. The towel is first."],
   ["Kai is a person.", "OK."],
   ["How many people are there?", "One: Kai."], // named things, not from the list
+]);
+log.push("== a counted thing first, a new chat"); c = new Chat(b);
+run([
+  ["Two plates and a towel.", "OK."],
+  ["What is first?", "The two plates are first."],
+  ["Is the plate first?", "I don't know. The two plates are first."],
+  ["Is the towel first?", "No. The two plates are first."],
+  ["What is last?", "The towel is last."],
 ]);
 log.push("== joined sentences, a new chat"); c = new Chat(b);
 run([
