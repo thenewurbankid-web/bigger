@@ -4,7 +4,7 @@
  */
 import { can } from "./abilities";
 import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
-import { PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
@@ -50,9 +50,16 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
 /** The kinds above x, in order, with the sentence that links each step. */
 const chainOf = (m: Model, x: string) => [x, ...ancestors(m, x)];
 const kindsOf = (m: Model, x: string) => chainOf(m, x);
+/** The kinds from x up to k by any kind above ("A cup is a red thing." beside "A cup is an object."); null: k is not above x. */
+function pathTo(m: Model, x: string, k: string, seen: readonly string[] = []): string[] | null {
+  if (x === k) return [x];
+  if (seen.includes(x)) return null;
+  for (const l of linksFrom(m, x)) if (l.rel === SLOT_OF.kind && l.not !== true) { const up = pathTo(m, l.to, k, [...seen, x]); if (up !== null) return [x, ...up]; }
+  return null;
+}
 /** "A cup is an object, and an object is a thing": the reason, from x up to k. */
 function reason(m: Model, x: string, k: string): string {
-  const c = chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
+  const c = pathTo(m, x, k) ?? chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
   for (let i = 0; i < end; i++) steps.push(i === 0 ? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
   return steps.join(", and ");
 }
@@ -94,10 +101,14 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
 
 /** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
 export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
-  if (lw.length === 5 && meansOne(m, lw[1]!) && meansOne(m, lw[3]!)) {
-    const x = lw[2]!, k = lw[4]!, ks = kindsOf(m, x);
+  // "is a X a K", where X and K may each be a phrase kind ("Is a tiger a living thing?"): the second "one" word splits them
+  const j = lw.findIndex((w, i) => i > 2 && meansOne(m, w));
+  const x = lw.slice(2, j).join(" "), k = lw.slice(j + 1).join(" ");
+  // longer than "is a X a K" only when both sides are kinds, so other lines ("Is the cup in the kitchen") go to their lookups
+  if (lw.length >= 5 && meansOne(m, lw[1]!) && j > 2 && j < lw.length - 1 && (lw.length === 5 || (m.kinds.has(x) && m.kinds.has(k)))) {
+    const ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
-    if (ks.includes(k) && k !== x) return { truth: true, why: reason(m, x, k), know: null };
+    if (k !== x && pathTo(m, x, k) !== null) return { truth: true, why: reason(m, x, k), know: null };
     const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
     if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
     const top = ks[ks.length - 1]!;
@@ -116,7 +127,7 @@ export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | nul
 /** "Is a cup an object?": yes with the chain; no only from a taught not link on the way up; else I don't know. */
 export function isAsked(m: Model, x: string, k: string): string {
   const ks = kindsOf(m, x);
-  if (ks.includes(k) && k !== x) return S.yes.replace("{r}", reason(m, x, k));
+  if (k !== x && pathTo(m, x, k) !== null) return S.yes.replace("{r}", reason(m, x, k));
   const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
   if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return S.no.replace("{r}", `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`); }
   const top = ks[ks.length - 1]!;
