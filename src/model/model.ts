@@ -268,9 +268,12 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
-  if (!m.kinds.has(p.about.word)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
+  // a has line about a kind not taught yet (a bus has wheels): the kind is kept, its meaning not known yet, as for an unknown kind above; the doubt is asked
+  const base = m.kinds.get(ROOT), q = m.kinds.has(p.about.word) || !p.about.kind || slot !== SLOT_OF.property ? null : newWordQuestion(m, p.about.word);
+  if (!m.kinds.has(p.about.word) && (q === null || base === undefined)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
+  if (!m.kinds.has(p.about.word)) { m.kinds.set(p.about.word, makeKind(p.about.word, base!)); store(m, { from: p.about.word, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
   store(m, { from: p.about.word, rel: slot === "properties" ? "has" : "can", to: p.filler.word, sentence: s, many: p.filler.many, optional: p.open.optional });
-  return done([SAY.learned.replace("{s}", s)]);
+  return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
 }
 
 /** "A word is a list of letters.": the kind (kept, or made) is made of parts of the other kind. Things of the kind made

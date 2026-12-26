@@ -6,6 +6,10 @@
 /** The places an opening word can open, and where a filler goes. Set up by code, since "opens" itself can't be taught by a line that needs it. */
 export const PLACES = { kind: "kind", property: "property", action: "action" } as const;
 export type Place = keyof typeof PLACES;
+/** The link a property line is kept as ("A bus has wheels.": bus -has-> wheels). */
+export const HAS = "has";
+/** The link a "goes with" line is kept as ("Have goes with does.": have -goesWith-> does). */
+export const GOES_WITH = "goesWith";
 /** Where each place puts what fills it: a kind is what a thing extends; a property and an action are kept on it. */
 export const SLOT_OF: Readonly<Record<Place, "extends" | "properties" | "functions">> = { kind: "extends", property: "properties", action: "functions" };
 
@@ -214,6 +218,8 @@ export const THING_SAY = {
   yes: "Yes. {r}.",
   no: "No. {r}.",
   dontKnowIf: "I don't know if {a} {x} is {b} {k}. I know that {r}.",
+  knowThat: "I know that {r}.",
+  andHas: "{r}, and {s}",
   dontKnowThing: "I don't know what {a} {x} is.",
   cantDescribe: "I can't describe things yet.",
 } as const;
