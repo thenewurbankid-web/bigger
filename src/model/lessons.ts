@@ -144,3 +144,10 @@ export const HOME_THINGS = [
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
 export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+/** Feelings and describing words: "Is happy a thing?". Two small concept lessons, not on the page yet. The word and what
+ * it says are kept apart: the word "happy" is an adjective (quoted, like the word "tiger" in Basics 1); a happy person is a
+ * person who has happiness; happiness is a feeling. Adjective, Person and Thing are taught elsewhere, so they are linked. */
+export const FEELINGS_1: readonly { readonly name: string; readonly lines: readonly string[]; readonly links: readonly string[] }[] = [
+  { name: "Feeling", lines: ["A feeling is a thing.", "Happiness is a feeling."], links: ["Thing", "Happy"] },
+  { name: "Happy", lines: ["\"Happy\" is an adjective.", "A happy person is a person.", "A happy person has happiness."], links: ["Adjective", "Person", "Feeling"] },
+];
