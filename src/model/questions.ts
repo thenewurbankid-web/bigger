@@ -9,10 +9,9 @@ import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
-import { SAY_STEP } from "./words";
+import { SAY_STEP, STEP_FN } from "./words";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
-const STEP_FN = { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" } as const;
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
 
 /** Match one shape: literal tokens, {x} one word, {q} the quoted part. */
@@ -158,7 +157,7 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
 
 /** The five steps: 1 is it a question, 2 the question part, 3 the thing part, 4 look it up, 5 answer. */
 export function answerQuestion(m: Model, line: string): Said {
-  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), STEP_FN[k]); };
+  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), STEP_FN.question[k]); };
   const mark = one(m, QUESTION, "endsWith");
   if (!can(m, "answer")) { put("question", "I can't answer yet: \"You can answer.\" is not taught"); return { learned: [], asks: null, says: [], couldNot: [Q.cantAnswer.replace("{l}", line.trim())], steps: 0, trace }; }
   if (mark === undefined || one(m, QUESTION, "asksFor") === undefined) { put("question", "I don't know what a question is"); return { learned: [], asks: null, says: [], couldNot: [Q.noQuestion.replace("{l}", line.trim())], steps: 0, trace }; }

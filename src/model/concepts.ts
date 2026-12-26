@@ -6,6 +6,7 @@
  * Questions go broad first: one per group not inside a bigger group; a group inside another waits for that answer.
  */
 import type { Model } from "./model";
+import { FEATURE } from "./words";
 
 export const COMMON_SHARE = 0.15; // a word in more than this share of the lines is a little word
 export const MIN_SHARED = 2;
@@ -20,8 +21,8 @@ export function featuresOf(m: Model, lines: readonly string[]): Map<string, Set<
   const out = new Map<string, Set<string>>();
   for (const l of lines) {
     const f = new Set<string>();
-    for (const w of wordsOf(l)) if (!common(w)) f.add(`word ${w}`);
-    for (const k of m.links) if (k.sentence === l.trim()) f.add(`stores ${k.rel}`);
+    for (const w of wordsOf(l)) if (!common(w)) f.add(FEATURE.word + w);
+    for (const k of m.links) if (k.sentence === l.trim()) f.add(FEATURE.stores + k.rel);
     out.set(l, f);
   }
   return out;
@@ -32,7 +33,7 @@ export function formGroups(m: Model, lines: readonly string[]): { groups: Group[
   const f = featuresOf(m, lines), byShared = new Map<string, Set<string>>();
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
     const a = f.get(lines[i]!)!, b = f.get(lines[j]!)!, shared = [...a].filter((x) => b.has(x)).sort();
-    if (shared.length < MIN_SHARED || !shared.some((x) => x.startsWith("stores "))) continue;
+    if (shared.length < MIN_SHARED || !shared.some((x) => x.startsWith(FEATURE.stores))) continue;
     const k = shared.join(" + "), g = byShared.get(k) ?? new Set<string>();
     g.add(lines[i]!); g.add(lines[j]!); byShared.set(k, g);
   }
