@@ -20,7 +20,7 @@ These are real replies, taken from the checks in this repo:
 > Is a jug a thing?
   Yes. A jug is an object, and an object is a thing.
 > Is a table a place?
-  I don't know. I know that a table is an object, and an object is a thing. I will answer it when I learn it.
+  I don't know. I know that a table is an object, and an object is a thing.
 > What is a spoon?
   What does spoon mean?
 > A cup, a jug, a plate.
