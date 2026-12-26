@@ -227,13 +227,13 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
     const old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    // the first part it can't read: a word before the one it stopped at, taken with no meaning and no "one" word before it (a
-    // guess; after "a" a new word is a thing being taught), is asked about first; right after an opening word it is asked with
-    // that word, as one part. The line as written says which part, no word named
-    const raw = words(line), stuck = raw.findIndex((x) => x === p.unknown[0]!);
-    const guess = raw.slice(0, stuck).findIndex((x, i) => !readsAlone(m, x.toLowerCase()) && !(i > 0 && meansOne(m, raw[i - 1]!.toLowerCase())));
-    const part = guess > 0 && opens(m, raw[guess - 1]!.toLowerCase()) !== undefined ? raw.slice(guess - 1, guess + 1).join(" ").toLowerCase() : null;
-    const w = part ?? (guess === 0 ? raw[0]!.toLowerCase() : guess > 0 ? raw[guess]! : p.unknown[0]!), low = w.toLowerCase(); // at the start a capital is only the start
+    // the first part it can't read: a word before the one it stopped at with no meaning, at the start or right after an
+    // opening word, was a guess and is asked about first (elsewhere, as after "a", a new word is a thing being taught); after an
+    // opening word it is asked with that word, as one part. The line as written says which part, no word named
+    const raw = words(line), stuck = raw.findIndex((x) => x === p.unknown[0]!), after = (i: number) => i > 0 && opens(m, raw[i - 1]!.toLowerCase()) !== undefined;
+    const guess = raw.slice(0, stuck).findIndex((x, i) => (i === 0 || after(i)) && !readsAlone(m, x.toLowerCase()));
+    const part = guess > 0 ? raw.slice(guess - 1, guess + 1).join(" ").toLowerCase() : null;
+    const w = part ?? (guess === 0 ? raw[0]!.toLowerCase() : p.unknown[0]!), low = w.toLowerCase(); // at the start a capital is only the start
     if (part !== null || !knowsMeaning(m, low)) return failed({ _tag: part !== null || isWord(m, low) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
     const at = raw.findIndex((x) => x === w);
     return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
