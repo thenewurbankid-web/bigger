@@ -14,8 +14,9 @@ const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
 const keys = Object.keys(b.model).join(","), links = b.model.links.length;
 
 // the owner's sample, with stand-in hands: "The cup." is not clear, "Where it is." settles it, then items 4 to 7
-const sample: ListHands = {
-  understand: (t, i, l) => t.tick(i, l.startsWith("The cup") ? "It's about the cup." : "It's about something."),
+const sample: ListHands<string> = {
+  understand: (l) => l,
+  understood: (t, i, l) => t.tick(i, l.startsWith("The cup") ? "It's about the cup." : "It's about something."),
   intent: (t, i) => { t.mark(i, "Not clear."); t.tick(t.write("Ask.", i), "What do you want to know about the cup?"); t.write("Wait for the reply.", i); t.wait(); },
   goOn: (t, l) => {
     const intent = t.items[2]!, wait = intent.subs.at(-1)!;

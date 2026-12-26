@@ -332,6 +332,7 @@ export const GEN = {
 export const TODO_SAY = {
   read: "Read the request.", understand: "Understand it.", intent: "Identify the intent.",
   quoted: "\"{w}\"",
+  ask: "Ask.", wait: "Wait for the reply.",
 } as const;
 export const TASK_STATE = { working: "working", waiting: "waiting", done: "done", cancelled: "cancelled" } as const;
 /** Why the list refused a change: a broken rule is said, never worked around. */
@@ -343,4 +344,7 @@ export const TODO_RULE = {
   notOnList: "\"{a}\" is not on this list.",
   ticked: "\"{a}\" is already ticked.",
   notState: "The task is {a}, not {b}.",
+  noSubs: "\"{a}\" asked for subtasks but gave none.",
+  noJob: "\"{a}\" has nothing to run it, so it is not ticked.",
+  tooLong: "The list already has {n} steps, so \"{a}\" is not written: a step keeps coming back.",
 } as const;

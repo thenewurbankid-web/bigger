@@ -102,3 +102,18 @@ export class Notepad {
     return { task, understand: task.write(T.understand) };
   }
 }
+
+/** The question the task waits on: the ticked "Ask." and the open wait after it, under the item that is stuck. */
+export function waitingOf(task: Task | null): { question: string; item: Item } | null {
+  if (task === null || task.state !== S.waiting) return null;
+  const find = (xs: readonly Item[]): { question: string; item: Item } | null => {
+    for (const x of xs) {
+      if (x.done) continue;
+      const [ask, wait] = x.subs.slice(-2);
+      if (ask?.say === T.ask && ask.done && ask.note !== undefined && wait?.say === T.wait && !wait.done) return { question: ask.note, item: x };
+      return find(x.subs);
+    }
+    return null;
+  };
+  return find(task.items);
+}
