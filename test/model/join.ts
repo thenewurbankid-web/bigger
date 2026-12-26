@@ -47,6 +47,34 @@ run([
 const think = c.run("A mat is an object and a cot is an object.").thinking.map((s) => s.say).join(" ");
 check("the thinking says the parts were read on a copy first", think.includes("joins sentences, so I read each part on a copy first") && think.includes("Every part can be read"), think);
 check("the brain is unchanged by the chat", b.model.links.length === n);
+log.push("== a part asks yes or no: the question waits with the whole line, a new chat"); c = new Chat(b);
+const color = "I'm not sure color is my property. I know: you told me \"Your color is Blue.\"; a thing has properties; I am a thing. Color is Bigger's property. Is that right?";
+const blue = "I'm not sure Blue is the value of my color. I know: you told me \"Your color is Blue.\". Blue is the value of Bigger's color. Is that right?";
+run([
+  ["Your color is Blue and Mo is a person.", color],
+  ["Is Mo a person?", "I could not read \"Mo a person\" as one thing, so I don't know what you are asking."], // nothing kept while it waits
+  ["Yes.", blue], // no "OK." yet: the yes is kept only with the whole line
+  ["Yes.", "OK."],
+  ["Is Mo a person?", "Yes. Mo is a person."],
+  ["What is your color?", "My color is Blue."],
+]);
+{ c = new Chat(b); say("Your color is Blue and Mo is a person."); const think = c.run("Yes.").thinking.map((s) => s.say).join(" ");
+  check("the thinking says the yes reads the whole line again", think.includes("That yes is for a part of") && think.includes("every part or none"), think); }
+log.push("== a yes for a part, and another part can't be read: none kept, a new chat"); c = new Chat(b);
+run([
+  ["Your color is Blue and Mo is a blorp.", color],
+  ["Yes.", blue],
+  ["Yes.", "What does blorp mean?"],
+  ["What is your color?", "I don't know."], // the yeses were not kept on their own
+]);
+log.push("== no to both: unsure, the line is not kept, a new chat"); c = new Chat(b);
+run([
+  ["Your color is Blue and Mo is a person.", color],
+  ["No.", "Color is not Bigger's property. Is that right?"],
+  ["No.", "I will stay unsure about it, and not ask again unless you teach me something new about it."],
+  ["Is Mo a person?", "I could not read \"Mo a person\" as one thing, so I don't know what you are asking."],
+]);
+check("the brain is unchanged by the waiting chats", b.model.links.length === n);
 log.push("== no joining word taught: a list with and is not read as one");
 const bare = loadFrozen(); for (const l of PAGE_LESSONS.filter((l) => !/ joins /.test(l))) bare.run(l);
 c = new Chat(bare);

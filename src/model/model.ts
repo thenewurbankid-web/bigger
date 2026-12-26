@@ -15,7 +15,7 @@ import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
 import { describe, isAsked, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
-import { readJoined, readJoinLine } from "./join";
+import { isKept, readJoined, readJoinLine } from "./join";
 import { readThereLine } from "./count";
 import { step } from "./steps";
 import { COUNT_REL, SAY_STEP, STEP_FN } from "./words";
@@ -40,7 +40,9 @@ export interface Link {
 }
 
 /** A question waiting for the person: the exact sentence a yes stores. */
-export interface Question { readonly kind: "property" | "value"; readonly of: string; readonly prop: string; readonly value: string; readonly negative: boolean; readonly why: readonly string[] }
+export interface Question { readonly kind: "property" | "value"; readonly of: string; readonly prop: string; readonly value: string; readonly negative: boolean; readonly why: readonly string[]; readonly joined?: Joined }
+/** A question asked by a part of a joined line: the whole line, and the yeses said for it so far (join.ts readJoined). */
+export interface Joined { readonly line: string; readonly yes: readonly Question[] }
 
 export interface Model {
   readonly kinds: Map<string, Kind>; // kind word -> class (real classes, made while it runs)
@@ -406,15 +408,35 @@ function answer(m: Model, line: string): Said {
   const yes = (ASK.yes as readonly string[]).includes(words(line)[0]!.toLowerCase().replace(/,$/, ""));
   const s = sentenceOf(m, q) + ".";
   const said = (learned: string[], asks: string | null, says: string[] = []): Said => ({ learned, asks, says, couldNot: [], steps: 0 });
+  if (yes && q.joined !== undefined && !q.negative) return answerJoined(m, q, q.joined);
   if (yes) {
-    if (q.kind === "property") store(m, { from: q.of, rel: "has", to: q.prop, sentence: s, not: q.negative });
-    else store(m, { from: q.of, rel: "value", to: q.value, sentence: s, not: q.negative });
+    keepAnswer(m, q);
+    if (q.joined !== undefined) step(SAY_STEP.joinedNot.replace("{h}", q.joined.line), STEP_FN.answer); // a yes to the "not" sentence: that is kept, the line is not
     if (q.kind === "property" && !q.negative) { const n = nextQuestion(m, q.of, q.prop, q.value); if (n !== null) { m.waiting.push(n); return said([SAY.learned.replace("{s}", s)], askText(m, n)); } }
     return said([SAY.learned.replace("{s}", s)], null);
   }
   if (!q.negative) { const n = { ...q, negative: true }; m.waiting.push(n); return said([], askText(m, n)); }
   m.unsure.add(sentenceOf(m, { ...q, negative: false })); m.unsure.add(sentenceOf(m, q));
   return said([], null, [SAY.unsure]);
+}
+/** A yes stores exactly the asked sentence. */
+function keepAnswer(m: Model, q: Question) {
+  const s = sentenceOf(m, q) + ".";
+  if (q.kind === "property") store(m, { from: q.of, rel: "has", to: q.prop, sentence: s, not: q.negative });
+  else store(m, { from: q.of, rel: "value", to: q.value, sentence: s, not: q.negative });
+}
+/** A yes for a part of a joined line: every yes so far and the whole line are read on a trial copy first. Only when every
+ * part is kept are the yeses and the parts kept for real; a part's next question waits with the whole line again. */
+function answerJoined(m: Model, q: Question, j: Joined): Said {
+  const all = [...j.yes, q], trial = trialOf(m);
+  step(SAY_STEP.joinedYes.replace("{l}", j.line), STEP_FN.answer);
+  for (const y of all) keepAnswer(trial, y);
+  const r = learnLine(trial, j.line), waits = trial.waiting.slice(m.waiting.length);
+  if (waits.length > 0) { m.waiting.push(...waits.map((w) => ({ ...w, joined: { line: j.line, yes: all } }))); return { ...r, learned: [] }; }
+  if (!isKept(r)) { const { error: _part, ...said } = r; return { ...said, learned: [] }; } // the yes was read; the error is a part's
+  for (const y of all) keepAnswer(m, y);
+  const out = learnLine(m, j.line);
+  return { ...out, learned: [...all.map((y) => SAY.learned.replace("{s}", sentenceOf(m, y) + ".")), ...out.learned] };
 }
 
 // ---- asking: reads only ----
