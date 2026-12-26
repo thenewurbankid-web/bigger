@@ -100,6 +100,10 @@ Every change goes through a pull request. GitHub runs the type check, the tests 
 - Grammar doubts taught from [Harper](https://github.com/Automattic/harper)'s rules (Apache-2.0), so Bigger can ask "Did you mean ...?".
 - A "What I know" page and an "All words A to Z" page.
 
+## Made by
+
+Bigger is made by [Shashank](https://github.com/thenewurbankid-web).
+
 ## Credits
 
 | What | Used for | Licence |
