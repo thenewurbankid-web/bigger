@@ -160,10 +160,13 @@ export const AND_LINES = [
   "And joins things.",
   "And joins sentences.",
 ] as const;
+/** Names (BIGA-124, BIGA-312): a word with no meaning is kept as a name only when it starts with a capital letter, so
+ * "GZA and blorp are rappers." asks about "blorp" while "Kai and Zed are rappers." keeps both. Read by words.ts. */
+export const NAME_LINES = ["A name starts with a capital letter."] as const;
 /** R7 Counting: the words that may end a counting question ("How many plates are there?"). Engine's proposal (BIGA-103),
  * for Concepts to confirm or reword. */
 export const THERE_LINES = ["Are there asks if things are."] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...COUNT_LINES, ...AND_LINES, ...THERE_LINES] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...COUNT_LINES, ...AND_LINES, ...NAME_LINES, ...THERE_LINES] as const;
