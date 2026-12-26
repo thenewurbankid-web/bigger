@@ -5,10 +5,10 @@
 import { can } from "./abilities";
 import { ancestors, equalsFor, isWordKind, isWordLink, linksFrom, makeKind, meansOne, ofPlaceOf, ofRel, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
 import { saysNotTrue } from "./questions";
-import { PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { GIVES, PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
+export const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
 const list = (xs: readonly string[], and: string) => xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${and} ${xs[xs.length - 1]}`;
 const learned = (s: string): Said => ({ learned: [`Learned: ${s}`], asks: null, says: [], couldNot: [], steps: 0 });
 const isOpensKind = (m: Model, w: string | undefined) => w !== undefined && opens(m, w) === PLACES.kind;
@@ -70,10 +70,15 @@ export function pathTo(m: Model, x: string, k: string, seen: readonly string[] =
 /** "A cup is an object, and an object is a thing": the reason, from x up to k. */
 function reason(m: Model, x: string, k: string): string {
   const c = pathTo(m, x, k) ?? chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
-  for (let i = 0; i < end; i++) steps.push(i === 0 ? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
+  for (let i = 0; i < end; i++) steps.push(given(m, c[i]!, c[i + 1]!, i === 0) ?? (i === 0 ? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!)));
   return steps.join(", and ");
 }
 
+/** "A fruit is called food": a step up that a taught phrase gave ("Every fruit is called food."), said with the phrase. */
+function given(m: Model, x: string, k: string, first: boolean): string | null {
+  const l = linksFrom(m, x).find((g) => g.rel === GIVES.kept && g.not !== true && g.to.split(" ").pop() === k);
+  return l === undefined ? null : S.given.replace("{A}", first ? cap(an(x)) : an(x)).replace("{k}", x).replace("{p}", l.prop!).replace("{v}", l.to).replace(/\.$/, "");
+}
 /** "What is a cup?": what it is, where it is, what it has and can have, all from the links of it and its kinds. */
 export function describe(m: Model, x: string, many: string | null = null): string {
   if (!can(m, "describe")) return S.cantDescribe;
@@ -113,9 +118,11 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
 export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
   // "is a X a K", where X and K may each be a phrase kind ("Is a tiger a living thing?"): the second "one" word splits them
   const j = lw.findIndex((w, i) => i > 2 && meansOne(m, w));
-  const x = lw.slice(2, j).join(" "), k = lw.slice(j + 1).join(" ");
+  // "Is a pear food?": a kind said with no "one" word before it, when both are kinds
+  const plain = j < 0 && lw.length === 4 && meansOne(m, lw[1]!) && m.kinds.has(lw[2]!) && m.kinds.has(lw[3]!);
+  const x = plain ? lw[2]! : lw.slice(2, j).join(" "), k = plain ? lw[3]! : lw.slice(j + 1).join(" ");
   // longer than "is a X a K" only when both sides are kinds, so other lines ("Is the cup in the kitchen") go to their lookups
-  if (lw.length >= 5 && meansOne(m, lw[1]!) && j > 2 && j < lw.length - 1 && (lw.length === 5 || (m.kinds.has(x) && m.kinds.has(k)))) {
+  if (plain || (lw.length >= 5 && meansOne(m, lw[1]!) && j > 2 && j < lw.length - 1 && (lw.length === 5 || (m.kinds.has(x) && m.kinds.has(k))))) {
     const ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
     if (k !== x && pathTo(m, x, k) !== null) return { truth: true, why: reason(m, x, k), know: null };
@@ -177,10 +184,12 @@ function disagrees(m: Model, x: string, k: string, s: string): Said | null {
   if (told === undefined || kind === undefined) return null;
   const path = pathTo(m, kind, k);
   if (path === null) return null;
-  // the lines on the way up: the word's own line when it is that kind, else each kind line from its kind to k
-  const hops = path.slice(1).map((to, i) => linksFrom(m, path[i]!).find((l) => l.rel === SLOT_OF.kind && l.to === to && l.not !== true)!.sentence);
-  const old = (hops.length === 0 ? [told.sentence] : hops).map((l) => S.quoted.replace("{s}", l)).reduce((a, b) => S.both.replace("{a}", a).replace("{b}", b));
-  const because = hops.length === 0 ? "" : S.because.replace("{X}", cap(x)).replace("{a}", an(kind)).replace("{k}", kind);
+  // the two lines that clash: the new one, and the line that reaches k (the word's own line when it is that kind);
+  // the steps before that line are the because ("Zog is a name, and a name is called a noun.")
+  const n = path.length, last = n === 1 ? told : linksFrom(m, path[n - 2]!).find((l) => l.rel === SLOT_OF.kind && l.to === k && l.not !== true)!;
+  const old = S.quoted.replace("{s}", last.sentence);
+  const first = S.wordIs.replace("{X}", cap(x)).replace("{a}", an(kind)).replace("{k}", kind), up = path[n - 2];
+  const because = n === 1 ? "" : S.because.replace("{r}", up === undefined || up === kind ? first : first + ", " + T.and + " " + low(reason(m, kind, up)));
   return { learned: [], asks: S.disagree.replace("{n}", s).replace("{o}", old).replace("{b}", because), says: [], couldNot: [], steps: 0 };
 }
 /** Is street a noun? / Is street a name?: about the word (no "a"), so up its link to its kind of word; the reason starts at the word. */

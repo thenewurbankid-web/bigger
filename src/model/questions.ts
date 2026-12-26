@@ -11,7 +11,8 @@ import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
 import { MEANS, SAY_STEP, STEP_FN } from "./words";
 import { meaningsOf, tellParts } from "./means";
-import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, SHAPES, type QaShape } from "./words";
+import { givenAnswer } from "./all";
+import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true", SAY_WITH = "sayWith";
 
@@ -67,7 +68,6 @@ export function readQaLine(m: Model, line: string): Said | null {
         case "replaced": return { from: "resolved", rel: "when", to: "replaced" };
         case "restSays": return { from: "rest", rel: "says", to: "kind" };
         case "everyTime": return { from: c[0]!, rel: "always", to: "every time" };
-        case "meansAll": return { from: c[0]!, rel: SHAPES.means[0], to: SHAPES.all };
         case "asksAboutOne": return { from: c[1]!, rel: "askWith", to: c[0]! };
         case "meansOneThing": return { from: c[0]!, rel: "number", to: "one" };
         case "meansMore": return { from: c[0]!, rel: "number", to: "more" };
@@ -189,6 +189,13 @@ export function answerQuestion(m: Model, line: string): Said {
   // an answer found: the found step (unless the lookup said its own), then the answer
   const given = (d: string, found = true): Said => { if (found) put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; };
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
+  // "What is a name called?": what a taught phrase gave the kind ("A name is called a noun."), all.ts
+  const called = shaped === undefined && part !== undefined ? givenAnswer(m, lw, part.at + part.toks.length) : null;
+  if (called !== null) {
+    put("about", called.about);
+    if (called.says === null) return missing(null);
+    trace.push(Q.step.found.replace("{v}", called.says)); step(SAY_STEP.question.found.replace("{v}", called.says.replace(/\.$/, "")), STEP_FN.given); return given(called.says, false);
+  }
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
     // "What does big mean?": the meanings told by the shape that gives what this question asks for (means.ts)

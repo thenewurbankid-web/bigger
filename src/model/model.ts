@@ -15,6 +15,7 @@ import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
 import { describe, isAsked, ofAsked, ofFilled, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readMeaningLine } from "./means";
+import { eachOf, firstDoubt, keepGiven, phraseGoesOn, phraseOf, readGivesLine } from "./all";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
 import { SAY_STEP, STEP_FN } from "./words";
@@ -22,7 +23,7 @@ import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, MEANS, THING_SHAPE, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, MEANS, THING_SHAPE, GIVES, type Place } from "./words";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -79,15 +80,13 @@ export function makeKind(name: string, parent: Kind): Kind { const C = { [cap(na
 // ---- reading what a word does: links only ----
 export const linksFrom = (m: Model, from: string): readonly Link[] => m.byFrom.get(from) ?? [];
 const REL_KEY = "\u0001";
-const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens", MEANS.tells]);
+const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens", MEANS.tells, GIVES.rel]);
 /** Every link with this relation (only the indexed lesson relations). */
 export const linksOfRel = (m: Model, rel: string): readonly Link[] => { if (!INDEXED_RELS.has(rel)) throw new Error(`not indexed: ${rel}`); return m.byFrom.get(REL_KEY + rel) ?? []; };
 export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from).find((l) => l.rel === rel && l.not !== true)?.to;
 const canon = (m: Model, w: string) => linked(m, w, "like") ?? w;
 export const opens = (m: Model, w: string): Place | undefined => linked(m, canon(m, w), "opens") as Place | undefined;
 export const meansOne = (m: Model, w: string) => linked(m, w, "means") === SHAPES.one;
-/** "Every means all, with none left out.": a word taught to mean all of a kind. */
-export const meansAll = (m: Model, w: string) => linked(m, w, "means") === SHAPES.all;
 /** A kind kept before its meaning was taught: it has the "not known yet" link and nothing above it. */
 export const meaningNotKnown = (m: Model, k: string) => ancestors(m, k).length === 0 && linksFrom(m, k).some((l) => l.rel === MEANING.rel && l.to === MEANING.notKnown);
 export const singular = (m: Model, w: string) => linked(m, w, "plural") ?? w;
@@ -104,6 +103,7 @@ interface Payload {
   readonly oneWord: string | null; // the word that said "one" ("a"), in case it is the thing itself ("a is a letter.")
   readonly filler: { readonly word: string; readonly many: boolean; readonly one: boolean } | null;
   readonly unknown: readonly string[];
+  readonly opening: readonly string[]; // the opening word and the words of a taught phrase after it so far ("is called")
 }
 
 /** One word's step: a generator that takes the payload and yields the next one. */
@@ -117,10 +117,12 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
   } else if (place !== undefined) {
     // an opening word: after an open action ("can have"), the place is optional
     next = p.open !== null && p.open.place === PLACES.action && place !== PLACES.action ? { ...p, open: { place, optional: true } }
-      : p.open !== null && p.open.place === place ? p : { ...p, open: { place, optional: false } };
+      : p.open !== null && p.open.place === place ? p : { ...p, open: { place, optional: false }, opening: [low] };
   } else if (meansOne(m, low)) next = { ...p, one: true, oneWord: w };
-  // "Every name is a noun.": a word that means all makes the line about the kind, as "A name is a noun." does: one link, held by every one of it
-  else if (meansAll(m, low) && p.about === null) next = { ...p, one: true, oneWord: null };
+  // "Every name is a noun.": a word taught to mean each one (all.ts) makes the line about the kind, as "A name is a noun." does
+  else if (p.about === null && eachOf(m, low)) next = { ...p, one: true, oneWord: null };
+  // "is called": a word of a taught phrase after the opening word; the line is still a kind line, and keeps what the phrase gives
+  else if (p.open !== null && p.filler === null && !p.one && phraseGoesOn(m, p.opening, low)) next = { ...p, opening: [...p.opening, low] };
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
   else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };
@@ -136,7 +138,7 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
 
 /** The chain: every word in the order written, then the payload is what the line says. */
 function* chain(m: Model, sentence: string): Generator<Payload, Payload> {
-  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [] };
+  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [], opening: [] };
   for (const w of words(sentence)) p = yield* wordStep(m, w, p);
   return p;
 }
@@ -206,6 +208,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const nested = readNestedRule(m, typed) ?? readStateLine(m, typed) ?? readThingList(m, typed);
   if (nested !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.rule), STEP_FN.rule); return nested; }
   // "Big means large.": a word and its meaning, by the telling shape the Means lesson teaches; a rule of a kind is left to its reader
+  // "Is called gives the name of a thing.": a phrase that gives a property (all.ts)
+  const gives = readGivesLine(m, ws, line);
+  if (gives !== null) return gives;
   const meant = linksOfRel(m, MEANS.tells).length > 0 && readKindLine(line, pluralsOf(m), (w) => isProperty(m, w)) === null ? readMeaningLine(m, typed) : null;
   if (meant !== null) return meant;
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
@@ -229,6 +234,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (ruled && (p.unknown.length > 0 || p.about === null || p.open === null || p.filler === null)) return done([SAY.learned.replace("{s}", line.trim())]);
   // a step that can't run: a typed error, made into a question by one path (errors.ts); nothing is stored
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
+  // "Every blip is a noun." with no line for every: the first word is the doubt, asked by its meaning (all.ts)
+  const doubt = (p.unknown.length > 0 || p.open === null || p.filler === null) && p.about !== null && !p.about.owner && p.about.word === ws[0] && p.about.word !== PEOPLE.you ? firstDoubt(m, ws) : null;
+  if (doubt !== null) { const q = newWordQuestion(m, doubt), e: StepError = { _tag: "UnknownMeaning", kind: "input", word: doubt }; step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.doubt); return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", doubt)], error: e } : { asks: q, error: e }); }
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
     if (!knowsMeaning(m, low)) return failed({ _tag: isWord(m, low) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
@@ -287,6 +295,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
     if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
     store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
+    // "Every name is called a noun.": the phrase gives the kind its name, kept on the kind for "What is a name called?"
+    const phrase = phraseOf(m, p.opening);
+    if (phrase !== null && p.about.kind) keepGiven(m, name, phrase.said, ws, s);
     // "Street is a name.": one word, linked to its kind of word; its "of" place ("A name is a name of a thing.") is filled
     // when the thing it names is known, else asked. "A street is a place." fills a place that waited for it
     const q2 = q ?? (!p.about.kind ? ofAsked(m, name) : null) ?? (named === undefined ? null : newWordQuestion(m, named));
@@ -372,8 +383,8 @@ export function isWordKind(m: Model, k: string, seen: readonly string[] = []): b
 }
 /** "Street is a name.": everything is a word; this links the word to its kind of word. Only questions about the word use it ("Is street a noun?"). */
 export const isWordLink = (m: Model, l: Link) => l.rel === SLOT_OF.kind && l.not !== true && l.from !== PEOPLE.you && toldOf(m, l) && isWordKind(m, l.to);
-/** The link a kind's "of" place is kept as: "A name is a name of a thing." gives name -nameOf-> thing (like partOf). */
-export const ofRel = (k: string) => k + cap(THING_SHAPE.of);
+/** The link a kind's "of" place is kept as: "A name is a name of a thing." gives name -names-> thing; a word of it then names its thing. */
+export const ofRel = (k: string) => THING_SHAPE.ofLink.replace("{k}", k);
 /** The "of" place a thing of this kind has, from the kind or a kind above it: the kind that has it, the link, what it is of. */
 export function ofPlaceOf(m: Model, kind: string): { at: string; rel: string; of: string } | null {
   for (const at of [kind, ...ancestors(m, kind)]) { const l = linksFrom(m, at).find((x) => x.rel === ofRel(at) && x.not !== true); if (l !== undefined) return { at, rel: l.rel, of: l.to }; }

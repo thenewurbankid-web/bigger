@@ -1,5 +1,6 @@
 {
  "src/model/abilities.ts": 7,
+ "src/model/all.ts": 0,
  "src/model/bigger.ts": 44,
  "src/model/bus.ts": 6,
  "src/model/chat.ts": 0,
@@ -14,7 +15,7 @@
  "src/model/model.ts": 141,
  "src/model/places.ts": 13,
  "src/model/positions.ts": 6,
- "src/model/questions.ts": 209,
+ "src/model/questions.ts": 206,
  "src/model/rules.ts": 26,
  "src/model/shapes.ts": 37,
  "src/model/steps.ts": 0,

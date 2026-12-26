@@ -21,7 +21,6 @@ export const SHAPES = {
   usedLike: ["is", "used", "like"],
   means: ["means"],
   one: "one",
-  all: "all", // "Every means all, with none left out.": a word linked to it says the line is about all of a kind
   more: ["more", "than", "one"],
   listOf: ["is", "a", "list", "of"],
   canBeIn: ["can", "be", "in"],
@@ -169,7 +168,13 @@ export const SHAPE_SAY = {
 } as const;
 
 /** The Fluent atoms a word can be linked to ("Is, for a property, means equals."). The atom is code; the link is taught. */
-export const ATOMS = { equals: "equals" } as const;
+/** The code's own steps, each named by what it does; a taught line links a word to one ("Is, for a property, means equals.").
+ * each: go through each one of a kind, with none left out. A word reaches it only by what it is taught to mean
+ * ("All means each one, with none left out.", then "Every means all."), never by its spelling. */
+export const ATOMS = { equals: "equals", each: "each one, with none left out" } as const;
+/** "Is called gives the name of a thing.": a phrase that gives a property of each thing it is said of. The phrase is kept as
+ * a link of rel (phrase -> property), and a line with it keeps what it gives on the kind, as a link of kept (prop: the phrase). */
+export const GIVES = { shape: ["gives", "the"], of: "of", rel: "givesProperty", kept: "givenToEach" } as const;
 export const EQUALS_SAY = {
   knowIt: "I know that: you told me \"{a}\".",
   notEqual: "You told me \"{a}\". Now you say \"{b}\". My {p} is {v}, and a {p} is one value. Which is right? I kept \"{a}\".",
@@ -201,7 +206,9 @@ export const ERROR_SAY = {
 
 /** The things lesson's line shapes: "Every K is in X.", "A K is a part of X.",
  * "A, B and C are Ps." The words a reader looks for; what the kinds and properties are comes only from the lines. */
-export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", and: "and", anything: "anything you can talk about" } as const;
+export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", and: "and", anything: "anything you can talk about",
+  // "A name is a name of a thing.": the link from a word to what it names (street -names-> place)
+  ofLink: "{k}s" } as const;
 export const THING_SAY = {
   isA: "{A} {x} is {a} {k}",
   andIs: "{a} {x} is {b} {k}",
@@ -227,9 +234,9 @@ export const THING_SAY = {
   knowThat: "I know that {r}.",
   ofNow: "Now I know what {x} is {a} {k} of: {b} {t}.",
   disagree: "\"{n}\" and {o} disagree.{b} Which one is right?",
-  because: " {X} is {a} {k}.",
+  because: " {r}.",
+  given: "{A} {k} {p} {v}.",
   quoted: "\"{s}\"",
-  both: "{a} and {b}",
 } as const;
 
 /** The question and answer seed . Line shapes: a token, {x} one word, {q} the quoted part.
@@ -262,7 +269,6 @@ export const QA_SHAPES = {
   replaced: "a resolved question is replaced by its answer",
   restSays: "the rest says what kind of sentence it is",
   everyTime: "{x} means every time",
-  meansAll: "{x} means all, with none left out",
   nothingBefore: "{x} means nothing comes before it",
   nothingAfter: "{x} means nothing comes after it",
   comesIn: "in a {x} {x} comes {x}",
@@ -304,7 +310,7 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", meaning: "a line that tells what a word means", madeOf: "a line about what a kind is made of" },
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", meaning: "a line that tells what a word means", gives: "a line that tells what a phrase gives", madeOf: "a line about what a kind is made of" },
   nothing: "nothing", none: "none",
   meaning: "I kept {x} as a new word: I don't know what it means yet, so I ask once.",
   found: { notKnownYet: "the meaning of \"{v}\" is not known yet", lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
@@ -319,7 +325,7 @@ export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
   qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
-  things: "things.ts readThingsLine", meaning: "means.ts readMeaningLine", meaningAnswer: "means.ts meaningsOf", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
+  things: "things.ts readThingsLine", meaning: "means.ts readMeaningLine", meaningAnswer: "means.ts meaningsOf", gives: "all.ts readGivesLine", given: "all.ts givenAnswer", doubt: "all.ts firstDoubt", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
   question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
 } as const;
 
@@ -344,7 +350,10 @@ export const GEN = {
   you: "const {y} = new {Y}({h}); // the thing itself", has: "{ {f} }", value: "{f}: new {W}({v})",
   check: "{a}({y}.{p}, new {W}({v})); // {s} -> true",
   thing: "new {K}({h}) /* {x} */", text: "new {W}({v})",
-  ofField: "  readonly {f}?: typeof {t}; // {s}", ofValue: "{f}: {t}", ofEmpty: "{x}, {f} not known yet",
+  ofField: "  readonly {f}?: typeof {t}; // {s}",
+  each: "const each = <T>(kind: readonly T[], f: (one: T) => void): void => kind.forEach(f); // atom, linked by: {s}",
+  gives: "type {P} = (t: {T}) => {W}; // gives the {p} of a {t}: {s}",
+  given: "const {c}: {W} = new {W}({v}); // what \"{p}\" gives each {k}: {s}", ofValue: "{f}: {t}", ofEmpty: "{x}, {f} not known yet",
   things: "const {c}: {K}[] = [{l}]; // {n} learned{s}{p}", shown: ", {n} shown",
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   meaning: "const {a} = (w: {W}): {W} | undefined => meanings.get(w.text)?.(); // atom, linked by: {s}",

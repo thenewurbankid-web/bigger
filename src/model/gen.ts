@@ -3,7 +3,8 @@
  * carries the line it came from. The generated source builds with tsc --strict, and running it gives the same answers.
  * The code it writes comes from GEN in words.ts.
  */
-import { GEN, MEANS, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
+import { GEN, GIVES, MEANS, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
+import { eachOf } from "./all";
 import { equalsFor, isWordLink, ofPlaceOf, ofRel, toldOf, valueOf, type Link, type Model } from "./model";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28,6 +29,13 @@ export function generate(m: Model): string {
     out.push(fill(GEN.meanings, { W, l: told.map((l, i) => fill(GEN.meaningPair, { w: JSON.stringify(l.from), f: fns[i]! })).join(", ") }));
   }
   // a particular thing's link to its kind; a word that is also a kind ("Street is a name." "A street is a place.") keeps its kind line
+  // "All means each one, with none left out.": the word reaches the go-through-each atom; the first such line links it
+  const each = m.links.find((l) => l.rel === MEANS.rel && l.prop !== undefined && l.not !== true && eachOf(m, l.from) && !eachOf(m, l.to));
+  if (each !== undefined) out.push(fill(GEN.each, { s: each.sentence }));
+  // "Is called gives the name of a thing.": the phrase is a function from a thing to the word that is its name
+  for (const l of m.links.filter((x) => x.rel === GIVES.rel && x.not !== true)) out.push(fill(GEN.gives, { P: ident(l.from), T: ident(l.prop!), W, p: l.to, t: l.prop!, s: l.sentence }));
+  // "Every name is called a noun.": what the phrase gives each one of the kind, kept once on the kind
+  for (const l of m.links.filter((x) => x.rel === GIVES.kept && x.not !== true)) out.push(fill(GEN.given, { c: ident(l.from).charAt(0).toLowerCase() + ident(l.from).slice(1) + ident(l.prop!), W, v: JSON.stringify(l.to), p: l.prop!, k: l.from, s: l.sentence }));
   const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you && (!m.kinds.has(l.from) || toldOf(m, l) || isWordLink(m, l));
   // a plural only from a taught line; without one, the name of one, and the line says so
   const taught = (k: string) => m.links.find((l) => l.rel === R.plural && l.to === k && l.not !== true)?.from;

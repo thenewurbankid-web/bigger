@@ -150,16 +150,18 @@ export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THING
  * thing ("a young dog"). It links to New words, which the question lesson already teaches ("When a word is new, ask what it
  * means." and how to ask it), and to Answer types. A candidate for the page, not on it yet (it goes live only with the owner's yes). */
 export const MEANS_CONCEPT = { name: "Means", lines: ['"A word means a thing." gives its meaning.'], links: ["New words", "Answer types"] } as const;
-/** Every: a small concept lesson (working copy only, not on the page yet). "Every name is a noun." is then one link,
- * name -> noun, held by every name, also the ones told later; "A name is a noun." gives the same link. */
-export const EVERY_LESSON = ["Every means all, with none left out."] as const;
+/** All: a small concept lesson (working copy only, not on the page yet). Read by the Means reader, it links all to the
+ * code's go-through-each step: a line about all of a kind is kept on the kind, so each one has it, also one told later. */
+export const ALL_CONCEPT = { name: "All", lines: ["All means each one, with none left out."], links: ["Means", "Kinds", "Every"] } as const;
+/** Every: a small concept lesson (working copy only). Every reaches the All step only through this line; without it,
+ * "Every name is a noun." asks "What does every mean?". */
+export const EVERY_CONCEPT = { name: "Every", lines: ["Every means all."], links: ["All", "Means"] } as const;
+/** Is called: a small concept lesson (working copy only). "Every name is called a noun." is then a kind line (every name is a
+ * noun) that also keeps the name, so "What is a name called?" says "A name is called a noun.". */
+export const CALLED_CONCEPT = { name: "Is called", lines: ["Is called gives the name of a thing."], links: ["Kinds", "Every"] } as const;
 /** Not: a small concept lesson (working copy only). So "Zog is not a noun." can be read, and found to disagree. */
-export const NOT_LESSON = ["Not means it is not true."] as const;
-/** Nouns: a small concept lesson (working copy only, not on the page yet). Every name is a noun, and a name is a name of
- * a thing. Everything is a word: told "Street is a name.", the word street is linked to name, and Bigger asks what it is a
- * name of when it doesn't know what a street is yet. Links to Every, Not, Things (what a thing is) and Words (what a word is). */
-export const NOUNS_LESSON = [
-  "A noun is a word.",
-  "Every name is a noun.",
-  "A name is a name of a thing.",
-] as const;
+export const NOT_CONCEPT = { name: "Not", lines: ["Not means it is not true."], links: ["Answer types"] } as const;
+/** Nouns: a small concept lesson (working copy only, not on the page yet). Every name is called a noun, and a name is a name
+ * of a thing. Everything is a word: told "Street is a name.", the word street is linked to name, and Bigger asks what it is a
+ * name of when it doesn't know what a street is yet. Links to Every, Is called, Not, and Things. */
+export const NOUNS_CONCEPT = { name: "Nouns", lines: ["A noun is a word.", "Every name is called a noun.", "A name is a name of a thing."], links: ["Every", "Is called", "Not", "Things"] } as const;
