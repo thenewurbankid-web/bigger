@@ -4,7 +4,7 @@
  * The code it writes comes from GEN in words.ts.
  */
 import { GEN, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
-import { equalsFor, valueOf, type Link, type Model } from "./model";
+import { equalsFor, isWordLink, ofPlaceOf, ofRel, toldOf, valueOf, type Link, type Model } from "./model";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ident = (s: string) => cap(s.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map(cap).join(""));
@@ -18,7 +18,8 @@ export function generate(m: Model): string {
   // "Is, for a property, means equals.": the word is linked to the atom equals, so a property's "is" is a check
   const eq = m.links.find((l) => l.rel === fill(R.for, { p: PLACES.property }) && l.not !== true);
   if (eq !== undefined) out.push(fill(GEN.atom, { a: eq.to, W, s: eq.sentence }));
-  const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you;
+  // a particular thing's link to its kind; a word that is also a kind ("Street is a name." "A street is a place.") keeps its kind line
+  const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you && (!m.kinds.has(l.from) || toldOf(m, l) || isWordLink(m, l));
   // a plural only from a taught line; without one, the name of one, and the line says so
   const taught = (k: string) => m.links.find((l) => l.rel === R.plural && l.to === k && l.not !== true)?.from;
   const plural = (k: string) => taught(k) ?? k;
@@ -37,6 +38,8 @@ export function generate(m: Model): string {
       add(l.from, fill(GEN.field, { f: l.many ? plural(of) : l.to, t: l.many ? fill(GEN.many, { t: type }) : type, s: l.sentence, n: l.many ? noPlural(of) : "" }));
     }
     if (l.rel === R.can && l.from === PEOPLE.you) add(l.from, fill(GEN.field, { f: l.to, t: cap(PLACES.action), s: l.sentence, n: "" }));
+    // "A name is a name of a thing.": the kind's "of" place, which holds the kind of thing a word of it names
+    if (l.rel === ofRel(l.from) && m.kinds.has(l.from)) add(l.from, fill(GEN.ofField, { f: l.rel, t: ident(l.to), s: l.sentence }));
     if (l.rel === R.madeOf) add(l.from, fill(GEN.field, { f: plural(l.to), t: fill(GEN.many, { t: ident(l.to) }), s: l.sentence, n: noPlural(l.to) }));
   }
   for (const [k, lines] of byKind) out.push(fill(GEN.open, { K: ident(k) }), ...lines, GEN.close);
@@ -62,7 +65,10 @@ export function generate(m: Model): string {
       if (kind === WORD_KIND) return text(n);
       const fields = (m.byFrom.get(n) ?? []).filter((l) => l.rel === R.value && l.prop !== undefined && has(kind, l.prop)).map((l) => value(l.prop!, l.to));
       if (has(kind, NAME)) fields.unshift(value(NAME, n));
-      return fill(GEN.thing, { K: ident(kind), h: fields.length > 0 ? fill(GEN.has, { f: fields.join(", ") }) : "", x: n });
+      // a word with an "of" place: filled with the kind it names ("nameOf: Place"), or shown as not known yet
+      const of = ofPlaceOf(m, kind), to = of === null ? undefined : (m.byFrom.get(n) ?? []).find((l) => l.rel === of.rel && l.not !== true)?.to;
+      if (of !== null && to !== undefined) fields.push(fill(GEN.ofValue, { f: of.rel, t: ident(to) }));
+      return fill(GEN.thing, { K: ident(kind), h: fields.length > 0 ? fill(GEN.has, { f: fields.join(", ") }) : "", x: of !== null && to === undefined ? fill(GEN.ofEmpty, { x: n, f: of.rel }) : n });
     });
     out.push(fill(GEN.things, { c: plural(kind).replace(/\W/g, ""), K: ident(kind), l: shown.join(", "), n: String(names.length), s: names.length > SHOWN ? fill(GEN.shown, { n: String(SHOWN) }) : "", p: noPlural(kind) }));
   }
