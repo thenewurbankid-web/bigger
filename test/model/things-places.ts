@@ -18,6 +18,9 @@ let c = new Chat(b);
 const say = (l: string) => { const r = c.run(l), t = reply(r); log.push(`> ${l}\n  ${t}`); return { t, r }; };
 const exact = (l: string, want: string) => { const { t } = say(l); check(`${l} -> ${want}`, t === want, t); };
 const stores = (l: string, want: string, none = false) => { const k = c.pad.model.links.length, { t } = say(l); check(`${l} -> ${want}`, t === want, t); if (none) check(`${l}: nothing stored`, c.pad.model.links.length === k, String(c.pad.model.links.length - k)); };
+/** The links of the event a told line made, in order: the place word must be kept, not only the place. */
+const eventLinks = (l: string) => { const e = c.pad.model.links.filter((x) => x.sentence === l && x.from.startsWith("event ")).at(-1)?.from; return c.pad.model.links.filter((x) => x.from === e).map((x) => `${x.rel} ${x.to}${x.prop ? ` (${x.prop})` : ""}`).join("; "); };
+const linksAre = (l: string, want: string) => check(`${l}: its links`, eventLinks(l) === want, eventLinks(l));
 const partsOf = (l: string) => { const ev = readSentence(c.pad.model, l); return ev?.k === "event" ? JSON.stringify(Object.fromEntries(Object.entries(ev.event.parts).map(([k, v]) => [k, v.said]))) : JSON.stringify(ev); };
 
 log.push("== a chat");
@@ -25,12 +28,15 @@ exact("Anna is a person.", "OK.");
 // done when: "a red cup" and "on the table"
 stores("Anna put a red cup on the table.", "OK.");
 check("who, what and where", partsOf("Anna put a red cup on the table.") === JSON.stringify({ who: "Anna", what: "a red cup", where: "the table" }), partsOf("Anna put a red cup on the table."));
+linksAre("Anna put a red cup on the table.", "does put; part anna (person); part cup (thing); value red (thing); part table (place); markedBy on (place)");
 check("red is kept, not dropped", c.pad.model.links.some((l) => l.to === "red" && l.sentence === "Anna put a red cup on the table."), c.pad.model.links.filter((l) => l.sentence === "Anna put a red cup on the table.").map((l) => `${l.from} ${l.rel} ${l.to}`).join("; "));
 { const { r } = say("Anna put a red cup on the table.");
   check("the thinking says the parts", r.thinking.some((s) => s.say === "The parts: put, who Anna, what a red cup, where on the table."), r.thinking.map((s) => s.say).join(" | ")); }
 stores("Anna put the blue cup under the table.", "OK.");
+linksAre("Anna put the blue cup under the table.", "does put; part anna (person); part cup (thing); value blue (thing); part table (place); markedBy under (place)");
 check("the blue cup, under the table", partsOf("Anna put the blue cup under the table.") === JSON.stringify({ who: "Anna", what: "the blue cup", where: "the table" }), partsOf("Anna put the blue cup under the table."));
 stores("Anna put a white towel in the jug.", "OK.");
+linksAre("Anna put a white towel in the jug.", "does put; part anna (person); part towel (thing); value white (thing); part jug (place); markedBy in (place)");
 check("a white towel, in the jug", partsOf("Anna put a white towel in the jug.") === JSON.stringify({ who: "Anna", what: "a white towel", where: "the jug" }), partsOf("Anna put a white towel in the jug."));
 // a missing part: one question, nothing stored
 stores("Anna put a red cup.", "Where did Anna put it?", true);
@@ -39,9 +45,8 @@ stores("Anna put on the table.", "What did Anna put on the table?", true);
 stores("Anna put a pink cup on the table.", "I know pink is a word, but not what it means here. What is pink?", true);
 stores("Anna put a big red cup on the table.", "I know big is a word, but not what it means here. What is big?", true);
 stores("Anna put a red cup near the table.", "I know near is a word, but not what it means here. What is near?", true);
-// a value with no thing after it is not a thing: not stored, and red is named
-{ const k = c.pad.model.links.length, { t } = say("Anna put a red on the table.");
-  check("a red on the table: not read as a thing", !t.startsWith("OK.") && /\bred\b/.test(t) && c.pad.model.links.length === k, t); }
+// a value with no thing after it is not a thing: one question about red, nothing stored
+stores("Anna put a red on the table.", "I know red is a word, but not what it means here. What is red?", true);
 // older lines still read the same
 stores("Anna put the cup on the table.", "OK.");
 
