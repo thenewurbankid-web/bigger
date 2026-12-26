@@ -1,6 +1,7 @@
 import { abilitiesOf, gunzip, LESSON_GROUPS, loadFrozenFrom, newChat, teachPageLessons, text } from "./brain";
 import type { Bigger, Ran } from "../src/model/bigger";
 import type { Chat } from "./brain";
+import { watchBuiltInVoice, type Voice } from "./voice";
 const $ = (i: string) => document.getElementById(i)!;
 let page: Bigger | null = null, chat: Chat | null = null, busy = false;
 const status = (s: string) => { $("status").textContent = s; };
@@ -39,12 +40,29 @@ async function ask(q: string) {
   sum.textContent = `Thought in ${st.length} step${st.length === 1 ? "" : "s"} · ${ms} ms`;
   think.open = false;
   body.append(el("div", "ans", reply || "(Bigger said nothing)"));
+  if (reply) body.append(sayButton(reply));
   body.append(el("div", "meta", kept ? "Kept in this chat's notepad only. Gone when the chat closes." : "Kept: nothing"));
   scroll(); busy = false; syncGo();
 }
+/** Read a reply aloud, exactly as Bigger said it. Hidden when there is no on-device voice. */
+let voice: Voice | null = null, saying: HTMLButtonElement | null = null;
+const SAY = "Read this reply aloud", STOP = "Stop reading";
+function quiet() { if (saying) { saying.setAttribute("aria-pressed", "false"); saying.setAttribute("aria-label", SAY); saying = null; } }
+function sayButton(reply: string) {
+  const bt = el("button", "say", "🔊") as HTMLButtonElement; bt.type = "button"; bt.hidden = !voice;
+  bt.setAttribute("aria-label", SAY); bt.setAttribute("aria-pressed", "false");
+  bt.addEventListener("click", async () => {
+    if (!voice) return;
+    if (saying === bt) { voice.stop(); quiet(); return; }
+    voice.stop(); quiet(); saying = bt; bt.setAttribute("aria-pressed", "true"); bt.setAttribute("aria-label", STOP);
+    await voice.say(reply); if (saying === bt) quiet();
+  });
+  return bt;
+}
+watchBuiltInVoice(document.documentElement.lang, (v) => { if (!v) { voice?.stop(); quiet(); } voice = v; document.querySelectorAll<HTMLButtonElement>("button.say").forEach((b) => { b.hidden = !v; }); });
 const scroll = () => { const v = $("chatView"); v.scrollTop = v.scrollHeight; };
 const syncGo = () => { ($("go") as HTMLButtonElement).disabled = busy || !chat || !($("q") as HTMLTextAreaElement).value.trim(); };
-function reset() { if (!page) return; chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
+function reset() { if (!page) return; voice?.stop(); quiet(); chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
 type View = "chat" | "can" | "docs";
 const TITLES: Record<View, string> = { chat: "Bigger", can: "What I can do", docs: "Docs" };
 function show(v: View) { for (const k of ["chat", "can", "docs"] as View[]) { $(k + "View").hidden = k !== v; $("to" + k[0]!.toUpperCase() + k.slice(1)).classList.toggle("on", k === v); } $("composer").hidden = v !== "chat"; $("title").textContent = TITLES[v]; $("side").classList.remove("open"); if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); }
