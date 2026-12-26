@@ -342,4 +342,5 @@ export const TODO_RULE = {
   subsOpen: "\"{a}\" can't be ticked: \"{b}\" under it is not done.",
   notOnList: "\"{a}\" is not on this list.",
   ticked: "\"{a}\" is already ticked.",
+  notState: "The task is {a}, not {b}.",
 } as const;

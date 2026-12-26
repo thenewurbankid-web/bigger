@@ -42,7 +42,7 @@ c.run("Where it is.");
 check("sample: the reply carries on the same list object", c.tasks.length === 1 && c.tasks[0] === st, show(c.tasks[0]));
 check("sample: items 4 to 7 come only after item 3 is ticked", seenBefore4 === 3 && st?.items.length === 7 && st.items[2]!.done, show(st));
 check("sample: under item 3, ask, wait, read the reply, analyze the reply", st?.items[2]?.subs.map((s) => s.say).join(" ") === "Ask. Wait for the reply. Read the reply. Analyze the reply.", show(st));
-check("sample: the subtasks handed their results up to item 3", st?.items[2]?.heard.at(-1) === "It answers my question.", st?.items[2]?.heard.join(" / "));
+check("sample: the subtasks handed their results up to item 3", st?.items[2]?.heard.join(" / ") === "What do you want to know about the cup? / The reply came. / \"Where it is.\" / It answers my question.", st?.items[2]?.heard.join(" / "));
 check("sample: every item ticked, the list done and closed", st?.state === "done" && st.items.every((i) => i.done) && refused(() => st.write("More.")), show(st));
 c.run("What is a jug?");
 check("sample: the next message opens a new list, the done one stays done", c.tasks.length === 2 && c.tasks[0] === st && st?.state === "done" && c.tasks[1] !== st, show(c.tasks[1]));
@@ -68,6 +68,11 @@ check("rules: an item can be added while the list runs (a doubt under the open i
 check("rules: an item from another list is refused", refused(() => r.tick(t.items[0]!, "x")), show(r));
 r.cancel();
 check("rules: a cancelled list stays, marked cancelled, and takes nothing more", r.state === "cancelled" && r.items.length === 2 && refused(() => r.write("More.")), show(r));
+const { task: w, understand: wu } = new Notepad().begin("Waits.");
+w.tick(wu, "It's about waiting."); w.wait();
+check("rules: a waiting task can't finish or wait again, a working one can't carry on", refused(() => w.finish()) && refused(() => w.wait()) && (w.carryOn(), refused(() => w.carryOn())), show(w));
+const odd = "I have $& coins, $$5 and $' and $`.";
+check("rules: the request is read back word for word, even with $ in it", new Notepad().begin(odd).task.items[0]?.note === `"${odd}"`, new Notepad().begin(odd).task.items[0]?.note);
 check("rules: one task at a time on a notepad", refused(() => { const p = new Notepad(); p.begin("One."); p.begin("Two."); }));
 
 // leaving a task: no part keeps the line in it, so the open task is cancelled, kept on screen, and a new list opens
@@ -79,7 +84,7 @@ check("leaving: the waiting task is cancelled and kept, a new list opened", c.ta
 c = new Chat(b);
 const plain = new Chat(b), a = c.run("What is a cup?"), a0 = plain.run("What is a cup?");
 check("no parts yet: read is ticked, understand is open, nothing after it", c.tasks[0]?.items.length === 2 && c.tasks[0].items[0]!.done && !c.tasks[0].items[1]!.done, show(c.tasks[0]));
-check("no parts yet: the reply is unchanged", JSON.stringify(a.says) === JSON.stringify(a0.says) && a.says[0]?.startsWith("A cup is an object.") === true, a.says.join(" "));
+check("no parts yet: the cup is still answered, the same with and without a list (r3.ts and thinking.ts check every reply)", JSON.stringify(a.says) === JSON.stringify(a0.says) && a.says[0]?.startsWith("A cup is an object.") === true, a.says.join(" "));
 
 // the notepad only: the brain is unchanged, and each chat has its own tasks
 check("the brain is unchanged by the tasks", Object.keys(b.model).join(",") === keys && b.model.links.length === links);

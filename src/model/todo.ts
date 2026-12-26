@@ -5,6 +5,7 @@
  * The list keeps its rules itself and refuses a change that breaks one (ListRule), rather than guessing:
  * - an item is written only after the one before it is ticked: if one is stuck, nothing is written after it;
  * - an item is ticked only with its short result, and only after every subtask under it;
+ * - a task waits only while working, carries on only while waiting, and finishes only while working, not while it waits;
  * - a finished or cancelled list takes nothing more. A cancelled list stays, marked cancelled.
  * Which items are written, and how they are worded, comes from the parts that work the list (chat.ts ListHands), not from here.
  */
@@ -24,7 +25,8 @@ class Step implements Item {
   readonly heard: string[] = [];
   constructor(readonly say: string, readonly above: Step | null) {}
 }
-const fill = (s: string, a: string, b = "") => s.replace("{a}", a).replace("{b}", b).replace("{s}", a);
+// a function as the replacement, so "$&" or "$$" in the user's line is kept as typed
+const fill = (s: string, a: string, b = "") => s.replace("{a}", () => a).replace("{b}", () => b).replace("{s}", () => a);
 
 export class Task {
   private state_: TaskState = S.working;
@@ -64,11 +66,11 @@ export class Task {
     s.note = note;
   }
   /** Bigger asked and waits for the reply; carryOn when the reply is read. */
-  wait(): void { this.mustBeOpen(); this.state_ = S.waiting; }
-  carryOn(): void { this.mustBeOpen(); this.state_ = S.working; }
+  wait(): void { this.mustBe(S.working); this.state_ = S.waiting; }
+  carryOn(): void { this.mustBe(S.waiting); this.state_ = S.working; }
   /** Every item is ticked: the task is done and the list closes. Refused while an item is still open. */
   finish(): void {
-    this.mustBeOpen();
+    this.mustBe(S.working);
     const left = this.steps.find((x) => !x.done);
     if (left !== undefined) throw new ListRule(fill(R.afterOpen, left.say));
     this.state_ = S.done;
@@ -76,6 +78,7 @@ export class Task {
   /** The user left the task: it stops where it is and stays on screen, marked cancelled. */
   cancel(): void { this.mustBeOpen(); this.state_ = S.cancelled; }
 
+  private mustBe(state: TaskState) { this.mustBeOpen(); if (this.state_ !== state) throw new ListRule(fill(R.notState, this.state_, state)); }
   private mustBeOpen() { if (!this.open) throw new ListRule(fill(R.closed, this.state_)); }
   private own(item: Item): Step {
     const all = (xs: readonly Step[]): Step[] => xs.flatMap((x) => [x, ...all(x.subs)]);
@@ -95,7 +98,7 @@ export class Notepad {
     if (this.current !== null) throw new ListRule(fill(R.afterOpen, this.current.items.at(-1)?.say ?? this.current.line));
     const task = new Task(line);
     this.all.push(task);
-    task.tick(task.write(T.read), T.quoted.replace("{w}", line.trim()));
+    task.tick(task.write(T.read), T.quoted.replace("{w}", () => line.trim()));
     return { task, understand: task.write(T.understand) };
   }
 }
