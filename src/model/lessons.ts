@@ -140,7 +140,9 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** People (3.2): what a person is, so a story can say "Anna is a person." and ask "Is Anna a person?". Not in the frozen part. */
+export const PEOPLE_LINES = ["A person is a thing.", "People means more than one person."] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...PEOPLE_LINES] as const;

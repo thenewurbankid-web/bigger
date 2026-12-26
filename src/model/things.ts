@@ -47,13 +47,15 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
   return null;
 }
 
+/** The lines that say what x is ("A cup is an object.", "Anna is a person."). */
+const kindLinks = (m: Model, x: string) => linksFrom(m, x).filter((l) => l.rel === "extends");
 /** The kinds above x, in order, with the sentence that links each step. */
 const chainOf = (m: Model, x: string) => [x, ...ancestors(m, x)];
 const kindsOf = (m: Model, x: string) => chainOf(m, x);
 /** "A cup is an object, and an object is a thing": the reason, from x up to k. */
-function reason(m: Model, x: string, k: string): string {
+function reason(m: Model, x: string, k: string, first?: string): string {
   const c = chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
-  for (let i = 0; i < end; i++) steps.push(i === 0 ? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
+  for (let i = 0; i < end; i++) steps.push(i === 0 ? first ?? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
   return steps.join(", and ");
 }
 
@@ -94,14 +96,21 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
 
 /** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
 export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
+  // "Is Anna a person?": a thing told by its name ("Anna is a person."); the reason starts with the line as told
+  const told = lw.length === 4 && meansOne(m, lw[2]!) && m.kinds.has(lw[3]!) ? toldKind(m, lw[1]!) : undefined;
+  if (told !== undefined) {
+    const x = lw[1]!, k = lw[3]!, ks = kindsOf(m, x), first = told.sentence.replace(/[.]$/, "");
+    if (ks.includes(k) && k !== x) return { truth: true, why: reason(m, x, k, first), know: null };
+    return { truth: null, why: "", know: S.knowThat.replace("{r}", reason(m, x, ks[ks.length - 1]!, first)) };
+  }
   if (lw.length === 5 && meansOne(m, lw[1]!) && meansOne(m, lw[3]!)) {
     const x = lw[2]!, k = lw[4]!, ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
     if (ks.includes(k) && k !== x) return { truth: true, why: reason(m, x, k), know: null };
-    const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
+    const not = ks.map((at) => ({ at, l: kindLinks(m, at).find((l) => l.not === true && l.to === k) })).find((n) => n.l !== undefined);
     if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
     const top = ks[ks.length - 1]!;
-    return { truth: null, why: "", know: ks.length > 1 ? `I know that ${reason(m, x, top).replace(/^A/, "a")}.` : null };
+    return { truth: null, why: "", know: ks.length > 1 ? S.knowThat.replace("{r}", reason(m, x, top).replace(/^A/, "a")) : null };
   }
   // "Is your name Bigger?" / "Is Bigger your name?": only with is as equals for a property (the frozen line)
   const at = lw[1] === PEOPLE.your ? 1 : lw[2] === PEOPLE.your ? 2 : -1;
@@ -113,11 +122,15 @@ export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | nul
   return null;
 }
 
+/** The line that told what a named thing is ("Anna is a person."): an object, not a kind, not you, not frozen. */
+const toldKind = (m: Model, x: string) => m.objects.has(x) && !m.kinds.has(x) && x !== PEOPLE.you && !meansOne(m, x)
+  ? kindLinks(m, x).find((l) => l.not !== true && l.frozen !== true) : undefined;
+
 /** "Is a cup an object?": yes with the chain; no only from a taught not link on the way up; else I don't know. */
 export function isAsked(m: Model, x: string, k: string): string {
   const ks = kindsOf(m, x);
   if (ks.includes(k) && k !== x) return S.yes.replace("{r}", reason(m, x, k));
-  const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
+  const not = ks.map((at) => ({ at, l: kindLinks(m, at).find((l) => l.not === true && l.to === k) })).find((n) => n.l !== undefined);
   if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return S.no.replace("{r}", `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`); }
   const top = ks[ks.length - 1]!;
   return S.dontKnowIf.replace("{a}", an(x)).replace("{x}", x).replace("{b}", an(k)).replace("{k}", k).replace("{r}", ks.length > 1 ? reason(m, x, top).replace(/^A/, "a") : `${an(x)} ${x} is a word`);

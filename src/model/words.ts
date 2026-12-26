@@ -211,6 +211,7 @@ export const THING_SAY = {
   no: "No. {r}.",
   dontKnowIf: "I don't know if {a} {x} is {b} {k}. I know that {r}.",
   dontKnowThing: "I don't know what {a} {x} is.",
+  knowThat: "I know that {r}.",
   cantDescribe: "I can't describe things yet.",
 } as const;
 

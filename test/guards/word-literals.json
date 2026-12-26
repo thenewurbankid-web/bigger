@@ -17,7 +17,7 @@
  "src/model/rules.ts": 26,
  "src/model/shapes.ts": 37,
  "src/model/steps.ts": 0,
- "src/model/things.ts": 38,
+ "src/model/things.ts": 36,
  "src/plain/concepts.ts": 112,
  "src/plain/intent.ts": 111,
  "src/plain/kindcheck.ts": 50,
