@@ -3,7 +3,7 @@
  * carries the line it came from. The generated source builds with tsc --strict, and running it gives the same answers.
  * The code it writes comes from GEN in words.ts.
  */
-import { GEN, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
+import { GEN, MEANS, NAME, PEOPLE, PLACES, ROOT, WORD_KIND } from "./words";
 import { equalsFor, valueOf, type Link, type Model } from "./model";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -18,6 +18,15 @@ export function generate(m: Model): string {
   // "Is, for a property, means equals.": the word is linked to the atom equals, so a property's "is" is a check
   const eq = m.links.find((l) => l.rel === fill(R.for, { p: PLACES.property }) && l.not !== true);
   if (eq !== undefined) out.push(fill(GEN.atom, { a: eq.to, W, s: eq.sentence }));
+  // the telling shape of the Means lesson: an atom that gives a word's meaning; each meaning told is a function giving it
+  const tell = m.links.find((l) => l.rel === MEANS.tells && l.not !== true);
+  if (tell !== undefined) {
+    const told = m.links.filter((l) => l.rel === MEANS.rel && l.prop === tell.from && l.not !== true);
+    const fns = told.map((l, i) => fill(GEN.meaningFn, { K: ident(l.from) }) + (told.slice(0, i).some((x) => x.from === l.from) ? String(i) : ""));
+    out.push(fill(GEN.meaning, { a: tell.from.replace(/[^\p{L}\p{N}]+/gu, ""), W, s: tell.sentence }));
+    told.forEach((l, i) => out.push(fill(GEN.meaningOf, { f: fns[i]!, W, v: JSON.stringify(l.to), s: l.sentence })));
+    out.push(fill(GEN.meanings, { W, l: told.map((l, i) => fill(GEN.meaningPair, { w: JSON.stringify(l.from), f: fns[i]! })).join(", ") }));
+  }
   const ofThing = (l: Link) => m.objects.has(l.from) && l.from !== PEOPLE.you;
   // a plural only from a taught line; without one, the name of one, and the line says so
   const taught = (k: string) => m.links.find((l) => l.rel === R.plural && l.to === k && l.not !== true)?.from;

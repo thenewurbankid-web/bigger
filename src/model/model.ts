@@ -14,6 +14,7 @@ import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
 import { describe, isAsked, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
+import { readMeaningLine } from "./means";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
 import { SAY_STEP, STEP_FN } from "./words";
@@ -21,7 +22,7 @@ import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, MEANS, type Place } from "./words";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -78,7 +79,7 @@ export function makeKind(name: string, parent: Kind): Kind { const C = { [cap(na
 // ---- reading what a word does: links only ----
 export const linksFrom = (m: Model, from: string): readonly Link[] => m.byFrom.get(from) ?? [];
 const REL_KEY = "\u0001";
-const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens"]);
+const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens", MEANS.tells]);
 /** Every link with this relation (only the indexed lesson relations). */
 export const linksOfRel = (m: Model, rel: string): readonly Link[] => { if (!INDEXED_RELS.has(rel)) throw new Error(`not indexed: ${rel}`); return m.byFrom.get(REL_KEY + rel) ?? []; };
 export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from).find((l) => l.rel === rel && l.not !== true)?.to;
@@ -200,6 +201,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a question inside a sentence: kept as a rule ("What is first is always better."); a state the rule looks up
   const nested = readNestedRule(m, typed) ?? readStateLine(m, typed) ?? readThingList(m, typed);
   if (nested !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.rule), STEP_FN.rule); return nested; }
+  // "Big means large.": a word and its meaning, by the telling shape the Means lesson teaches; a rule of a kind is left to its reader
+  const meant = linksOfRel(m, MEANS.tells).length > 0 && readKindLine(line, pluralsOf(m), (w) => isProperty(m, w)) === null ? readMeaningLine(m, typed) : null;
+  if (meant !== null) return meant;
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
   if (opens(m, ws[0] ?? "") !== undefined || ws[0] === ASK.what || linksOfRel(m, "askWith").some((l) => l.to === ws[0]))
     return { learned: [], asks: null, says: [], couldNot: [ERROR_SAY.looksLikeQuestion.replace("{l}", line.trim())], steps: 0, error: { _tag: "LooksLikeQuestion", kind: "input", line: typed } };
@@ -223,7 +227,7 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    if (!knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
+    if (!knowsMeaning(m, low)) return failed({ _tag: isWord(m, low) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
     const raw = words(line), at = raw.findIndex((x) => x === w);
     return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
   }
@@ -392,7 +396,10 @@ function readAskingLine(ws: readonly string[], line: string): Link | null {
   return null;
 }
 /** Does Bigger know what this word means (a kind, a property, a value, a link of its own), not only that it is a word? */
-const WORD_RELS = new Set(["isA", "letter", "phonic", "vowel sound", "together", "cameFrom"]);
+// an open question kept for a word ("the meaning of zorp is not known yet") is not a meaning
+const WORD_RELS = new Set(["isA", "letter", "phonic", "vowel sound", "together", "cameFrom", MEANING.rel]);
+/** Is this a word Bigger has met (the word list, or a word told before), whether or not it knows what it means? */
+export const isWord = (m: Model, w: string) => m.objects.has(`word ${w}`);
 export const knowsMeaning = (m: Model, w: string) => m.kinds.has(w) || m.properties.has(w) || m.values.has(w) || [...m.values.keys()].some((v) => v.toLowerCase() === w) || linksFrom(m, w).some((l) => !WORD_RELS.has(l.rel)) || m.objects.has(w);
 
 /** The value a thing's property is known to have: told, and its value link kept (with whether it is frozen). */

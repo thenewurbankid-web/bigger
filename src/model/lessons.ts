@@ -144,3 +144,9 @@ export const HOME_THINGS = [
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
 export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+
+/** Means: a small concept lesson. The line teaches how a meaning is told, so "Big means large." is kept and "What does big
+ * mean?" says it back; it works for any word, and the meaning may be an action ("to live"), a describing word ("large") or a
+ * thing ("a young dog"). It links to New words, which the question lesson already teaches ("When a word is new, ask what it
+ * means." and how to ask it), and to Answer types. A candidate for the page, not on it yet (it goes live only with the owner's yes). */
+export const MEANS_CONCEPT = { name: "Means", lines: ['"A word means a thing." gives its meaning.'], links: ["New words", "Answer types"] } as const;
