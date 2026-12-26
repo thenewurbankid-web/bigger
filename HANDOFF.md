@@ -72,7 +72,8 @@ Each check prints `FAIL <name>` with what it got and exits with an error. `test/
 ## 4. Known gaps
 
 - "not" in "is not" lines isn't read at all yet.
-- Two sentences on one line aren't split, so "The cup is first. Is the cup better?" gets "Are you asking me or telling me?". Taught one line at a time, it works.
+- Two sentences on one line are split by code (`sentencesOf` in bigger.ts: an end mark, a space, a capital, not inside quotes), not by a taught line. A sentence that asks or can't be read stops the rest.
+- "Which is better?" names a thing only when exactly one thing meets the rule's condition; two things said to be first get "I don't know.".
 - The "?" routing in `queryOf` is still in code, not taught.
 - Some answers still come from the older `ask()` lookup ("What can you do?", "Is ship a word?"). They are marked in the thinking.
 - A line that fails the learn-only fast path runs again on a trial copy. The thinking shows both runs, which is true but long.

@@ -135,6 +135,14 @@ export const QA_NESTED = [
   "Always means every time.",
 ] as const;
 
+/** The question lesson, part 5: which, and the rule it answers by. "Which is better?" picks the thing the rule's
+ * condition holds for ("A cup, a jug, a plate." makes the cup first) and says both reasons. */
+export const QA_WHICH = [
+  "Which asks about a thing.",
+  "Is and are come after which.",
+  "What is first is always better.",
+] as const;
+
 /** Home things: five objects to try on the page. Not in the frozen part. */
 export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
@@ -143,4 +151,4 @@ export const HOME_THINGS = [
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...QA_WHICH, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;

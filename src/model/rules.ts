@@ -10,6 +10,7 @@ import { positionAtom } from "./positions";
 import { CHAT_SAY as C, RULE_SAY as R } from "./words";
 import { pick } from "./positions";
 
+const THEN = "then", STATE = "state";
 const gate = (m: Model) => ["nested", "resolved"].every((f) => linksFrom(m, f).some((l) => l.rel === "when")) && linksFrom(m, "rest").some((l) => l.rel === "says");
 const learned = (s: string): Said => ({ learned: [`Learned: ${s}`], asks: null, says: [], couldNot: [], steps: 0 });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -29,7 +30,7 @@ export function readNestedRule(m: Model, line: string): Said | null {
   const mods = rest.slice(1, -1), result = rest[rest.length - 1]!;
   if (!mods.every((w) => linksFrom(m, w).some((l) => l.rel === "always"))) return null;
   const s = line.trim();
-  store(m, { from: inner.ref.name.toLowerCase(), rel: "then", to: result, prop: rest[0]!, sentence: s });
+  store(m, { from: inner.ref.name.toLowerCase(), rel: THEN, to: result, prop: rest[0]!, sentence: s });
   return learned(s);
 }
 
@@ -38,8 +39,8 @@ export function readStateLine(m: Model, line: string): Said | null {
   const lw = words(line).map((w) => w.toLowerCase());
   if (lw.length !== 4 || !meansOne(m, lw[0]!) || opens(m, lw[2]!) === undefined) return null;
   const w = lw[3]!;
-  if (positionAtom(m, w) === undefined && !linksFrom(m, w).some((l) => l.rel === "then")) return null;
-  store(m, { from: lw[1]!, rel: "state", to: w, sentence: line.trim() });
+  if (positionAtom(m, w) === undefined && !linksFrom(m, w).some((l) => l.rel === THEN)) return null;
+  store(m, { from: lw[1]!, rel: STATE, to: w, sentence: line.trim() });
   return learned(line.trim());
 }
 
@@ -47,15 +48,33 @@ export function readStateLine(m: Model, line: string): Said | null {
 export function ruleTruth(m: Model, lw: readonly string[], yes: string, dont: string): string | null {
   if (lw.length !== 4 || !meansOne(m, lw[1]!)) return null;
   const x = lw[2]!, w = lw[3]!, art = lw[1]!;
-  const rules = linksOfRel(m, "then").filter((l) => l.rel === "then" && l.to === w && l.not !== true);
+  const rules = rulesFor(m, w);
   if (rules.length === 0) return null;
-  const r = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, "");
   for (const rule of rules) {
-    if (linksFrom(m, x).some((l) => l.rel === "state" && l.to === rule.from && l.not !== true))
-      return R.yes.replace("{Y}", cap(yes)).replace("{T}", cap(art)).replace("{x}", x).replace("{c}", rule.from).replace("{r}", r(rule.sentence));
+    if (meets(m, rule.from).includes(x))
+      return R.yes.replace("{Y}", cap(yes)).replace("{T}", cap(art)).replace("{x}", x).replace("{c}", rule.from).replace("{r}", clause(rule.sentence));
   }
   const rule = rules[0]!;
-  return R.dontKnow.replace("{D}", dont).replace("{r}", r(rule.sentence)).replace("{t}", art).replace("{x}", x).replace("{c}", rule.from);
+  return R.dontKnow.replace("{D}", dont).replace("{r}", clause(rule.sentence)).replace("{t}", art).replace("{x}", x).replace("{c}", rule.from);
+}
+
+/** The rules whose result is the word ("what is first is always better" for "better"). */
+const rulesFor = (m: Model, w: string) => linksOfRel(m, THEN).filter((l) => l.to === w && l.not !== true);
+/** A rule's sentence as part of a reply: "what is first is always better". */
+const clause = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, "");
+/** The things a rule's condition holds for: a taught position picks in the list said last, and the stated states. */
+const meets = (m: Model, c: string) => [...new Set([...(positionAtom(m, c) === undefined ? [] : pick(m, c, lastList(m))), ...linksOfRel(m, STATE).filter((l) => l.to === c && l.not !== true).map((l) => l.from)])];
+/** Is the word the result of a taught rule? Then it is not a new word. */
+export const givenByRule = (m: Model, w: string) => rulesFor(m, w).length > 0;
+/** "Which is better?": the one thing a rule's condition picks, with both reasons. Null when nothing or more than one
+ * thing meets it: not sure, so it is not said. */
+export function thingByRule(m: Model, w: string): string | null {
+  for (const rule of rulesFor(m, w)) {
+    const got = meets(m, rule.from);
+    if (got.length === 1) return R.which.replace("{x}", got[0]!).replace("{c}", rule.from).replace("{r}", clause(rule.sentence));
+    if (got.length > 1) return null;
+  }
+  return null;
 }
 
 /** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught). */

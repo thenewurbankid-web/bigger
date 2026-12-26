@@ -106,6 +106,20 @@ function waitingQuestion(m: Model, text: string): BusNode {
   };
 }
 
+const STORE_FN = "model.ts store";
+
+/** "A cup, a jug, a plate. Which is better?": the sentences of a line, split after an end mark that is followed by a
+ * space and a capital letter, never inside quotes. One sentence: the line as it is. */
+export function sentencesOf(text: string): string[] {
+  const t = text.trim(), ends = new Set<string>([MARKS.told, MARKS.asked]), out: string[] = [];
+  let from = 0, quoted = false;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '"') quoted = !quoted;
+    if (!quoted && ends.has(t[i]!) && t[i + 1] === " " && /[A-Z]/.test(t[i + 2] ?? "")) { out.push(t.slice(from, i + 1)); from = i + 2; }
+  }
+  return [...out, t.slice(from)].filter((x) => x.trim() !== "");
+}
+
 export class Bigger {
   readonly model: Model;
   constructor(model: Model = startModel(), readonly offers: readonly Offer[] = OFFERS) {
@@ -118,10 +132,30 @@ export class Bigger {
   }
 
   run(text: string): Ran {
+    const parts = sentencesOf(text);
+    return parts.length > 1 ? this.runEach(parts) : this.runOne(text);
+  }
+
+  /** Each sentence in order, as if said one after another. A sentence that asks or can't be read stops the rest. */
+  private runEach(parts: readonly string[]): Ran {
+    const rs: Ran[] = [];
+    for (const [i, p] of parts.entries()) {
+      const r = this.runOne(p);
+      rs.push({ ...r, thinking: [{ say: SAY_STEP.sentence.replace("{l}", p), fn: "bigger.ts sentencesOf" }, ...r.thinking] });
+      if (i < parts.length - 1 && (r.asks !== null || r.couldNot.length > 0)) break;
+    }
+    const last = rs[rs.length - 1]!;
+    return {
+      ...last, learned: rs.flatMap((r) => r.learned), says: rs.flatMap((r) => r.says), couldNot: rs.flatMap((r) => r.couldNot),
+      steps: rs.reduce((a, r) => a + r.steps, 0), thinking: rs.flatMap((r) => r.thinking), branches: rs.flatMap((r) => r.branches), notes: rs.flatMap((r) => r.notes),
+    };
+  }
+
+  private runOne(text: string): Ran {
     const n = this.model.links.length;
     const { result: r0, steps } = recording(() => this.runOnce(text));
     const added = this.model.links.slice(n);
-    const stored: Step[] = added.length === 0 ? [{ say: SAY_STEP.storedNothing, fn: "model.ts store" }] : [{ say: (added.length === 1 ? SAY_STEP.storedOne : SAY_STEP.stored).replace("{n}", String(added.length)).replace("{l}", added.slice(0, 3).map((l) => [l.from, l.rel, l.to].map((w) => w.includes(" ") ? `"${w.replace(/\.$/, "")}"` : w).join(" ")).join("; ")), fn: "model.ts store" }];
+    const stored: Step[] = added.length === 0 ? [{ say: SAY_STEP.storedNothing, fn: STORE_FN }] : [{ say: (added.length === 1 ? SAY_STEP.storedOne : SAY_STEP.stored).replace("{n}", String(added.length)).replace("{l}", added.slice(0, 3).map((l) => [l.from, l.rel, l.to].map((w) => w.includes(" ") ? `"${w.replace(/\.$/, "")}"` : w).join(" ")).join("; ")), fn: STORE_FN }];
     const all = [...steps, ...stored].filter((x, i, xs) => i === 0 || x.say !== xs[i - 1]!.say); // a step said once
     const r: Ran = { ...r0, thinking: all };
     const later = exampleDue(this.model); // a shape example waiting behind a question just answered

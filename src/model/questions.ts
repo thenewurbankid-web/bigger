@@ -5,14 +5,14 @@
  */
 import { ask, linksFrom, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
-import { listTruth, ruleTruth, positionInList } from "./rules";
+import { givenByRule, listTruth, ruleTruth, positionInList, thingByRule } from "./rules";
 import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
 import { SAY_STEP } from "./words";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
-const STEP_FN = { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" } as const;
+const STEP_FN = { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / thingByRule / positionInList", answer: "questions.ts answerQuestion" } as const;
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
 
 /** Match one shape: literal tokens, {x} one word, {q} the quoted part. */
@@ -150,6 +150,7 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
     case "your": { const v = valueOf(m, PEOPLE.you, ref.prop); return v === null ? null : Q.myValue.replace("{p}", ref.prop).replace("{v}", v.value); }
     case "named": {
       if (positionAtom(m, ref.name) !== undefined) return positionInList(m, ref.name); // "What is first?" on the list said last
+      if (givenByRule(m, ref.name.toLowerCase())) return thingByRule(m, ref.name.toLowerCase()); // "Which is better?": by the rule
       const r = ask(m, t); return r.startsWith("I don't know") ? null : r;
     }
     case "answerOf": return null;
@@ -219,7 +220,7 @@ export function answerQuestion(m: Model, line: string): Said {
     const name = thing.ref.k === "your" ? thing.ref.prop : thing.ref.k === "answerOf" ? thing.ref.said : thing.ref.name, low = name.toLowerCase(), sing = singular(m, low), plural = sing !== low;
     const goes = one(m, low, "goesWith") === nw;
     // a word it doesn't know, as one thing or as a plural ("What are cups?" with no plural line): its own question
-    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
+    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined && !givenByRule(m, low)) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
     if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", "given"); return say(trace, d).said; }
   }

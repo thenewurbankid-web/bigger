@@ -272,6 +272,7 @@ export const QA_SAY = {
 export const RULE_SAY = {
   yes: "{Y}. {T} {x} is {c}, and {r}.",
   dontKnow: "{D}. I know that {r}, but I don't know if {t} {x} is {c}.",
+  which: "The {x}. It is {c}, and {r}.",
 } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
@@ -279,6 +280,7 @@ export const CHAT_SAY = { keptHere: "I kept it in this chat only, not in my brai
 
 /** The thinking steps, as sentences (steps.ts). */
 export const SAY_STEP = {
+  sentence: "I read \"{l}\" as its own sentence.",
   ways: "I looked at how the line ends and starts, and it can be read by: {l}.", or: " or ", noWay: "nothing I know",
   oneWay: "Only {o} fits, so I read it for real.",
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",

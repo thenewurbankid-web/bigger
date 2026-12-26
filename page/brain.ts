@@ -62,6 +62,7 @@ export const LESSON_GROUPS: { name: string; lines: readonly string[]; frozen: bo
   { name: "Questions and answers", lines: LS.QA_SEED, frozen: false },
   { name: "First and last", lines: LS.QA_POSITIONS, frozen: false },
   { name: "A question inside a sentence", lines: LS.QA_NESTED, frozen: false },
+  { name: "Which is better", lines: LS.QA_WHICH, frozen: false },
   { name: "Objects, space and properties", lines: LS.THINGS_PART_ONE, frozen: false },
   { name: "Abilities", lines: LS.ABILITY_LINES, frozen: false },
   { name: "Home things", lines: LS.HOME_THINGS, frozen: false },
