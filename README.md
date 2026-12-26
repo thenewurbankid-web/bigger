@@ -107,7 +107,6 @@ Every change goes through a pull request. GitHub runs the type check, the tests 
 | Wiktionary frequency list (from Project Gutenberg texts) | The order and choice of words in `data/wordlist/` | CC BY-SA 4.0, © Wiktionary contributors |
 | [kaikki.org](https://kaikki.org) Wiktionary extracts, [wordfreq](https://github.com/rspeer/wordfreq), [WordNet](https://wordnet.princeton.edu), [UniMorph](https://unimorph.github.io) | Word forms added to the word list | CC BY-SA 4.0 / CC BY-SA / WordNet licence |
 | [SCOWL](http://wordlist.aspell.net) size 50, by Kevin Atkinson | Checking that words are real | SCOWL licence, see [`data/SCOWL-Copyright`](data/SCOWL-Copyright) |
-| Dolch word list (1948) | The first words Bigger is taught (`data/starter-words.json`) | Public domain |
 | [Effect](https://github.com/Effect-TS/effect) | Typed steps in the engine | MIT |
 | [TypeScript](https://github.com/microsoft/TypeScript) | Language and type check | Apache-2.0 |
 | [esbuild](https://github.com/evanw/esbuild) | Building the page | MIT |

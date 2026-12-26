@@ -222,7 +222,3 @@ export const LESSON_NOTES: Readonly<Record<string, { readonly means: string; rea
 /** What a page or test teaches before the examples: some words and phonics. */
 export const EXAMPLE_WORDS: readonly string[] = ["slip", "clip", "flip", "drip", "grip", "trip", "skip", "whip", "chip", "ball", "call", "tall", "wall", "fall", "hall", "cat", "hat", "bat", "mat", "sat", "dog", "log", "fog", "top", "stop", "shop", "drop", "blob", "blab", "bliss", "the", "ran", "ship"];
 
-/** Starter words (Dolch first words), taught as plain lines from one data file: data/starter-words.json. */
-import starter from "../../data/starter-words.json";
-export const STARTER_WORDS: readonly { readonly words: readonly string[]; readonly lines: readonly string[] }[] = starter.taught;
-export const starterLines = (): string[] => STARTER_WORDS.flatMap((g) => g.lines);
