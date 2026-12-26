@@ -3,13 +3,13 @@
  * trace; a step that fails asks about that step only. A question never stores anything. Every word used to decide is
  * a taught link: the end mark, the asking words, the question shapes, the yes / no / "I don't know" words.
  */
-import { ask, linksFrom, makeKind, meaningNotKnown, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { actionOf, ancestors, ask, findFor, linksFrom, makeKind, meaningNotKnown, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
-import { SAY_STEP, STEP_FN } from "./words";
+import { DOES, SAY_STEP, STEP_FN } from "./words";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
@@ -157,7 +157,7 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
 
 /** The five steps: 1 is it a question, 2 the question part, 3 the thing part, 4 look it up, 5 answer. */
 export function answerQuestion(m: Model, line: string): Said {
-  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), STEP_FN.question[k]); };
+  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string, fn: string = STEP_FN.question[k]) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), fn); };
   const mark = one(m, QUESTION, "endsWith");
   if (!can(m, "answer")) { put("question", "I can't answer yet: \"You can answer.\" is not taught"); return { learned: [], asks: null, says: [], couldNot: [Q.cantAnswer.replace("{l}", line.trim())], steps: 0, trace }; }
   if (mark === undefined || one(m, QUESTION, "asksFor") === undefined) { put("question", "I don't know what a question is"); return { learned: [], asks: null, says: [], couldNot: [Q.noQuestion.replace("{l}", line.trim())], steps: 0, trace }; }
@@ -180,11 +180,12 @@ export function answerQuestion(m: Model, line: string): Said {
   put("asks", asksFor);
   const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
+  const given = (d: string, fn?: string): Said => { put("found", d, fn); put("answer", SAY_STEP.answer.given); return say(trace, d).said; };
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
     const d = describe(m, about.toLowerCase());
     if (d.startsWith("I don't know")) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   // the number word after the asking word ("what is" one thing, "what are" more than one), taught; then the thing part
   // the number word counts only where it is taught to sit: "Is and are come after what."
@@ -195,6 +196,12 @@ export function answerQuestion(m: Model, line: string): Said {
   const rest = ws.slice(skip), thing = readThingPart(m, rest);
   if (thing === null) { put("about", "nothing"); return notSure(trace, Q.whichThing); }
   put("about", thing.ref.said + (thing.rest.length ? ` + "${thing.rest.join(" ")}"` : ""));
+  // "Who raps?": a question word that means find for an action finds the ones that do it, of the kind it asks about
+  if (part !== undefined && part.toks.length === 1 && findFor(m, part.toks[0]!) && rest.length === 1) {
+    const did = whoDoes(m, asksFor, rest[0]!);
+    if (did.length === 0) return missing(null);
+    return given(did.join(" "), STEP_FN.question.whoDoes);
+  }
   if (asksFor === TRUE) {
     const tr = truthOf(m, ["is", ...rest.map((w) => w.toLowerCase())]);
     if (tr === null) {
@@ -221,7 +228,7 @@ export function answerQuestion(m: Model, line: string): Said {
     // a kind kept before its meaning was taught is asked about the same way: nothing is made from the empty kind
     if (!plural && !goes && (!m.kinds.has(low) || meaningNotKnown(m, low)) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", m.kinds.has(low) ? SAY_STEP.found.notKnownYet.replace("{v}", name) : `"${name}" is a new word`); return notSure(trace, q); } }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
-    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; }
+    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); return given(d); }
   }
   if (asksFor === "thing") {
     // a thing part the reader can't take whole ("can you do"): the older lookup, said in the trace
@@ -238,8 +245,13 @@ export function answerQuestion(m: Model, line: string): Said {
     }
     const d = whatIs(m, thing.ref, t);
     if (d === null) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   return missing(null);
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The find atom: the lines that say a thing of this kind does the action ("GZA is someone who raps."), as they were said. */
+function whoDoes(m: Model, kind: string, w: string): string[] {
+  const act = actionOf(m, w);
+  return act === null ? [] : linksOfRel(m, DOES.rel).filter((l) => l.to === act && l.not !== true && ancestors(m, l.from).includes(kind)).map((l) => l.sentence);
+}

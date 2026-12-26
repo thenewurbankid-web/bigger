@@ -21,7 +21,8 @@ import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, DOES, EQUALS_SAY, MEANING, type Place } from "./words";
+import { comesAfterWord } from "./positions";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -78,7 +79,7 @@ export function makeKind(name: string, parent: Kind): Kind { const C = { [cap(na
 // ---- reading what a word does: links only ----
 export const linksFrom = (m: Model, from: string): readonly Link[] => m.byFrom.get(from) ?? [];
 const REL_KEY = "\u0001";
-const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens"]);
+const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens", DOES.rel]);
 /** Every link with this relation (only the indexed lesson relations). */
 export const linksOfRel = (m: Model, rel: string): readonly Link[] => { if (!INDEXED_RELS.has(rel)) throw new Error(`not indexed: ${rel}`); return m.byFrom.get(REL_KEY + rel) ?? []; };
 export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from).find((l) => l.rel === rel && l.not !== true)?.to;
@@ -169,7 +170,54 @@ export function learn(m: Model, line: string): Said {
   return learnLine(m, line);
 }
 /** Does this word mean equals after a property ("Is, for a property, means equals.")? */
-export const equalsFor = (m: Model, w: string) => linked(m, canon(m, w), `${SHAPES.forPlace} ${PLACES.property}`) === ATOMS.equals;
+/** The atom a word is linked to after a place ("Is, for a property, means equals."), if any. */
+const atomFor = (m: Model, w: string, place: Place) => linked(m, canon(m, w), `${SHAPES.forPlace} ${place}`);
+export const equalsFor = (m: Model, w: string) => atomFor(m, w, PLACES.property) === ATOMS.equals;
+/** A word with no meaning Bigger knows here: known only as a word, or not at all. */
+const unknownWord = (m: Model, w: string): StepError => ({ _tag: m.objects.has(`word ${w.toLowerCase()}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w });
+/** Nothing after the last word ("You are a", "RZA is someone who"): asked for with the taught asking word. */
+const missingAfter = (line: string): StepError => ({ _tag: "MissingInput", kind: "input", line, missing: "thing", where: "after" });
+/** Does this word mean find for an action ("Who, for an action, means find.")? Find is the one that does the action. */
+export const findFor = (m: Model, w: string) => atomFor(m, w, PLACES.action) === ATOMS.find;
+/** The taught action a word says after one thing: "raps" is rap, once 'An action after one thing ends with "s".' and
+ * "Rap is an action." are taught. Null for anything else: nothing is guessed. */
+export function actionOf(m: Model, w: string): string | null {
+  const low = w.toLowerCase();
+  for (const l of linksFrom(m, PLACES.action)) {
+    if (l.rel !== DOES.ends || l.not === true || low.length <= l.to.length || !low.endsWith(l.to)) continue;
+    const base = low.slice(0, -l.to.length);
+    if (ancestors(m, base).includes(PLACES.action)) return base;
+  }
+  return null;
+}
+/** "GZA raps." / "GZA is someone who raps.": a known thing does a taught action, kept as thing -does-> action. The
+ * longer line is read by its words' links: a word that opens a kind, the word that means find for an action, and the
+ * word it comes after ("Who comes after someone."). An action that isn't taught, or a missing one, is asked about. */
+function readDoesLine(m: Model, ws: readonly string[], raw: readonly string[], typed: string): Said | null {
+  const about = ws[0], at = ws.findIndex((w) => findFor(m, w)), s = typed.trim();
+  if (about === undefined) return null;
+  const said = (extra: Partial<Said>): Said => ({ learned: [], asks: null, says: [], couldNot: [], steps: 0, ...extra });
+  const ask = (e: StepError): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); return said({ asks: questionOf(m, e, ""), error: e }); };
+  if (!m.objects.has(about)) return at === 3 && opens(m, ws[1]!) === PLACES.kind && comesAfterWord(m, ws[at]!, ws[at - 1]!) ? ask(unknownWord(m, raw[0]!)) : null; // "Zed is someone who raps."
+  if (at < 0) {
+    const act = ws.length === 2 ? actionOf(m, ws[1]!) : null;
+    if (act === null) return null; // "GZA blorps.": read as before
+    store(m, { from: about, rel: DOES.rel, to: act, sentence: s });
+    return said({ learned: [SAY.learned.replace("{s}", s)] });
+  }
+  if (at !== 3 || opens(m, ws[1]!) !== PLACES.kind || !comesAfterWord(m, ws[at]!, ws[at - 1]!) || ws.length > at + 2) return null;
+  if (ws.length === at + 1) return ask(missingAfter(typed)); // "RZA is someone who."
+  const w = raw[at + 1]!, act = actionOf(m, w);
+  if (act === null) return ask(unknownWord(m, w));
+  store(m, { from: about, rel: DOES.rel, to: act, sentence: s });
+  return said({ learned: [SAY.learned.replace("{s}", s)] });
+}
+/** 'An action after one thing ends with "s".': the ending an action has after one thing ("GZA raps."). */
+function readEndingLine(ws: readonly string[], line: string): Link | null {
+  if (ws.length !== 2 + DOES.endsShape.length + 1 || !(ws[1]! in PLACES) || !DOES.endsShape.every((x, k) => ws[2 + k] === x)) return null;
+  const end = ws[ws.length - 1]!.replace(/"/g, "");
+  return end.length === 0 ? null : { from: ws[1]!, rel: DOES.ends, to: end, sentence: line.trim() };
+}
 /** "Bigger is your name.": with is as equals, the two sides can swap; read as "Your name is Bigger.", kept as typed. */
 function equalsTurned(m: Model, ws: readonly string[], raw: readonly string[]): string | null {
   const n = ws.length;
@@ -188,7 +236,7 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const qa = readQaLine(m, line);
   if (qa !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.qa), STEP_FN.qa); return qa; }
   // the word lines: what a word does (the starting set reads these four shapes)
-  const word = readWordLine(ws, line);
+  const word = readWordLine(ws, line) ?? readEndingLine(ws, line);
   if (word !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.word), STEP_FN.word); store(m, word); return { learned: [SAY.learned.replace("{s}", line.trim())], asks: null, says: [], couldNot: [], steps: 0 }; }
   // "To ask for a thing, use what.", "To ask if something is true, put is first and end with ?.": the asking lessons
   const asking = readAskingLine(ws, line);
@@ -199,6 +247,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
   if (opens(m, ws[0] ?? "") !== undefined || ws[0] === ASK.what || linksOfRel(m, "askWith").some((l) => l.to === ws[0]))
     return { learned: [], asks: null, says: [], couldNot: [ERROR_SAY.looksLikeQuestion.replace("{l}", line.trim())], steps: 0, error: { _tag: "LooksLikeQuestion", kind: "input", line: typed } };
+  // "GZA raps." / "GZA is someone who raps.": what a known thing does, read by the find atom
+  const does = readDoesLine(m, ws, words(line), typed);
+  if (does !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.does), STEP_FN.does); return does; }
   // the things lesson: "Every object is in space.", "A place is a part of space.", "Color, size and shape are properties."
   const thing = readThingsLine(m, ws, words(line), line, (l) => learnLine(m, l, line));
   if (thing !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.things), STEP_FN.things); return thing; }
@@ -219,13 +270,13 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    if (!knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
+    if (!knowsMeaning(m, low)) return failed(unknownWord(m, w), old);
     const raw = words(line), at = raw.findIndex((x) => x === w);
     return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
   }
   if (p.open === null) return failed({ _tag: "NoOpening", kind: "input", line: typed }, SAY.dontKnow.replace("{w}", words(line).join(" ")));
   if (p.about === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "before" }, SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
-  if (p.filler === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "after" }, SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
+  if (p.filler === null) return failed(missingAfter(typed), SAY.openPlace.replace("{s}", line.trim().replace(/[.?!]$/, "")), true); // "You are a" -> "You are a what?"
   const s = typed.trim();
   const slot = SLOT_OF[p.open.place];
   // "Your name is Bigger.": a value told about one thing
@@ -268,7 +319,10 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     return done([SAY.learned.replace("{s}", s)], q === null ? {} : { asks: q });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
-  if (!m.kinds.has(p.about.word)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
+  // "GZA can rap.": one known thing can do a taught action; an action not taught is asked about, never kept
+  const one = !m.kinds.has(p.about.word) && m.objects.has(p.about.word) && slot === SLOT_OF[PLACES.action];
+  if (one && !ancestors(m, p.filler.word).includes(PLACES.action)) return failed(unknownWord(m, p.filler.word), SAY.dontKnow.replace("{w}", p.filler.word), true);
+  if (!m.kinds.has(p.about.word) && !one) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
   store(m, { from: p.about.word, rel: slot === "properties" ? "has" : "can", to: p.filler.word, sentence: s, many: p.filler.many, optional: p.open.optional });
   return done([SAY.learned.replace("{s}", s)]);
 }

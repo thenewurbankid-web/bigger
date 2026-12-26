@@ -160,7 +160,10 @@ export const BASICS_1: readonly ConceptLesson[] = [
  * one that raps). The middle line links "who" to the engine's find atom, the way "Is, for a property, means equals." links
  * "is" to equals. Person is its own lesson, so it is linked; "Someone is a person." waits until Person is on the page. */
 export const WHO: ConceptLesson = { name: "Who", lines: ["Who asks about a person.", "Who, for an action, means find.", "Who comes after someone."], links: ["Person"], later: ["Someone is a person."] };
+/** Action ending (BIGA-313): after one thing, an action is said with an ending ("GZA raps."), so "raps" is read as the
+ * taught action rap. Only a taught action with the taught ending is read; anything else is asked about. */
+export const ACTION_ENDING: ConceptLesson = { name: "Action ending", lines: ['An action after one thing ends with "s".'], links: ["Who"] };
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...WHO.lines] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...ACTION_ENDING.lines, ...WHO.lines] as const;
