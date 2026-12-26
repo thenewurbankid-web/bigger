@@ -7,9 +7,12 @@ import { ask, linksFrom, makeKind, opens, singular, store, valueOf, words, type 
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
+import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
+import { SAY_STEP } from "./words";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
+const STEP_FN = { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" } as const;
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
 
 /** Match one shape: literal tokens, {x} one word, {q} the quoted part. */
@@ -155,7 +158,7 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
 
 /** The five steps: 1 is it a question, 2 the question part, 3 the thing part, 4 look it up, 5 answer. */
 export function answerQuestion(m: Model, line: string): Said {
-  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => trace.push(Q.step[k].replace("{v}", v));
+  const trace: string[] = [], put = (k: keyof typeof Q.step, v: string) => { trace.push(Q.step[k].replace("{v}", v)); step(SAY_STEP.question[k].replace("{v}", v.replace(/\.$/, "")), STEP_FN[k]); };
   const mark = one(m, QUESTION, "endsWith");
   if (!can(m, "answer")) { put("question", "I can't answer yet: \"You can answer.\" is not taught"); return { learned: [], asks: null, says: [], couldNot: [Q.cantAnswer.replace("{l}", line.trim())], steps: 0, trace }; }
   if (mark === undefined || one(m, QUESTION, "asksFor") === undefined) { put("question", "I don't know what a question is"); return { learned: [], asks: null, says: [], couldNot: [Q.noQuestion.replace("{l}", line.trim())], steps: 0, trace }; }
@@ -198,9 +201,9 @@ export function answerQuestion(m: Model, line: string): Said {
     if (tr === null) {
       // "Is the cup better?": a rule whose condition is looked up now
       const byList = listTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
-      if (byList !== null) { put("found", "the list said last"); put("answer", "given"); return say(trace, byList).said; }
+      if (byList !== null) { put("found", `the last list in this chat: ${byList}`); put("answer", byList.startsWith(dont ?? "\u0000") ? "missing" : "given"); return say(trace, byList).said; }
       const byRule = ruleTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", dont ?? Q.noAnswerWord);
-      if (byRule !== null) { put("found", "a rule"); put("answer", byRule.startsWith(dont ?? "\u0000") ? "missing" : TRUE); return say(trace, byRule).said; }
+      if (byRule !== null) { put("found", `a rule: ${byRule}`); put("answer", byRule.startsWith(dont ?? "\u0000") ? "missing" : TRUE); return say(trace, byRule).said; }
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);
       if (!r.startsWith("I don't know")) { put("found", `${r} (by the older lookup)`); put("answer", "given"); return say(trace, r).said; }

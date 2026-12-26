@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /**
  * The frozen part of Bigger's brain: what is finished is taught once, saved as one
  * checked set, and every new Bigger starts from it. Ordinary teaching can't change it (learn() in model.ts turns a line that
@@ -9,7 +10,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { Bigger } from "./bigger";
 import { Bus } from "./bus";
@@ -22,6 +22,7 @@ import { applyEach, relatedConcepts } from "../plain/concepts";
 import type { CheckContext, Where } from "../plain/kindcheck";
 import { LEARN_PHONICS_INPUTS } from "../lessons";
 
+/** The folder that holds src/ and data/, worked out from this file so a copy runs anywhere. */
 const D = fileURLToPath(new URL("../../", import.meta.url));
 export const FROZEN_FILE = D + "data/frozen/brain-frozen.json.gz";
 export const FROZEN_LOCK = D + "data/frozen/brain-frozen.LOCK";

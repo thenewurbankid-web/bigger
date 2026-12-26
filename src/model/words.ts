@@ -275,4 +275,16 @@ export const RULE_SAY = {
 } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
-export const CHAT_SAY = { ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+export const CHAT_SAY = { keptHere: "I kept it in this chat only, not in my brain:", ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
+
+/** The thinking steps, as sentences (steps.ts). */
+export const SAY_STEP = {
+  ways: "I looked at how the line ends and starts, and it can be read by: {l}.", or: " or ", noWay: "nothing I know",
+  oneWay: "Only {o} fits, so I read it for real.",
+  tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
+  stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
+  reader: "I read it as {w}.",
+  chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
+  failed: "A step could not run: {e}.",
+  question: { question: "I checked if it is a question: {v}.", asks: "I looked at what it asks for: {v}.", about: "I read the thing part: {v}.", found: "I looked it up: {v}.", answer: "The answer is {v}." },
+} as const;
