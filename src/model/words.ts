@@ -217,6 +217,10 @@ export const THING_SAY = {
   dontKnowIf: "I don't know if {a} {x} is {b} {k}. I know that {r}.",
   dontKnowThing: "I don't know what {a} {x} is.",
   cantDescribe: "I can't describe things yet.",
+  wordIs: "{X} is {a} {k}",
+  ofAsk: "What is {x} {a} {k} of?",
+  knowThat: "I know that {r}.",
+  ofNow: "Now I know what {x} is {a} {k} of: {b} {t}.",
 } as const;
 
 /** The question and answer seed . Line shapes: a token, {x} one word, {q} the quoted part.

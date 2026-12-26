@@ -11,7 +11,7 @@
     "test:model": "npm run test:replies && npm run test:questions && npm run test:lessons",
     "test:replies": "tsx test/model/build1.ts && tsx test/model/r3.ts && tsx test/model/thinking.ts && tsx test/model/answers.ts",
     "test:questions": "tsx test/model/questions.ts && tsx test/model/nested.ts && tsx test/model/positions.ts && tsx test/model/things.ts && tsx test/model/unknown-kind.ts",
-    "test:lessons": "tsx test/model/base-lesson.ts && tsx test/model/equals.ts && tsx test/model/errors.ts && tsx test/model/run.ts",
+    "test:lessons": "tsx test/model/nouns.ts && tsx test/model/base-lesson.ts && tsx test/model/equals.ts && tsx test/model/errors.ts && tsx test/model/run.ts",
     "test:basics1": "tsx test/model/basics1.ts",
     "test:frozen": "tsx test/guards/frozen.ts",
     "test:guards": "tsx test/guards/public.ts && tsx test/guards/no-llm.ts && tsx test/guards/words-in-code.ts",

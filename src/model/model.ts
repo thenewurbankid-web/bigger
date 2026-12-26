@@ -12,7 +12,7 @@ import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
-import { describe, isAsked, pathTo, readThingsLine } from "./things";
+import { describe, isAsked, ofAsked, ofFilled, pathTo, readThingsLine, wordKeyOf } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
@@ -277,10 +277,14 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
     if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
-    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
-    store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
-    const q2 = q ?? (named === undefined ? null : newWordQuestion(m, named));
-    return done([SAY.learned.replace("{s}", s)], q2 === null ? {} : { asks: q2 });
+    // "Street is a name.": a thing told of a kind of word is the word itself, kept apart from the thing it names
+    const key = p.about.kind ? name : wordKeyOf(m, name, p.filler.word);
+    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(key, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [key]); else at.push(key); }
+    store(m, { from: key, rel: "extends", to: p.filler.word, sentence: s });
+    // a kind with an "of" place ("A name is a name of a thing."): filled when the thing is known, else asked
+    const q2 = q ?? (key !== name ? ofAsked(m, key, name) : null) ?? (named === undefined ? null : newWordQuestion(m, named));
+    const now = p.about.kind ? ofFilled(m, name) : [];
+    return done([SAY.learned.replace("{s}", s)], { ...(q2 === null ? {} : { asks: q2 }), ...(now.length > 0 ? { says: now } : {}) });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
   if (!m.kinds.has(p.about.word)) return done([], { couldNot: [SAY.dontKnow.replace("{w}", p.about.word)] });
