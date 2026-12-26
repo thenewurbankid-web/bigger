@@ -10,7 +10,7 @@ const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
 const before = b.model.links.length;
 const say = (c: Chat, l: string) => { const r = c.run(l), t = [...r.learned, ...r.couldNot, ...r.says, ...(r.asks ? [r.asks] : [])].join(" "); log.push(`> ${l}`, `  ${t}`); return t; };
 const is = (c: Chat, l: string, want: string) => { const t = say(c, l); check(l, t === want, t); };
-for (const [x, y] of [["tiger", "animal"], ["sparrow", "bird"], ["rose", "flower"]] as const) {
+for (const [x, y] of [["oak", "tree"], ["sparrow", "bird"], ["rose", "flower"]] as const) {
   const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a"), X = `${an(x)} ${x}`, Y = `${an(y)} ${y}`, cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   log.push(`== ${x}, ${y}`);
   const c = new Chat(b);

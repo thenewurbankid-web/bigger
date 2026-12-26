@@ -142,5 +142,11 @@ export const HOME_THINGS = [
 ] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
+/** Animal concepts: two small lessons, each concept named first. No animal is taught: the user names one in the chat
+ * ("A tiger is an animal.") and Bigger answers from these. On the page (the owner's yes). "can move" and "can eat" sit on Animal, not Living thing: plants would inherit them. */
+export const ANIMAL_CONCEPTS = [
+  { name: "Living thing", lines: ["A living thing is a thing.", "A living thing can live.", "A living thing can grow.", "A living thing can act.", "A living thing can reproduce."], links: ["Thing"] },
+  { name: "Animal", lines: ["An animal is a living thing.", "An animal can move.", "An animal can eat.", "An animal has a body."], links: ["Living thing"] },
+] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...ANIMAL_CONCEPTS.flatMap((c) => c.lines)] as const;
