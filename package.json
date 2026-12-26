@@ -11,7 +11,7 @@
     "test:build1": "tsx test/model/build1.ts",
     "test:r3": "tsx test/model/r3.ts",
     "test:frozen": "tsx test/guards/frozen.ts",
-    "test:guards": "tsx test/guards/public.ts && tsx test/guards/no-llm.ts && tsx test/guards/words-in-code.ts",
+    "test:guards": "tsx test/guards/public.ts && tsx test/guards/authors.ts && tsx test/guards/no-llm.ts && tsx test/guards/words-in-code.ts",
     "build": "node page/build.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },

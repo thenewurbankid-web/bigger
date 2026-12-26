@@ -34,5 +34,6 @@ The full run takes about a minute. GitHub runs the same parts side by side on ev
 5. **Teach, don't code.** A new ability is a lesson made of lines. Code changes are only for what can't be taught, and each one is small and named in plain words.
 6. **Replies are exactly what Bigger says.** The page never rewrites or invents a reply, and its thinking shows only the steps the code really ran.
 7. **This repo is public, and Bigger is for children.** No locked or held-back test papers, no private notes, no local paths, no names or e-mails, no chat quotes. `test/guards/public.ts` checks this. Keep test papers that must stay unseen out of the repo.
-8. **The page sends nothing out.** No accounts, tracking, web fonts or CDNs. It only fetches its own brain files.
-9. Keep pieces small and reusable, composed into larger ones, with plain names.
+8. **No personal details in commits or pull requests.** Commit as the GitHub login with its no-reply e-mail (`git config user.name thenewurbankid-web`, `git config user.email 224630512+thenewurbankid-web@users.noreply.github.com`). No real names, e-mails, machine names or local paths in commits or PR text. `test/guards/authors.ts` checks every commit not yet on main.
+9. **The page sends nothing out.** No accounts, tracking, web fonts or CDNs. It only fetches its own brain files.
+10. Keep pieces small and reusable, composed into larger ones, with plain names.

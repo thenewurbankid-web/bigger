@@ -31,6 +31,7 @@ jobs:
         part: [test:build1, test:r3, test:frozen, test:guards]
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the authors guard reads the commits since main
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
