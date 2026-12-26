@@ -8,7 +8,7 @@
  * - A learned shape is used only when every open place gets a word of its kind ("friend" is not a property).
  * - Nothing fits: it says it couldn't read the order, never that it doesn't know a word it knows.
  */
-import { isAnswer, learn, linked, linksFrom, store, trialOf, words, type Model, type Said } from "./model";
+import { isAnswer, knowsMeaning, learn, linked, linksFrom, store, trialOf, words, type Model, type Said } from "./model";
 import { thingKey } from "./learnword";
 import { ASK, PEOPLE, SHAPE_SAY as S } from "./words";
 
@@ -60,7 +60,8 @@ function apply(m: Model, sh: Shape, ws: readonly string[]): string | null {
 /** A line that could not be read: by a taught shape, or a question about a new one; null when this is not about shapes. */
 export function readByShape(m: Model, text: string): Said | null {
   const ws = words(text);
-  if (ws.length < 3 || !ws.every((w) => known(m, w.toLowerCase()))) return null;
+  // a word with only a spelling and no meaning yet: no order can help, so this is not about shapes
+  if (ws.length < 3 || !ws.every((w) => known(m, w.toLowerCase()) && knowsMeaning(m, w.toLowerCase()))) return null;
   // a taught shape
   const by = [...new Map(shapesOf(m).map((sh) => [apply(m, sh, ws), sh] as const).filter(([c]) => c !== null && reads(m, c))).entries()];
   if (by.length > 1) return said({ asks: fill(S.which, { l: text.trim(), cs: by.map(([c]) => `"${c}"`).join(" or ") }) });
