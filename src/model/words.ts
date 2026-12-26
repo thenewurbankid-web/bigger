@@ -348,3 +348,38 @@ export const TODO_RULE = {
   noJob: "\"{a}\" has nothing to run it, so it is not ticked.",
   tooLong: "The list already has {n} steps, so \"{a}\" is not written: a step keeps coming back.",
 } as const;
+
+/** Understanding a request (understand.ts): the taught links it reads, why it read a line as it did, and item 2's note. */
+export const UNDERSTAND = {
+  /** the links of the question lesson it reads: the end mark, the number word after an asking word */
+  question: "question", endsWith: "endsWith", number: "number",
+  kind: { question: "question", fact: "fact", do: "do" },
+  why: {
+    question: "ends with {m} and starts with a question part, \"{p}\"",
+    noMark: "starts with a question part, \"{p}\", but does not end with {m}",
+    noPart: "ends with {m} but has no question part",
+    notTaught: "no question part and no {m}, and nothing taught says what else it is",
+    noQuestion: "what a question ends with is not taught",
+    thing: "the thing part after the question part",
+    noThing: "no thing part",
+    alone: "the line is only a thing part",
+    notAlone: "the line is not only a thing part",
+    yesNo: "a yes or no while Bigger waits on \"{q}\"",
+    names: "it names a question part, \"{p}\", while Bigger waits on \"{q}\"",
+    same: "it is about {a}, as the request Bigger asked about is",
+    newRequest: "it is a question of its own, while Bigger waits on \"{q}\"",
+    notReply: "nothing in it answers \"{q}\"",
+  },
+  note: {
+    question: "A question about {a}: {p}.",
+    notSure: "About {a}; not sure what kind of line it is.",
+    nothing: "Not sure what kind of line it is, or what it is about.",
+    kindOnly: "A {k}; not sure what it is about.",
+    about: "{k} about {a}.",
+  },
+  /** what a part asks, said in item 2's note; a part with no wording here is said as taught */
+  asks: { thing: "what it is", true: "if it is {r}" } as Readonly<Record<string, string>>,
+  kindSaid: { question: "A question", fact: "A fact", do: "Something to do" } as Readonly<Record<string, string>>,
+  /** the thing parts that start with an article ("a cup", "the cup"), said in lower case inside a note */
+  withArticle: ["any", "known", "one"] as readonly string[],
+} as const;
