@@ -145,11 +145,11 @@ export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
 export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
 
-/** Nouns: a small concept lesson (working copy only, not on the page yet). A name is a word for a thing, and every
- * name is a noun. Told "Street is a name.", Bigger keeps the word apart from the thing, and asks what it is a name of
- * when it doesn't know the thing yet. Links to Things (what a thing is) and Words (what a word is). */
+/** Nouns: a small concept lesson (working copy only, not on the page yet). A name is a noun, and a name is a name of a
+ * thing. Everything is a word: told "Street is a name.", the word street is linked to name, and Bigger asks what it is a
+ * name of when it doesn't know what a street is yet. Links to Things (what a thing is) and Words (what a word is). */
 export const NOUNS_LESSON = [
   "A noun is a word.",
-  "Every name is a noun.",
+  "A name is a noun.",
   "A name is a name of a thing.",
 ] as const;

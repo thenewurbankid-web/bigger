@@ -332,6 +332,7 @@ export const GEN = {
   you: "const {y} = new {Y}({h}); // the thing itself", has: "{ {f} }", value: "{f}: new {W}({v})",
   check: "{a}({y}.{p}, new {W}({v})); // {s} -> true",
   thing: "new {K}({h}) /* {x} */", text: "new {W}({v})",
+  ofField: "  readonly {f}?: typeof {t}; // {s}", ofValue: "{f}: {t}", ofEmpty: "{x}, {f} not known yet",
   things: "const {c}: {K}[] = [{l}]; // {n} learned{s}{p}", shown: ", {n} shown",
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   end: "export {};",

@@ -12,7 +12,7 @@ import { Bus } from "./bus";
 import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
-import { describe, isAsked, ofAsked, ofFilled, pathTo, readThingsLine, wordKeyOf } from "./things";
+import { describe, isAsked, ofAsked, ofFilled, pathTo, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
 import { readNestedRule, readStateLine, readThingList } from "./rules";
 import { step } from "./steps";
@@ -21,7 +21,7 @@ import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, MEANING, THING_SHAPE, type Place } from "./words";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -277,13 +277,12 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
     if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
-    // "Street is a name.": a thing told of a kind of word is the word itself, kept apart from the thing it names
-    const key = p.about.kind ? name : wordKeyOf(m, name, p.filler.word);
-    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(key, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [key]); else at.push(key); }
-    store(m, { from: key, rel: "extends", to: p.filler.word, sentence: s });
-    // a kind with an "of" place ("A name is a name of a thing."): filled when the thing is known, else asked
-    const q2 = q ?? (key !== name ? ofAsked(m, key, name) : null) ?? (named === undefined ? null : newWordQuestion(m, named));
-    const now = p.about.kind ? ofFilled(m, name) : [];
+    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
+    store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
+    // "Street is a name.": one word, linked to its kind of word; its "of" place ("A name is a name of a thing.") is filled
+    // when the thing it names is known, else asked. "A street is a place." fills a place that waited for it
+    const q2 = q ?? (!p.about.kind ? ofAsked(m, name) : null) ?? (named === undefined ? null : newWordQuestion(m, named));
+    const now = p.about.kind ? ofFilled(m, name, p.filler.word, s) : [];
     return done([SAY.learned.replace("{s}", s)], { ...(q2 === null ? {} : { asks: q2 }), ...(now.length > 0 ? { says: now } : {}) });
   }
   // "A thing has properties." / "A thing can do actions." / "A thing can have a name.": a place on every thing of the kind
@@ -352,7 +351,26 @@ export function sentenceOf(m: Model, q: Question): string {
     : (q.negative ? SAY.isNotValue : SAY.isValue).replace("{V}", cap(q.value)).replace("{T}", t).replace("{p}", q.prop);
 }
 /** Everything it extends, nearest first. */
-export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = linked(m, w, "extends"); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
+export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = thingUp(m, w); while (at !== undefined && !out.includes(at)) { out.push(at); at = thingUp(m, at); } return out; };
+/** The kind a thing is under, nearest first; a word's link to its kind of word is not one (Street is a name. A street is a place.). */
+const thingUp = (m: Model, w: string) => linksFrom(m, w).find((l) => l.rel === SLOT_OF.kind && l.not !== true && !isWordLink(m, l))?.to;
+/** "Street is a name.": told of a kind, with no "a": a particular one of it, not a kind line. */
+export const toldOf = (m: Model, l: Link) => m.objects.has(l.from) && m.ofKind.get(l.to)?.includes(l.from) === true;
+/** A kind of word: word, or a kind put under one by a kind line ("A noun is a word.", "A name is a noun."). */
+export function isWordKind(m: Model, k: string, seen: readonly string[] = []): boolean {
+  if (k === WORD_KIND) return true;
+  if (seen.includes(k)) return false;
+  return linksFrom(m, k).some((l) => l.rel === SLOT_OF.kind && l.not !== true && !toldOf(m, l) && isWordKind(m, l.to, [...seen, k]));
+}
+/** "Street is a name.": everything is a word; this links the word to its kind of word. Only questions about the word use it ("Is street a noun?"). */
+export const isWordLink = (m: Model, l: Link) => l.rel === SLOT_OF.kind && l.not !== true && l.from !== PEOPLE.you && toldOf(m, l) && isWordKind(m, l.to);
+/** The link a kind's "of" place is kept as: "A name is a name of a thing." gives name -nameOf-> thing (like partOf). */
+export const ofRel = (k: string) => k + cap(THING_SHAPE.of);
+/** The "of" place a thing of this kind has, from the kind or a kind above it: the kind that has it, the link, what it is of. */
+export function ofPlaceOf(m: Model, kind: string): { at: string; rel: string; of: string } | null {
+  for (const at of [kind, ...ancestors(m, kind)]) { const l = linksFrom(m, at).find((x) => x.rel === ofRel(at) && x.not !== true); if (l !== undefined) return { at, rel: l.rel, of: l.to }; }
+  return null;
+}
 /** What it knows that bears on "is P a property of X": the lines that say things of its kind have it, or have properties. */
 function reasons(m: Model, of: string, prop: string): string[] {
   const up = ancestors(m, of);
