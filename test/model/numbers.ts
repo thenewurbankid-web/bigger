@@ -13,15 +13,15 @@ const n = b.model.links.length, last = b.model.links[n - 1]; // the brain before
 let c = new Chat(b);
 const said = (r: ReturnType<Chat["run"]>) => [...r.learned, ...r.couldNot, ...r.says, ...(r.asks ? [r.asks] : [])].join(" ");
 const say = (l: string) => { const t = said(c.run(l)); log.push(`> ${l}\n  ${t}`); return t; };
-const ask = (l: string, a: string) => { const t = say(l); check(l, t.startsWith(a), t); };
+const ask = (l: string, a: string) => { const t = say(l); check(l, t === a, t); }; // the whole reply, nothing more
 const has = (t: string, p: string) => new RegExp(`\\b${p}\\b`, "i").test(t);
-const COUNTS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "twenty", "\\d+"];
+const COUNTS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "\\d+"];
 /** "I don't know" first, with no count at all: not zero, not a guess. */
 const unknown = (l: string) => { const t = say(l); check(l, t.startsWith("I don't know.") && !COUNTS.some((p) => has(t, p)), t); };
 /** A question stores nothing, not even on the notepad. */
 const storesNothing = (l: string, a: string) => {
   const k = c.pad.model.links.length, t = say(l);
-  check(`${l} (stores nothing)`, t.startsWith(a) && c.pad.model.links.length === k, t);
+  check(`${l} (stores nothing)`, t === a && c.pad.model.links.length === k, t);
 };
 /** The number in a name is not a count: the reply has no count in it. */
 const noCount = (l: string, ...counts: string[]) => { const t = say(l); check(`${l} (no count from a name)`, !counts.some((p) => has(t, p)), t); };
