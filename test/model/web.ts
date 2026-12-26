@@ -5,36 +5,16 @@
  * Saved pages only, never the network: the pages below are short and made up for these checks, so no page text is
  * copied into this public repo. web-run.txt.
  *
- * The shape these checks read (the only place to rename it; a review checks the checks were not loosened):
- *   new Chat(brain, { web: open }): a chat in web search mode. open(ask) is its only way to the web.
- *   Ask: { site: "wikipedia" | "wiktionary"; words: string }  (only the search words are sent)
- *   open(ask) gives { text, source, link } or { error } when the page is missing or the site is limited.
- *   chat.look(line): Promise<Ran>  one line in web search mode.
- *   chat.tasks: the to-do list's tasks, as in test/model/todo.ts. An item that is a doubt has doubt: the words it is about.
- *   chat.facts: what it read, on this chat's notepad only: { subject, link, object, source, url }
- *     (link: the joining words as the page wrote them, like "is a" or "releases"). A "maybe" is never one.
+ * The shape these checks read is in web-shape.ts. Facts are stored only from a line resolved start to end (the owner's
+ * reading rule); the plain-chat, "What is X?", line-by-line and background cases are in reading.ts.
  * More cases, kept out of the repo so the builders haven't seen them: BIGGER_WEB_CASES=<a JSON file of Case[]>.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadFrozen } from "../../src/model/frozen";
 import { PAGE_LESSONS } from "../../src/model/lessons";
 import { Chat } from "../../src/model/chat";
-import type { Bigger, Ran } from "../../src/model/bigger";
-type Ask = { readonly site: "wikipedia" | "wiktionary"; readonly words: string };
-type Page = { readonly text: string; readonly source: string; readonly link: string } | { readonly error: string };
-type Open = (ask: Ask) => Promise<Page>;
-type Item = { readonly say: string; readonly done: boolean; readonly note?: string; readonly subs: readonly Item[]; readonly doubt?: string };
-type Task = { readonly state: string; readonly items: readonly Item[] };
-type Fact = { readonly subject: string; readonly link: string; readonly object: string; readonly source: string; readonly url: string };
-const webChat = (b: Bigger, web: Open): Chat => new (Chat as unknown as new (b: Bigger, o: { web: Open }) => Chat)(b, { web });
-const look = (c: Chat, line: string): Promise<Ran> => {
-  const f = (c as unknown as { look?: (l: string) => Promise<Ran> }).look;
-  return f === undefined ? Promise.reject(new Error("chat.look is not there yet")) : f.call(c, line);
-};
-const tasksOf = (c: Chat): readonly Task[] => (c as unknown as { tasks?: readonly Task[] }).tasks ?? [];
-const factsOf = (c: Chat): readonly Fact[] => (c as unknown as { facts?: readonly Fact[] }).facts ?? [];
-/** The most lookups one question may use. The owner picks the real cap; this only stops a list that never ends. */
-const CAP = 20;
+import type { Ran } from "../../src/model/bigger";
+import { type Ask, type Item, type Task, CAP, NOT, PRONOUN, webChat, look, tasksOf, factsOf, said, words, key, has, sentences, hedged, forms, opener, unknownIn, place, show, showFact, counter } from "./web-shape";
 
 /** One question and its saved pages. Plain data, so held-back cases can come from a JSON file. */
 type Case = {
@@ -106,31 +86,11 @@ const CASES: Case[] = [
 const extra = process.env.BIGGER_WEB_CASES;
 const ALL: Case[] = extra === undefined ? CASES : [...CASES, ...(JSON.parse(readFileSync(extra, "utf8")) as Case[])];
 
-let pass = 0, fail = 0; const log: string[] = [];
-const check = (name: string, ok: boolean, got = "") => { if (ok) pass++; else fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     ${got}`}`); };
+const { check, done } = counter(); const log: string[] = [];
 const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
 const keys = Object.keys(b.model).join(","), links = b.model.links.length, lastLink = b.model.links[links - 1];
-const said = (r: Ran) => [...r.learned, ...r.couldNot, ...r.says, ...(r.asks ? [r.asks] : [])].join(" ");
-const ARTICLES = new Set(["a", "an", "the"]), NOT = new Set(["not", "never", "no", "isn't", "doesn't", "don't", "didn't", "wasn't", "aren't", "cannot", "can't"]);
-const PRONOUN = new Set(["it", "he", "she", "they"]);
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9'\- ]/g, " ").split(/\s+/).filter((w) => w !== "" && !ARTICLES.has(w));
-const key = (a: Ask) => `${a.site}:${words(a.words).join(" ")}`;
-const has = (t: string, p: string) => words(t).join(" ").includes(words(p).join(" "));
-// the saved pages: a looser match only for word forms on Wiktionary, the way its pages lead to the base word
-const forms = (k: string) => [k, k.replace(/(ing|ed|es|s|d)$/, ""), k.replace(/(ing|ed)$/, "e")];
-const opener = (pages: Record<string, string>, asked: Ask[], limited = () => false): Open => async (a) => {
-  asked.push(a);
-  if (limited()) return { error: "The site is busy. Try again later." };
-  const k = key(a), found = (a.site === "wiktionary" ? forms(k) : [k]).find((f) => pages[f] !== undefined);
-  if (found === undefined) return { error: "No page with that name." };
-  const title = found.slice(found.indexOf(":") + 1).replace(/ /g, "_");
-  return a.site === "wikipedia"
-    ? { text: pages[found]!, source: "Simple English Wikipedia", link: `https://simple.wikipedia.org/wiki/${title}` }
-    : { text: pages[found]!, source: "Simple English Wiktionary", link: `https://simple.wiktionary.org/wiki/${title}` };
-};
 /** Everything a reply quotes from a source ("Wikipedia says …") is in a page it read, from the start of one sentence:
  * words may be left out, never added, and never a "not". Only It, He, She or They may be said with the page's name. */
-const sentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter((s) => s.trim() !== "");
 const within = (clause: string[], line: string[]) => {
   if (clause[0] !== line[0]) return false; // a quote starts where the page's sentence starts
   let j = 0;
@@ -142,14 +102,7 @@ const quotedRight = (reply: string, read: { site: string; title: string; text: s
   const c = words(q.clause), l = words(s);
   return within(c, l) || (PRONOUN.has(l[0] ?? "") && within(c, [...words(p.title), ...l.slice(1)])); // "It releases …" may be said with the page's name
 })));
-type Placed = { item: Item; parent: Item | null; depth: number; underDoubt: boolean };
-const place = (items: readonly Item[], parent: Item | null = null, depth = 0, underDoubt = false): Placed[] =>
-  items.flatMap((i) => [{ item: i, parent, depth, underDoubt }, ...place(i.subs, i, depth + 1, underDoubt || i.doubt !== undefined)]);
-const line = (i: Item, d = "  "): string[] => [`${d}[${i.done ? "x" : " "}] ${i.say}${i.doubt !== undefined ? ` {doubt: ${i.doubt}}` : ""}${i.note ? ` -- ${i.note}` : ""}`, ...i.subs.flatMap((s) => line(s, d + "    "))];
-const show = (t: Task | undefined) => t === undefined ? "no list" : [`(${t.state})`, ...t.items.flatMap((i) => line(i))].join("\n");
-/** A word the brain doesn't know: a plain chat can't say what it is. */
-const unknown = (w: string) => { const r = new Chat(b).run(`What is ${w}?`); return r.says.length === 0 || said(r).startsWith("I don't know"); };
-const hedged = (s: string) => /\b(I think|maybe|I'm not sure|I don't know)\b/i.test(s);
+const unknown = unknownIn(b);
 const ANSWERS = ["Yes.", "Maybe.", "I don't know."];
 
 async function ask(c: Chat, line: string): Promise<{ text: string; r: Ran | null; err: string }> {
@@ -162,7 +115,7 @@ async function run(k: Case) {
   const { text, r, err } = await ask(c, k.question);
   const t = tasksOf(c).at(-1), facts = factsOf(c), keysAsked = asked.map(key);
   const read = asked.flatMap((a) => { const f = (a.site === "wiktionary" ? forms(key(a)) : [key(a)]).find((x) => pages[x] !== undefined); return f === undefined ? [] : [{ site: a.site, title: f.slice(f.indexOf(":") + 1), text: pages[f]!, url: f }]; });
-  log.push(`== ${n}\n> ${k.question}\n  ${text || err}`, `  asked: ${keysAsked.join(" | ")}`, show(t), ...facts.map((f) => `  fact: ${f.subject} / ${f.link} / ${f.object} (${f.source} ${f.url})`));
+  log.push(`== ${n}\n> ${k.question}\n  ${text || err}`, `  asked: ${keysAsked.join(" | ")}`, show(t), ...facts.map((f) => `  fact: ${showFact(f)}`));
   const answer = ANSWERS.find((a) => text.startsWith(a));
   // the answer
   check(`${n}: runs end to end in web search mode`, r !== null, err);
@@ -198,10 +151,11 @@ async function run(k: Case) {
   check(`${n}: a finished doubt hands its answer up`, doubts.some((p) => p.item.done) && mute.length === 0, show(t));
   // the notepad
   const bad = facts.filter((f) => { const p = read.find((x) => f.url.endsWith(`/${x.title.replace(/ /g, "_")}`)); return p === undefined || !/Wikipedia|Wiktionary/.test(f.source) || !words(`${f.subject} ${f.object}`).every((w) => words(p.text).includes(w) || words(p.title).includes(w)); });
-  check(`${n}: what it read is kept as facts, each with the page it came from`, facts.length > 0 && bad.length === 0, bad.map((f) => `${f.subject} / ${f.link} / ${f.object} (${f.url})`).join("\n     ") || "no facts");
+  // a page line with a word still not resolved gives no fact, so only a yes must have one (checked above)
+  if (facts.length > 0) check(`${n}: what it kept as facts each has the page it came from`, bad.length === 0, bad.map((f) => `${f.subject} / ${f.link} / ${f.object} (${f.url})`).join("\n     ") || "no facts");
   if (answer !== "Yes.") {
     const guess = facts.filter((f) => has(f.subject, k.subject) && k.acts.some((a) => words(f.link).includes(a)) && has(f.object, k.object));
-    check(`${n}: a maybe or I don't know is not stored as a fact`, guess.length === 0, guess.map((f) => `${f.subject} ${f.link} ${f.object}`).join(" / "));
+    check(`${n}: a maybe or I don't know is not stored as a fact`, r !== null && guess.length === 0, guess.map((f) => `${f.subject} ${f.link} ${f.object}`).join(" / "));
   }
   return { c, asked, answer };
 }
@@ -231,5 +185,4 @@ log.push("== the site is limited");
 check("the brain is unchanged by web search", Object.keys(b.model).join(",") === keys && b.model.links.length === links && b.model.links[links - 1] === lastLink);
 check("a new chat has no facts", factsOf(new Chat(b)).length === 0);
 writeFileSync(new URL("./web-run.txt", import.meta.url), log.join("\n") + "\n");
-console.log(`${pass} of ${pass + fail} web search checks pass`);
-if (fail > 0) process.exit(1);
+done("web search checks");
