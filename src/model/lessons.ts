@@ -96,7 +96,7 @@ export const THINGS_PART_ONE = [
 
 /** The question and answer seed. Working copy only. */
 export const QA_SEED = [
-  "You can answer.", // the ability, tied to answerQuestion
+  "You can answr.", // the ability, tied to answerQuestion
   // 1 what a question is
   "A question asks for something that is missing.",
   "An answer gives what is missing.",
