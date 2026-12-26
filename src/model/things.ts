@@ -57,10 +57,11 @@ export function pathTo(m: Model, x: string, k: string, seen: readonly string[] =
   for (const l of linksFrom(m, x)) if (l.rel === SLOT_OF.kind && l.not !== true) { const up = pathTo(m, l.to, k, [...seen, x]); if (up !== null) return [x, ...up]; }
   return null;
 }
-/** "A cup is an object, and an object is a thing": the reason, from x up to k. */
-function reason(m: Model, x: string, k: string): string {
+/** "A cup is an object, and an object is a thing": the reason, from x up to k. A named thing is said by its name ("Rex is a dog"). */
+function reason(m: Model, x: string, k: string, name: string | null = null): string {
   const c = pathTo(m, x, k) ?? chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
-  for (let i = 0; i < end; i++) steps.push(i === 0 ? S.isA.replace("{A}", cap(an(c[i]!))).replace("{x}", c[i]!).replace("{a}", an(c[i + 1]!)).replace("{k}", c[i + 1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
+  const first = (k1: string) => name !== null ? S.nameIsA.replace("{n}", name).replace("{a}", an(k1)).replace("{k}", k1) : S.isA.replace("{A}", cap(an(c[0]!))).replace("{x}", c[0]!).replace("{a}", an(k1)).replace("{k}", k1);
+  for (let i = 0; i < end; i++) steps.push(i === 0 ? first(c[1]!) : S.andIs.replace("{a}", an(c[i]!)).replace("{x}", c[i]!).replace("{b}", an(c[i + 1]!)).replace("{k}", c[i + 1]!));
   return steps.join(", and ");
 }
 
@@ -99,21 +100,31 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
   return out;
 }
 
-/** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
-export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
+/** Is x a k, from the kinds above x: yes with the chain; no only from a taught not link on the way up; else what it knows. */
+function kindTruth(m: Model, x: string, k: string, name: string | null): { truth: boolean | null; why: string; know: string | null } {
+  const ks = kindsOf(m, x);
+  if (k !== x && pathTo(m, x, k) !== null) return { truth: true, why: reason(m, x, k, name), know: null };
+  const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
+  if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at, name)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
+  const top = ks[ks.length - 1]!, r = reason(m, x, top, name);
+  return { truth: null, why: "", know: ks.length > 1 ? `I know that ${name === null ? r.replace(/^A/, "a") : r}.` : null };
+}
+
+/** Is-it-true lookups: "is a X a K" (the chain), "is N a K" (a thing told by name), "is your P V" (a value with is as equals).
+ * null: not a shape it can check. said: the question's words as typed, so a name is said as it was written. */
+export function truthOf(m: Model, lw: readonly string[], said: readonly string[] = lw): { truth: boolean | null; why: string; know: string | null } | null {
   // "is a X a K", where X and K may each be a phrase kind ("Is a tiger a living thing?"): the second "one" word splits them
   const j = lw.findIndex((w, i) => i > 2 && meansOne(m, w));
   const x = lw.slice(2, j).join(" "), k = lw.slice(j + 1).join(" ");
   // longer than "is a X a K" only when both sides are kinds, so other lines ("Is the cup in the kitchen") go to their lookups
   if (lw.length >= 5 && meansOne(m, lw[1]!) && j > 2 && j < lw.length - 1 && (lw.length === 5 || (m.kinds.has(x) && m.kinds.has(k)))) {
-    const ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
-    if (k !== x && pathTo(m, x, k) !== null) return { truth: true, why: reason(m, x, k), know: null };
-    const not = ks.map((at) => ({ at, l: linksFrom(m, at).find((l) => l.rel === "extends" && l.not === true && l.to === k) })).find((n) => n.l !== undefined);
-    if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
-    const top = ks[ks.length - 1]!;
-    return { truth: null, why: "", know: ks.length > 1 ? `I know that ${reason(m, x, top).replace(/^A/, "a")}.` : null };
+    return kindTruth(m, x, k, null);
   }
+  // "is N a K": N with no "one" word before it is one thing told by name ("Rex is a dog."), K a kind (or a phrase kind).
+  // A name not told about is not read here: the older lookups ("Is ship a word?") go first
+  const n = lw[1], nk = lw.slice(3).join(" ");
+  if (lw.length >= 4 && n !== undefined && !meansOne(m, n) && m.objects.has(n) && !m.kinds.has(n) && meansOne(m, lw[2]!) && m.kinds.has(nk)) return kindTruth(m, n, nk, said[1] ?? n);
   // "Is your name Bigger?" / "Is Bigger your name?": only with is as equals for a property (the frozen line)
   const at = lw[1] === PEOPLE.your ? 1 : lw[2] === PEOPLE.your ? 2 : -1;
   if (lw.length === 4 && at > 0 && equalsFor(m, lw[0]!)) {

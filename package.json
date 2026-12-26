@@ -10,7 +10,7 @@
     "test": "npm run test:model && npm run test:frozen && npm run test:guards",
     "test:model": "npm run test:replies && npm run test:questions && npm run test:lessons",
     "test:replies": "tsx test/model/build1.ts && tsx test/model/r3.ts && tsx test/model/thinking.ts && tsx test/model/answers.ts",
-    "test:questions": "tsx test/model/questions.ts && tsx test/model/nested.ts && tsx test/model/positions.ts && tsx test/model/things.ts && tsx test/model/unknown-kind.ts",
+    "test:questions": "tsx test/model/questions.ts && tsx test/model/nested.ts && tsx test/model/positions.ts && tsx test/model/things.ts && tsx test/model/unknown-kind.ts && tsx test/model/names.ts",
     "test:lessons": "tsx test/model/base-lesson.ts && tsx test/model/equals.ts && tsx test/model/errors.ts && tsx test/model/run.ts && tsx test/model/animals.ts",
     "test:basics1": "tsx test/model/basics1.ts",
     "test:frozen": "tsx test/guards/frozen.ts",
