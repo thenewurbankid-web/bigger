@@ -3,9 +3,9 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, equalsFor, isWordKind, isWordLink, linksFrom, makeKind, meansOne, ofPlaceOf, ofRel, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { ancestors, equalsFor, isWord, isWordKind, isWordLink, linksFrom, makeKind, meansOne, ofPlaceOf, ofRel, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
 import { saysNotTrue } from "./questions";
-import { GIVES, PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { GIVES, MEANING, PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
@@ -32,8 +32,11 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
   if (ws.length === 5 && isOpensKind(m, ws[1]) && saysNotTrue(m, ws[2]!) && meansOne(m, ws[3]!)) { const d = disagrees(m, ws[0]!, ws[4]!, s); if (d !== null) return d; }
   // "A name is a name of a thing.": each thing of the kind is one of something; kept as a place on the kind (name -nameOf-> thing)
   if (ws.length === 8 && meansOne(m, ws[0]!) && isOpensKind(m, ws[2]) && meansOne(m, ws[3]!) && ws[4] === ws[1] && ws[5] === T.of && meansOne(m, ws[6]!)) {
-    const k = ws[1]!, of = ws[7]!;
-    if (!m.kinds.has(k) || !m.kinds.has(of)) return null;
+    const k = ws[1]!, of = ws[7]!, base = m.kinds.get(ROOT);
+    if (!m.kinds.has(of) || base === undefined || (!m.kinds.has(k) && !isWord(m, k))) return null;
+    // not a kind yet ("Every name is called a noun." comes later): kept as a kind whose meaning is not known yet, the same way a
+    // kind line keeps one; the later line fills it. So the line is read in either order
+    if (!m.kinds.has(k)) { m.kinds.set(k, makeKind(k, base)); store(m, { from: k, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); }
     store(m, { from: k, rel: ofRel(k), to: of, sentence: s });
     return learned(s);
   }

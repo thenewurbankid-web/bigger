@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { loadFrozen } from "../../src/model/frozen";
 import { generate } from "../../src/model/gen";
-import { ALL_CONCEPT, CALLED_CONCEPT, EVERY_CONCEPT, MEANS_CONCEPT, NOT_CONCEPT, NOUNS_CONCEPT, PAGE_LESSONS } from "../../src/model/lessons";
+import { ALL_CONCEPT, CALLED_CONCEPT, EVERY_CONCEPT, LINE_ONE_LESSON, MEANS_CONCEPT, NOT_CONCEPT, NOUNS_CONCEPT, PAGE_LESSONS } from "../../src/model/lessons";
 import { Chat } from "../../src/model/chat";
 import type { Bigger } from "../../src/model/bigger";
 
@@ -31,6 +31,40 @@ for (const k of [ALL_CONCEPT, EVERY_CONCEPT, CALLED_CONCEPT, NOT_CONCEPT, NOUNS_
 check("All: all means each one, with none left out", b.model.links.some((l) => l.from === "all" && l.rel === "means" && l.prop !== undefined));
 check("Is called: the phrase gives a name", b.model.links.some((l) => l.from === "is called" && l.rel === "givesProperty" && l.to === "name"));
 check("Every name is called a noun.: every name is a noun, and the name is kept on the kind", b.model.links.some((l) => l.from === "name" && l.rel === "extends" && l.to === "noun") && b.model.links.some((l) => l.from === "name" && l.rel === "givenToEach" && l.to === "a noun"));
+
+log.push("== line one: its lessons in order, each after the ones it needs; Means first");
+check("Means comes first", LINE_ONE_LESSON[0].name === MEANS_CONCEPT.name);
+LINE_ONE_LESSON.forEach((k, i) => { const needs: readonly string[] = "needs" in k ? k.needs : []; check(`${k.name} comes after ${needs.join(", ") || "nothing"}`, needs.every((n) => LINE_ONE_LESSON.slice(0, i).some((x) => x.name === n))); });
+
+log.push("== the proof talk: lessons, then one chat; then the same lessons in other orders");
+const CHAT = ["Every name is called a noun.", "A noun is a word.", "Street is a name.", "A street is a place.", "Is street a noun?", "What is a street?"];
+const WANT = ["OK. What does noun mean?", "OK.", "OK. What is street a name of?", "OK. Now I know what street is a name of: a place.", "Yes. Street is a name, and a name is called a noun.", "A street is a place. It is a part of space."];
+const L5 = [MEANS_CONCEPT.lines[0], ALL_CONCEPT.lines[0], EVERY_CONCEPT.lines[0], CALLED_CONCEPT.lines[0], NOUNS_CONCEPT.lines[2]] as const;
+const talk = (order: readonly string[], chat: readonly string[], want: readonly string[]) => {
+  log.push(`-- lessons in this order: ${order.join(" / ")}`);
+  const x = loadFrozen(); for (const l of PAGE_LESSONS) x.run(l);
+  const learned = order.map((l) => say(x, l, x.model));
+  const { c, p } = fresh(x); chat.forEach((l, i) => is(c, p, l, want[i]!));
+  return learned;
+};
+check("in order: every lesson line is learned", talk(L5, CHAT, WANT).every((t, i) => t === `Learned: ${L5[i]}`));
+// "A name is a name of a thing." first, before anything makes name a kind: read all the same, the same chat replies
+check("of-line first: every lesson line is learned", talk([L5[4], L5[0], L5[3], L5[1], L5[2]], CHAT, WANT).every((t) => t.startsWith("Learned:")));
+// All before Means: that line is not read, so the chat asks what all means; answered, the talk goes on as before
+const early = talk([L5[3], L5[1], L5[0], L5[2], L5[4]], [CHAT[0]!, L5[1], ...CHAT], ["What does all mean?", "OK.", ...WANT]);
+check("All before Means is not kept, and asks", early[1] === "What does all mean?");
+
+log.push("== order-free with an unseen word: the of-line before the kind line");
+{ const x = page(ALL_CONCEPT.lines, EVERY_CONCEPT.lines, CALLED_CONCEPT.lines);
+  is(x, x.model, "A label is a label of a thing.", "Learned: A label is a label of a thing.");
+  const { c, p } = fresh(x);
+  is(c, p, "A noun is a word.", "OK.");
+  is(c, p, "Every label is called a noun.", "OK.");
+  is(c, p, "Spoon is a label.", "OK. What is spoon a label of?");
+  is(c, p, "A spoon is an object.", "OK. Now I know what spoon is a label of: an object.");
+  is(c, p, "Is spoon a noun?", "Yes. Spoon is a label, and a label is called a noun.");
+  // a word Bigger never met is not made into a kind by this line
+  keeps(x, x.model, "A glorbix is a glorbix of a thing.", "I could not read \"thing\" in \"A glorbix is a glorbix of a thing.\": after \"A glorbix is a glorbix of a\" I had no place for it. Can you say it another way?"); }
 
 log.push("== the owner's line alone (with All, Every and Is called): doubts shown");
 const o = page(ALL_CONCEPT.lines, EVERY_CONCEPT.lines, CALLED_CONCEPT.lines);
