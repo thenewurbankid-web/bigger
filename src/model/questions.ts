@@ -196,7 +196,8 @@ export function answerQuestion(m: Model, line: string): Said {
   if (thing === null) { put("about", "nothing"); return notSure(trace, Q.whichThing); }
   put("about", thing.ref.said + (thing.rest.length ? ` + "${thing.rest.join(" ")}"` : ""));
   if (asksFor === TRUE) {
-    const tr = truthOf(m, ["is", ...rest.map((w) => w.toLowerCase())]);
+    // the asking word as said ("is", "does"): what it opens decides which lookup fits
+    const tr = truthOf(m, [...part!.toks, ...rest.map((w) => w.toLowerCase())]);
     if (tr === null) {
       // "Is the cup better?": a rule whose condition is looked up now
       const byList = listTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
