@@ -200,6 +200,8 @@ export const THING_SHAPE = { every: "every", in: "in", part: "part", of: "of", a
 export const THING_SAY = {
   isA: "{A} {x} is {a} {k}",
   andIs: "{a} {x} is {b} {k}",
+  canDo: "{A} {x} {c} {v}", // "A tiger can sleep": {c} is the asked word that opens an action
+  andCanDo: "{r}, and {a} {x} {c} {v}",
   isIn: "It is in {p}.",
   partOf: "It is a part of {p}.",
   areIn: "They are in {p}.",
