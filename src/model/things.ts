@@ -3,8 +3,11 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, asWritten, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
-import { PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { ancestors, asWritten, equalsFor, knowsMeaning, linksFrom, makeKind, meansOne, missingThing, opens, singular, store, trialOf, unknownWord, valueOf, words, type Model, type Said, linksOfRel } from "./model";
+import { questionOf, type StepError } from "./errors";
+import { joins, kept } from "./join";
+import { step } from "./steps";
+import { JOIN as J, NAME_LINE as N, PEOPLE, PLACES, ROOT, SAY, SAY_STEP, SHAPE_SAY, SLOT_OF, STEP_FN, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
@@ -34,17 +37,57 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
     store(m, { from: k, rel: "partOf", to: ws[6]!, sentence: s });
     return learned(s);
   }
-  // "A, B and C are Ps.": each name is one P, learned as its own line ("Color is a property."), kept with this sentence
-  const at = ws.findIndex((w, i) => i > 0 && isOpensKind(m, w));
-  if (at > 2 && ws.length === at + 2 && ws[at - 2] === T.and) {
-    const kind = singular(m, ws[at + 1]!);
-    if (kind === ws[at + 1] || !m.kinds.has(kind)) return null;
-    const names = raw.slice(0, at).map((w) => w.replace(/,$/, "")).filter((w) => w.toLowerCase() !== T.and);
-    const said = names.map((n) => learnOne(`${cap(n)} ${raw[at]!.toLowerCase() === "are" ? "is" : raw[at]!.toLowerCase()} ${an(kind)} ${kind}.`));
-    const bad = said.find((r) => r.learned.length === 0);
-    return bad ?? learned(s);
-  }
+  // "A name starts with a capital letter.": a word with no meaning is a name only when it starts with a capital letter
+  if (ws.join(" ") === N.line) { store(m, { from: N.from, rel: N.rel, to: N.to, sentence: s }); return learned(s); }
   return null;
+}
+
+/** "GZA and RZA are rappers." / "Color, size and shape are properties.": names joined by a word that joins things, then
+ * one kind for all of them. Each name is read as its own line ("GZA is a rapper.") on a trial copy first, and all are
+ * kept or none. Not kept (a question): a part is missing, the kind is not a taught kind ("blorps"), or a part is a word
+ * with no meaning that is not a name ("A name starts with a capital letter."). A part that is only a name is never
+ * asked about. null: not this shape (each part one word). */
+export function readNamesJoined(m: Model, line: string, read: (t: Model, l: string) => Said): Said | null {
+  const raw = words(line), ws = raw.map((w) => w.toLowerCase()), s = line.trim();
+  const at = ws.findIndex((w, i) => i > 0 && isOpensKind(m, w));
+  if (at < 1 || ws.length !== at + 2) return null;
+  const isJoin = (w: string) => w.toLowerCase() === T.and || joins(m, w, J.things);
+  // each part with the word it starts at; a joining word right after a comma ("A, B, and C") starts no new part
+  const parts: string[][] = [[]], starts = [0];
+  let j: string | null = null, comma = false;
+  raw.slice(0, at).forEach((w, i) => {
+    const bare = w.replace(/,$/, "");
+    if (isJoin(bare)) { j ??= bare; if (!comma) { parts.push([]); starts.push(i + 1); } else starts[starts.length - 1] = i + 1; comma = false; return; }
+    parts[parts.length - 1]!.push(bare); comma = bare !== w;
+    if (comma) { parts.push([]); starts.push(i + 1); }
+  });
+  if (j === null || parts.some((p) => p.length > 1)) return null;
+  const ask = (e: StepError, fallback: string): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); return { learned: [], asks: questionOf(m, e, fallback), says: [], couldNot: [], steps: 0, error: e }; };
+  const unknown = (w: string) => ask(unknownWord(m, w), SAY.dontKnow.replace("{w}", w));
+  // "GZA and are rappers.": a part is missing, so it asks for it where it is missing
+  const gap = parts.findIndex((p) => p.length === 0);
+  if (gap >= 0) {
+    const cut = raw.slice(0, starts[gap]).join(" ");
+    return ask(gap === 0 ? missingThing(s, false) : missingThing(cut, true), SHAPE_SAY.order.replace("{l}", s));
+  }
+  const kw = ws[at + 1]!, kind = singular(m, kw);
+  if (kind === kw && m.kinds.has(kind)) return null; // "GZA and RZA are rapper.": not one kind for more than one
+  if (!m.kinds.has(kind)) return unknown(raw[at + 1]!);
+  const names = parts.map((p) => p[0]!);
+  const capital = linksFrom(m, N.from).some((l) => l.rel === N.rel && l.to === N.to && l.not !== true);
+  const notName = capital ? names.find((w) => !knowsMeaning(m, w.toLowerCase()) && !/^\p{Lu}/u.test(w)) : undefined;
+  if (notName !== undefined) return unknown(notName);
+  const is = ws[at] === T.are ? T.is : ws[at]!;
+  const lines = names.map((n) => T.oneLine.replace("{X}", cap(n)).replace("{v}", is).replace("{a}", an(kind)).replace("{k}", kind));
+  step(SAY_STEP.joinedThings.replace("{j}", j).replace("{k}", kind).replace("{l}", lines.map((l) => SAY_STEP.quoted.replace("{w}", l)).join(", ")), STEP_FN.names);
+  const trial = trialOf(m);
+  for (const l of lines) {
+    const r = read(trial, l);
+    if (!kept(r)) { step(SAY_STEP.joinedNot.replace("{h}", l), STEP_FN.names); return { ...r, learned: [] }; }
+  }
+  step(SAY_STEP.joinedOk, STEP_FN.names);
+  for (const l of lines) read(m, l);
+  return learned(s);
 }
 
 /** The kinds above x, in order, with the sentence that links each step. */

@@ -18,7 +18,7 @@ export function matchWords(shape: string, line: string): string[] | null {
   return caps;
 }
 
-const joins = (m: Model, w: string, what: string) => linksFrom(m, w.toLowerCase()).some((l) => l.rel === J.rel && l.to === what && l.not !== true);
+export const joins = (m: Model, w: string, what: string) => linksFrom(m, w.toLowerCase()).some((l) => l.rel === J.rel && l.to === what && l.not !== true);
 
 /** "And joins things." / "And joins sentences.": the word is a joining word for that (null: not this kind of line). */
 export function readJoinLine(m: Model, line: string): Said | null {
@@ -44,7 +44,8 @@ export function listParts(m: Model, line: string): string[][] {
   return parts.filter((p) => p.length > 0);
 }
 
-const kept = (r: Said) => r.learned.length > 0 && r.asks === null && r.couldNot.length === 0 && r.error === undefined;
+/** Read and kept: no question, nothing it could not read. */
+export const kept = (r: Said) => r.learned.length > 0 && r.asks === null && r.couldNot.length === 0 && r.error === undefined;
 
 /** "A bowl is an object and a spoon is an object.": each part is read on a trial copy, in order; only when every part
  * is kept there are they read for real. null: no taught word that joins sentences sits inside the line. */

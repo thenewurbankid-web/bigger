@@ -72,7 +72,7 @@ export function readThingList(m: Model, line: string): Said | null {
     const t = readThingPart(m, p);
     if (t !== null && t.rest.length === 0 && (t.ref.k === "any" || t.ref.k === "one" || t.ref.k === "known")) { items.push({ name: t.ref.name, n: 1 }); continue; }
     // "RZA and GZA.": a thing told by name in the chat ("RZA is a person.") is an item as it is
-    if (t !== null && t.rest.length === 0 && t.ref.k === "named" && toldName(m, t.ref.name)) { items.push({ name: t.ref.name.toLowerCase(), n: 1 }); continue; }
+    if (p.length === 1 && toldName(m, p[0]!)) { items.push({ name: p[0]!.toLowerCase(), n: 1 }); continue; }
     const c = countedItem(m, p);
     if (c === null) return null;
     items.push(c);
