@@ -327,3 +327,19 @@ export const GEN = {
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   end: "export {};",
 } as const;
+
+/** The to-do list (todo.ts): the three items every list starts with, how a task stands, and the list's own rules. */
+export const TODO_SAY = {
+  read: "Read the request.", understand: "Understand it.", intent: "Identify the intent.",
+  quoted: "\"{w}\"",
+} as const;
+export const TASK_STATE = { working: "working", waiting: "waiting", done: "done", cancelled: "cancelled" } as const;
+/** Why the list refused a change: a broken rule is said, never worked around. */
+export const TODO_RULE = {
+  closed: "The list is {s}: nothing more is written on it.",
+  afterOpen: "\"{a}\" is not done, so nothing is written after it yet.",
+  noNote: "\"{a}\" can't be ticked without its short result.",
+  subsOpen: "\"{a}\" can't be ticked: \"{b}\" under it is not done.",
+  notOnList: "\"{a}\" is not on this list.",
+  ticked: "\"{a}\" is already ticked.",
+} as const;
