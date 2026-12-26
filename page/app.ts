@@ -1,7 +1,9 @@
 import { abilitiesOf, gunzip, LESSON_GROUPS, loadFrozenFrom, newChat, teachPageLessons, text } from "./brain";
 import type { Bigger, Ran } from "../src/model/bigger";
 import type { Chat } from "./brain";
+import { WEB_NOTE } from "./web";
 const $ = (i: string) => document.getElementById(i)!;
+$("webNote").textContent = WEB_NOTE; // shown when web search mode is on
 let page: Bigger | null = null, chat: Chat | null = null, busy = false;
 const status = (s: string) => { $("status").textContent = s; };
 const el = (tag: string, cls = "", txt = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };

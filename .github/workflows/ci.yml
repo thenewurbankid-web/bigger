@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [test:replies, test:questions, test:lessons, test:frozen, test:guards]
+        part: [test:replies, test:questions, test:lessons, test:page, test:frozen, test:guards]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
