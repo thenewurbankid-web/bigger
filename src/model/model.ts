@@ -90,6 +90,21 @@ export const meaningNotKnown = (m: Model, k: string) => ancestors(m, k).length =
 export const singular = (m: Model, w: string) => linked(m, w, "plural") ?? w;
 const isPlural = (m: Model, w: string) => linked(m, w, "plural") !== undefined;
 export const words = (line: string) => line.trim().replace(/[.?!]$/, "").split(/\s+/).filter(Boolean);
+/** A mark is not a letter, a digit or an apostrophe: a comma, a bracket, a dash. */
+const isMark = (t: string) => /^[^\p{L}\p{N}'\u2019]+$/u.test(t);
+/** One word with the marks at its edges cut off, each mark its own piece ("plants," -> plants ,). Marks inside stay ("don't", "3.5"). */
+const edgesApart = (w: string): string[] => {
+  const [, lead, core, tail] = w.match(/^([^\p{L}\p{N}'\u2019]*)(.*?)([^\p{L}\p{N}'\u2019]*)$/u)!;
+  return [...lead!, ...(core === "" ? [] : [core!]), ...tail!];
+};
+/** The words of a line with marks at a word's edge as their own pieces ("(or" -> ( or). */
+export const wordsAndMarks = (line: string) => words(line).flatMap(edgesApart);
+/** The line as typed, up to its first piece equal to w ("A dog, a cat" up to cat: "A dog, a"). */
+const typedBefore = (line: string, w: string) => {
+  let at = 0;
+  for (const piece of wordsAndMarks(line)) { const i = line.indexOf(piece, at); if (piece === w) return line.slice(0, i).trim(); at = i + piece.length; }
+  return line.trim();
+};
 
 /** The payload a line's chain carries. Each step returns a new one. */
 interface Payload {
@@ -128,7 +143,7 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
 /** The chain: every word in the order written, then the payload is what the line says. */
 function* chain(m: Model, sentence: string): Generator<Payload, Payload> {
   let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [] };
-  for (const w of words(sentence)) p = yield* wordStep(m, w, p);
+  for (const w of wordsAndMarks(sentence)) p = yield* wordStep(m, w, p);
   return p;
 }
 const runChain = (m: Model, sentence: string): { payload: Payload; steps: number } => {
@@ -219,9 +234,10 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   const failed = (e: StepError, fallback: string, ask = false): Said => { step(SAY_STEP.failed.replace("{e}", e._tag), STEP_FN.failed); const q = questionOf(m, e, fallback); return done([], ask || q !== fallback ? { asks: q, error: e } : { couldNot: [q], error: e }); };
   if (p.unknown.length > 0) {
     const w = p.unknown[0]!, low = w.toLowerCase(), old = SAY.dontKnow.replace("{w}", p.unknown.join(` ${SAY.and} `));
-    if (!knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
-    const raw = words(line), at = raw.findIndex((x) => x === w);
-    return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after: raw.slice(0, at).join(" ") } });
+    // a comma or a bracket is a mark, not a word: it is not asked about as a word; the line says where it had no place
+    if (!isMark(w) && !knowsMeaning(m, low)) return failed({ _tag: m.objects.has(`word ${low}`) ? "UnknownMeaning" : "UnknownWord", kind: "input", word: w }, old);
+    const after = typedBefore(line, w);
+    return done([], { couldNot: [questionOf(m, { _tag: "UnclearInput", kind: "input", word: w, line: typed, after }, old)], error: { _tag: "UnclearInput", kind: "input", word: w, line: typed, after } });
   }
   if (p.open === null) return failed({ _tag: "NoOpening", kind: "input", line: typed }, SAY.dontKnow.replace("{w}", words(line).join(" ")));
   if (p.about === null) return failed({ _tag: "MissingInput", kind: "input", line: typed, missing: "thing", where: "before" }, SAY.dontKnow.replace("{w}", words(line).join(" ")), true);
