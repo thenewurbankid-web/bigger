@@ -66,15 +66,13 @@ const clause = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/\.
 const meets = (m: Model, c: string) => [...new Set([...(positionAtom(m, c) === undefined ? [] : pick(m, c, lastList(m))), ...linksOfRel(m, STATE).filter((l) => l.to === c && l.not !== true).map((l) => l.from)])];
 /** Is the word the result of a taught rule? Then it is not a new word. */
 export const givenByRule = (m: Model, w: string) => rulesFor(m, w).length > 0;
-/** "Which is better?": the one thing a rule's condition picks, with both reasons. Null when nothing or more than one
- * thing meets it: not sure, so it is not said. */
+/** "Which is better?": the one thing the rules' conditions pick, with both reasons. Null when nothing or more than one
+ * thing meets them, over all the rules for the word: not sure, so it is not said. */
 export function thingByRule(m: Model, w: string): string | null {
-  for (const rule of rulesFor(m, w)) {
-    const got = meets(m, rule.from);
-    if (got.length === 1) return R.which.replace("{x}", got[0]!).replace("{c}", rule.from).replace("{r}", clause(rule.sentence));
-    if (got.length > 1) return null;
-  }
-  return null;
+  const got = rulesFor(m, w).flatMap((rule) => meets(m, rule.from).map((x) => ({ x, rule })));
+  if (new Set(got.map((g) => g.x)).size !== 1) return null;
+  const { x, rule } = got[0]!;
+  return R.which.replace("{x}", x).replace("{c}", rule.from).replace("{r}", clause(rule.sentence));
 }
 
 /** "A cup, a jug, a plate.": a list of things, kept in order (once "A list is things one after another." is taught). */

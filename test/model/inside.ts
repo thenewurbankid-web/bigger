@@ -36,6 +36,11 @@ check("Is the jug better? not first, so not known (never a made-up no)", say(c, 
 say(c, "The jug is first.");
 check("two things first: not sure, so no thing is named", say(c, "Which is better?").t === "I don't know.");
 
+const two = new Chat(brain([...QA_WHICH, "What is last is always better."]));
+say(two, "A cup, a jug, a plate.");
+check("two rules pick two things: not sure, so no thing is named", say(two, "Which is better?").t === "I don't know.");
+check("each one still has its reason", say(two, "Is the plate better?").t === "Yes. The plate is last, and what is last is always better.");
+
 log.push("", "== lesson mode");
 const l = brain(QA_WHICH), got = say(l, DONE);
 check("lesson mode says what it learned, then the answer", got.t === `Learned: A cup, a jug, a plate. ${CUP}`, got.t);
