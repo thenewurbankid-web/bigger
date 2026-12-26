@@ -8,6 +8,8 @@ export const PLACES = { kind: "kind", property: "property", action: "action" } a
 export type Place = keyof typeof PLACES;
 /** The link a property line is kept as ("A bus has wheels.": bus -has-> wheels). */
 export const HAS = "has";
+/** The link a "goes with" line is kept as ("Have goes with does.": have -goesWith-> does). */
+export const GOES_WITH = "goesWith";
 /** Where each place puts what fills it: a kind is what a thing extends; a property and an action are kept on it. */
 export const SLOT_OF: Readonly<Record<Place, "extends" | "properties" | "functions">> = { kind: "extends", property: "properties", action: "functions" };
 

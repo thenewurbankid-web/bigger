@@ -110,6 +110,7 @@ export const QA_SEED = [
   "The means one you already know about.",
   "Is at the start asks if something is true.", // needed for the yes/no questions
   "Does at the start asks if something is true.", // the yes/no question of a "has" line ("Does a bus have wheels?")
+  "Have goes with does.", // "does" asks with "have", not "has"; "is" asks with a kind
   // 5 answering
   "Yes means it is true.",
   "No means it is not true.",

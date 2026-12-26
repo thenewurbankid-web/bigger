@@ -3,8 +3,8 @@
  * the wording is made from the links each time, never stored. "No" comes only from a taught "not" link.
  */
 import { can } from "./abilities";
-import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
-import { HAS, PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { ancestors, equalsFor, linked, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { GOES_WITH, HAS, PEOPLE, PLACES, ROOT, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
@@ -92,9 +92,11 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
   return out;
 }
 
-/** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
+/** Is-it-true lookups: "is a X a K" (the chain), "does a X have Y" (the has lines), "is your P V" (a value with is as equals).
+ * lw[0] is the asking word as said; each shape answers only when it fits: it opens a kind ("Is opens a kind."), or the
+ * property word goes with it ("Have goes with does."). null: not a shape it can check. */
 export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
-  if (lw.length === 5 && meansOne(m, lw[1]!) && meansOne(m, lw[3]!)) {
+  if (lw.length === 5 && opens(m, lw[0]!) === PLACES.kind && meansOne(m, lw[1]!) && meansOne(m, lw[3]!)) {
     const x = lw[2]!, k = lw[4]!, ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
     if (ks.includes(k) && k !== x) return { truth: true, why: reason(m, x, k), know: null };
@@ -102,8 +104,8 @@ export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | nul
     if (not !== undefined) { const r = not.at === x ? "" : `${reason(m, x, not.at)}, and `; return { truth: false, why: `${r}${r === "" ? cap(an(not.at)) : an(not.at)} ${not.at} is not ${an(k)} ${k}`, know: null }; }
     return { truth: null, why: "", know: knowAbove(m, x, ks) };
   }
-  // does a bus have wheels: the word after the thing opens a property (have is used like has); yes from a has line of it or its kinds
-  if ((lw.length === 5 || (lw.length === 6 && meansOne(m, lw[4]!))) && meansOne(m, lw[1]!) && opens(m, lw[3]!) === PLACES.property) {
+  // does a bus have wheels: the word after the thing opens a property (have is used like has) and goes with the asking word; yes from a has line of it or its kinds
+  if ((lw.length === 5 || (lw.length === 6 && meansOne(m, lw[4]!))) && meansOne(m, lw[1]!) && opens(m, lw[3]!) === PLACES.property && linked(m, lw[3]!, GOES_WITH) === lw[0]) {
     const x = lw[2]!, y = singular(m, lw[lw.length - 1]!), ks = kindsOf(m, x);
     if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
     // the has line as taught, after the kinds that lead to it: "A cup is an object, and an object has a place"
