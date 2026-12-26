@@ -155,6 +155,12 @@ export const BASICS_1: readonly ConceptLesson[] = [
   { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
   { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
 ];
+/** Kinds: the first split under thing, living and non-living. Living thing, Person, Animal, Place and Object are taught
+ * elsewhere, so they are linked, not repeated. No animal or person is taught under object, so nothing lands on both sides.
+ * Plants go under living too. The step above the split (things you can touch or be in, and things you can't) waits. */
+export const KINDS_1: readonly ConceptLesson[] = [
+  { name: "Living and non-living", lines: ["A non-living thing is a thing.", "A human is a living thing.", "A plant is a living thing.", "A place is a non-living thing.", "An object is a non-living thing."], links: ["Thing", "Living thing", "Person", "Animal", "Place", "Object"] },
+];
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
