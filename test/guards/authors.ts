@@ -7,7 +7,9 @@
 import { execFileSync } from "node:child_process";
 const git = (...a: string[]) => execFileSync("git", a, { encoding: "utf8" }).trim();
 const hasMain = (() => { try { git("rev-parse", "--verify", "-q", "origin/main"); return true; } catch { return false; } })();
-const range = hasMain ? ["origin/main..HEAD"] : ["HEAD"];
+// On a pull request, GitHub checks out a merge commit it made itself; the PR's own commits are its second parent.
+const head = process.env.GITHUB_EVENT_NAME === "pull_request" ? "HEAD^2" : "HEAD";
+const range = hasMain ? [`origin/main..${head}`] : [head];
 const rows = git("log", "--format=%h%x09%an%x09%ae%x09%cn%x09%ce", ...range).split("\n").filter((x) => x !== "");
 const ok = (name: string, email: string) => {
   if (email === "noreply@github.com") return true;
