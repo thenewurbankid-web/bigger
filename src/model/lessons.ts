@@ -145,11 +145,16 @@ export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
 export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
 
-/** Nouns: a small concept lesson (working copy only, not on the page yet). A name is a noun, and a name is a name of a
- * thing. Everything is a word: told "Street is a name.", the word street is linked to name, and Bigger asks what it is a
- * name of when it doesn't know what a street is yet. Links to Things (what a thing is) and Words (what a word is). */
+/** Every: a small concept lesson (working copy only, not on the page yet). "Every name is a noun." is then one link,
+ * name -> noun, held by every name, also the ones told later; "A name is a noun." gives the same link. */
+export const EVERY_LESSON = ["Every means all, with none left out."] as const;
+/** Not: a small concept lesson (working copy only). So "Zog is not a noun." can be read, and found to disagree. */
+export const NOT_LESSON = ["Not means it is not true."] as const;
+/** Nouns: a small concept lesson (working copy only, not on the page yet). Every name is a noun, and a name is a name of
+ * a thing. Everything is a word: told "Street is a name.", the word street is linked to name, and Bigger asks what it is a
+ * name of when it doesn't know what a street is yet. Links to Every, Not, Things (what a thing is) and Words (what a word is). */
 export const NOUNS_LESSON = [
   "A noun is a word.",
-  "A name is a noun.",
+  "Every name is a noun.",
   "A name is a name of a thing.",
 ] as const;

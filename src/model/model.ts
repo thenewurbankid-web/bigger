@@ -85,6 +85,8 @@ export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from
 const canon = (m: Model, w: string) => linked(m, w, "like") ?? w;
 export const opens = (m: Model, w: string): Place | undefined => linked(m, canon(m, w), "opens") as Place | undefined;
 export const meansOne = (m: Model, w: string) => linked(m, w, "means") === SHAPES.one;
+/** "Every means all, with none left out.": a word taught to mean all of a kind. */
+export const meansAll = (m: Model, w: string) => linked(m, w, "means") === SHAPES.all;
 /** A kind kept before its meaning was taught: it has the "not known yet" link and nothing above it. */
 export const meaningNotKnown = (m: Model, k: string) => ancestors(m, k).length === 0 && linksFrom(m, k).some((l) => l.rel === MEANING.rel && l.to === MEANING.notKnown);
 export const singular = (m: Model, w: string) => linked(m, w, "plural") ?? w;
@@ -116,6 +118,8 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
     next = p.open !== null && p.open.place === PLACES.action && place !== PLACES.action ? { ...p, open: { place, optional: true } }
       : p.open !== null && p.open.place === place ? p : { ...p, open: { place, optional: false } };
   } else if (meansOne(m, low)) next = { ...p, one: true, oneWord: w };
+  // "Every name is a noun.": a word that means all makes the line about the kind, as "A name is a noun." does: one link, held by every one of it
+  else if (meansAll(m, low) && p.about === null) next = { ...p, one: true, oneWord: null };
   else if ((low === PEOPLE.you || low === PEOPLE.your) && p.about === null) next = { ...p, about: { word: PEOPLE.you, kind: false, owner: low === PEOPLE.your } };
   else if (p.about === null) next = { ...p, about: { word: singular(m, low), kind: p.one, owner: false }, one: false };
   else if (p.about.owner && p.open === null && p.prop === null) next = { ...p, prop: low };

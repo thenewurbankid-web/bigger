@@ -4,6 +4,7 @@
  */
 import { can } from "./abilities";
 import { ancestors, equalsFor, isWordKind, isWordLink, linksFrom, makeKind, meansOne, ofPlaceOf, ofRel, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
+import { saysNotTrue } from "./questions";
 import { PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -27,6 +28,8 @@ export function readThingsLine(m: Model, ws: readonly string[], raw: readonly st
     store(m, { from: k, rel: "in", to: ws[4]!, sentence: s });
     return learned(s);
   }
+  // "Zog is not a noun.": a word said not to be a kind of word it is by the lines it was told; they disagree, so nothing is stored
+  if (ws.length === 5 && isOpensKind(m, ws[1]) && saysNotTrue(m, ws[2]!) && meansOne(m, ws[3]!)) { const d = disagrees(m, ws[0]!, ws[4]!, s); if (d !== null) return d; }
   // "A name is a name of a thing.": each thing of the kind is one of something; kept as a place on the kind (name -nameOf-> thing)
   if (ws.length === 8 && meansOne(m, ws[0]!) && isOpensKind(m, ws[2]) && meansOne(m, ws[3]!) && ws[4] === ws[1] && ws[5] === T.of && meansOne(m, ws[6]!)) {
     const k = ws[1]!, of = ws[7]!;
@@ -167,6 +170,18 @@ export function ofFilled(m: Model, x: string, up: string, s: string): string[] {
   if (p === null || !holds(m, up, p.of)) return [];
   store(m, { from: x, rel: p.rel, to: up, sentence: s });
   return [S.ofNow.replace("{x}", x).replace("{a}", an(p.at)).replace("{k}", p.at).replace("{b}", an(up)).replace("{t}", up)];
+}
+/** Zog is a name. Every name is a noun. Zog is not a noun.: the lines that say it is, and which one is right is asked (null: none say it is). */
+function disagrees(m: Model, x: string, k: string, s: string): Said | null {
+  const told = linksFrom(m, x).find((l) => isWordLink(m, l)), kind = told?.to;
+  if (told === undefined || kind === undefined) return null;
+  const path = pathTo(m, kind, k);
+  if (path === null) return null;
+  // the lines on the way up: the word's own line when it is that kind, else each kind line from its kind to k
+  const hops = path.slice(1).map((to, i) => linksFrom(m, path[i]!).find((l) => l.rel === SLOT_OF.kind && l.to === to && l.not !== true)!.sentence);
+  const old = (hops.length === 0 ? [told.sentence] : hops).map((l) => S.quoted.replace("{s}", l)).reduce((a, b) => S.both.replace("{a}", a).replace("{b}", b));
+  const because = hops.length === 0 ? "" : S.because.replace("{X}", cap(x)).replace("{a}", an(kind)).replace("{k}", kind);
+  return { learned: [], asks: S.disagree.replace("{n}", s).replace("{o}", old).replace("{b}", because), says: [], couldNot: [], steps: 0 };
 }
 /** Is street a noun? / Is street a name?: about the word (no "a"), so up its link to its kind of word; the reason starts at the word. */
 export function wordTruth(m: Model, x: string, k: string): { truth: boolean | null; why: string; know: string | null } | null {

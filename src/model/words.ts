@@ -21,6 +21,7 @@ export const SHAPES = {
   usedLike: ["is", "used", "like"],
   means: ["means"],
   one: "one",
+  all: "all", // "Every means all, with none left out.": a word linked to it says the line is about all of a kind
   more: ["more", "than", "one"],
   listOf: ["is", "a", "list", "of"],
   canBeIn: ["can", "be", "in"],
@@ -221,6 +222,10 @@ export const THING_SAY = {
   ofAsk: "What is {x} {a} {k} of?",
   knowThat: "I know that {r}.",
   ofNow: "Now I know what {x} is {a} {k} of: {b} {t}.",
+  disagree: "\"{n}\" and {o} disagree.{b} Which one is right?",
+  because: " {X} is {a} {k}.",
+  quoted: "\"{s}\"",
+  both: "{a} and {b}",
 } as const;
 
 /** The question and answer seed . Line shapes: a token, {x} one word, {q} the quoted part.
@@ -252,6 +257,7 @@ export const QA_SHAPES = {
   replaced: "a resolved question is replaced by its answer",
   restSays: "the rest says what kind of sentence it is",
   everyTime: "{x} means every time",
+  meansAll: "{x} means all, with none left out",
   nothingBefore: "{x} means nothing comes before it",
   nothingAfter: "{x} means nothing comes after it",
   comesIn: "in a {x} {x} comes {x}",
