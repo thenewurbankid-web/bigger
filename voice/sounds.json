@@ -1,0 +1,6 @@
+{
+  "_about": "Bigger's sound names -> the speech model's sound symbols. Kokoro uses misaki symbols (A=ei, O=ou, I=ai, W=au, ʧ ʤ); Piper uses espeak IPA. Data only, no spelling.",
+  "kokoro": {"a":"æ","b":"b","k":"k","d":"d","e":"ɛ","f":"f","g":"ɡ","h":"h","i":"ɪ","j":"ʤ","l":"l","m":"m","n":"n","o":"ɑ","p":"p","r":"ɹ","s":"s","t":"t","u":"ʌ","v":"v","w":"w","ks":"ks","y":"j","z":"z","sh":"ʃ","ch":"ʧ","th":"θ","ng":"ŋ","kw":"kw","ee":"i","oo":"u","ai":"A","oa":"O","ar":"ɑɹ","or":"ɔɹ","er":"ɜɹ","ow":"W","ie":"I"},
+  "piper": {"a":"æ","b":"b","k":"k","d":"d","e":"ɛ","f":"f","g":"ɡ","h":"h","i":"ɪ","j":"dʒ","l":"l","m":"m","n":"n","o":"ɑː","p":"p","r":"ɹ","s":"s","t":"t","u":"ʌ","v":"v","w":"w","ks":"ks","y":"j","z":"z","sh":"ʃ","ch":"tʃ","th":"θ","ng":"ŋ","kw":"kw","ee":"iː","oo":"uː","ai":"eɪ","oa":"oʊ","ar":"ɑːɹ","or":"ɔːɹ","er":"ɜː","ow":"aʊ","ie":"aɪ"},
+  "vowels": ["a","e","i","o","u","ee","oo","ai","oa","ar","or","er","ow","ie"]
+}
