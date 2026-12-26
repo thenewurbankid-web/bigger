@@ -2,7 +2,8 @@
  * Joining words (1.4). "And joins things." and "And joins sentences." make a word a joining word: which word joins is
  * only in those lines, never in code. A list of things is split on commas and on the words that join things
  * (rules.ts readThingList). One line that holds sentences joined by a word that joins sentences is split there: each
- * part is read on a trial copy first, and all are kept or none; when a part can't be read, its one question is asked.
+ * part is read on a trial copy first, and all are kept or none; when a part can't be read, its one question is asked. A
+ * part's yes/no question waits with the whole line: a yes reads the line again, and keeps every part or none.
  */
 import { linksFrom, store, trialOf, words, type Model, type Said } from "./model";
 import { step } from "./steps";
@@ -44,7 +45,8 @@ export function listParts(m: Model, line: string): string[][] {
   return parts.filter((p) => p.length > 0);
 }
 
-const kept = (r: Said) => r.learned.length > 0 && r.asks === null && r.couldNot.length === 0 && r.error === undefined;
+/** A part read with nothing left open: something learned, no question, nothing it could not do. */
+export const isKept = (r: Said) => r.learned.length > 0 && r.asks === null && r.couldNot.length === 0 && r.error === undefined;
 
 /** "A bowl is an object and a spoon is an object.": each part is read on a trial copy, in order; only when every part
  * is kept there are they read for real. null: no taught word that joins sentences sits inside the line. */
@@ -57,7 +59,12 @@ export function readJoined(m: Model, line: string, read: (m: Model, line: string
   step(SAY_STEP.joined.replace("{j}", raw[cuts[0]!]!).replace("{l}", parts.map((p) => SAY_STEP.quoted.replace("{w}", p)).join(", ")), STEP_FN.joined);
   for (const p of parts) {
     const r = read(trial, p);
-    if (!kept(r)) { step(SAY_STEP.joinedNot.replace("{h}", p), STEP_FN.joined); return { ...r, learned: [] }; } // nothing is kept, so never "OK."
+    if (isKept(r)) continue;
+    // a part's yes/no question waits on the real model with the whole line, so a yes reads the line again (model.ts answer)
+    const waits = trial.waiting.slice(m.waiting.length);
+    m.waiting.push(...waits.map((q) => ({ ...q, joined: { line: line.trim(), yes: [] } })));
+    step((waits.length > 0 ? SAY_STEP.joinedWait : SAY_STEP.joinedNot).replace("{h}", p), STEP_FN.joined);
+    return { ...r, learned: [] }; // nothing is kept, so never "OK."
   }
   step(SAY_STEP.joinedOk, STEP_FN.joined);
   const out = parts.map((p) => read(m, p));

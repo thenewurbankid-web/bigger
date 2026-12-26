@@ -289,6 +289,9 @@ export const SAY_STEP = {
   reader: "I read it as {w}.", quoted: "\"{w}\"",
   readers: { join: "a line about a joining word", there: "a line about what ends a counting question", qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
   joined: "\"{j}\" joins sentences, so I read each part on a copy first: {l}", joinedOk: "Every part can be read, so I keep them all.", joinedNot: "\"{h}\" can't be read, so I keep none of them.",
+  joinedWait: "\"{h}\" needs a yes or no first, so I keep none of them yet; the question waits with the whole line.",
+  joinedSaidNo: "You said no to a part of \"{l}\", so I keep only that answer and none of the parts.",
+  joinedYes: "That yes is for a part of \"{l}\", so I read the whole line again on a copy: every part or none.",
   nothing: "nothing", none: "none",
   found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
   answer: { missing: "missing", given: "given" },
@@ -301,7 +304,7 @@ export const SAY_STEP = {
 export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
-  join: "join.ts readJoinLine", joined: "join.ts readJoined", there: "count.ts readThereLine", qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
+  join: "join.ts readJoinLine", joined: "join.ts readJoined", answer: "model.ts answer", there: "count.ts readThereLine", qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
   things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
   question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
 } as const;
