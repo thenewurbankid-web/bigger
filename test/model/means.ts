@@ -37,6 +37,12 @@ is(c, "Drowsy means snoozly.", "OK.");
 is(c, "Snoozly means ready to sleep.", "OK.");
 is(c, "What does snoozly mean?", "Snoozly means ready to sleep.");
 
+log.push("== marks in the meaning: the word is asked without them, the meaning kept as said");
+is(c, "Brisk means quick, glimmish and keen.", "OK. What does glimmish mean?");
+is(c, "Grumpy means cross, tired; sulky.", "OK.");
+is(c, "What does grumpy mean?", "Grumpy means cross, tired; sulky.");
+check("a word with marks round it is not its own meaning", say(c, "Bold means brave, bold.") !== "OK.");
+
 log.push("== the page's own question, answered as a child types it");
 const d = new Chat(b);
 is(d, "A fish is a swimming thing.", "OK. What does swimming mean?");

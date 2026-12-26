@@ -12,6 +12,8 @@ import { MEANING, MEANS, QA_SLOT, SAY, SAY_STEP, STEP_FN } from "./words";
 
 type Tell = { readonly gives: string; readonly mid: readonly string[] };
 const low = (ws: readonly string[]) => ws.map((w) => w.toLowerCase());
+// a word as it stands, without the marks around it ("one," is "one"); an empty one (a lone mark) is dropped
+const bare = (ws: readonly string[]) => low(ws).map((w) => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, ``)).filter(Boolean);
 const at = (ws: readonly string[], i: number, part: readonly string[]) => part.every((x, k) => ws[i + k] === x);
 
 /** A quoted telling shape: the word slot first, the meaning slot last, and the words between (null: not that shape). */
@@ -31,10 +33,11 @@ export function readMeaningLine(m: Model, line: string): Said | null {
     const name = part === null || part.rest.length > 0 ? undefined : (part.ref as { readonly name?: string }).name;
     if (name === undefined) continue; // "your name means ...": a property, not a word
     const word = name.toLowerCase(), meaning = rest.join(` `), s = line.trim();
-    if (low(rest).includes(word)) continue; // a word is not its own meaning
+    const said = bare(rest);
+    if (said.includes(word)) continue; // a word is not its own meaning
     step(SAY_STEP.reader.replace(`{w}`, SAY_STEP.readers.meaning), STEP_FN.meaning);
     // a word Bigger has never met: kept as an open question, asked once (a later line with it does not ask again)
-    const fresh = low(rest).find((w) => w !== word && !isWord(m, w) && !knowsMeaning(m, w) && !linksFrom(m, w).some((l) => l.rel === MEANING.rel));
+    const fresh = said.find((w) => w !== word && !isWord(m, w) && !knowsMeaning(m, w) && !linksFrom(m, w).some((l) => l.rel === MEANING.rel));
     const q = fresh === undefined ? null : newWordQuestion(m, fresh);
     store(m, { from: word, rel: MEANS.rel, to: meaning, sentence: s, prop: t.gives });
     if (q !== null) { store(m, { from: fresh!, rel: MEANING.rel, to: MEANING.notKnown, sentence: s }); step(SAY_STEP.meaning.replace(`{x}`, fresh!), STEP_FN.meaning); }
