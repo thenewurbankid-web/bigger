@@ -282,6 +282,14 @@ export const RULE_SAY = {
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
 export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
 
+/** The doubt list (doubtlist.ts): a chat line kept as far as it reads, and what it left open, a whole phrase first. */
+export const DOUBT_SAY = {
+  whatIs: "What is {x}?", didWith: "{s} did something with {o}",
+  shape: "The line says what {s} is, so I read \"{s}\" as one thing.", name: "\"{s}\" starts with capital letters past the first word, so I read it as one name.",
+  doubt: "I don't know {x} yet, so it goes on my list: {q}", kept: "I kept \"{l}\" in this chat only, as a line, not as links.",
+} as const;
+export const DOUBT_FN = { read: "doubtlist.ts doubtsOfLine", kept: "chat.ts Chat.run (the doubt list)" } as const;
+
 /** The thinking steps, as sentences (steps.ts). */
 export const SAY_STEP = {
   ways: "I looked at how the line ends and starts, and it can be read by: {l}.", or: " or ", noWay: "nothing I know",
