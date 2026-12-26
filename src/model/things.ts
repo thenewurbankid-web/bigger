@@ -4,7 +4,7 @@
  */
 import { can } from "./abilities";
 import { ancestors, equalsFor, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, type Model, type Said, linksOfRel } from "./model";
-import { PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
+import { GEN, PEOPLE, PLACES, ROOT, SLOT_OF, THING_SAY as S, THING_SHAPE as T } from "./words";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
@@ -57,6 +57,12 @@ export function pathTo(m: Model, x: string, k: string, seen: readonly string[] =
   for (const l of linksFrom(m, x)) if (l.rel === SLOT_OF.kind && l.not !== true) { const up = pathTo(m, l.to, k, [...seen, x]); if (up !== null) return [x, ...up]; }
   return null;
 }
+/** x and every kind above it by any kind line, nearest first. */
+function kindsAbove(m: Model, x: string): string[] {
+  const out = [x];
+  for (let i = 0; i < out.length; i++) for (const l of linksFrom(m, out[i]!)) if (l.rel === SLOT_OF.kind && l.not !== true && !out.includes(l.to)) out.push(l.to);
+  return out;
+}
 /** "A cup is an object, and an object is a thing": the reason, from x up to k. */
 function reason(m: Model, x: string, k: string): string {
   const c = pathTo(m, x, k) ?? chainOf(m, x), end = c.indexOf(k), steps: string[] = [];
@@ -101,6 +107,15 @@ function describeRest(m: Model, ks: readonly string[], many: string | null): str
 
 /** Is-it-true lookups: "is a X a K" (the chain), "is your P V" (a value with is as equals). null: not a shape it can check. */
 export function truthOf(m: Model, lw: readonly string[]): { truth: boolean | null; why: string; know: string | null } | null {
+  // "can a X V", opened by a word that opens an action: X or a kind above it has a taught action V; the asked word is said back
+  if (lw.length >= 4 && opens(m, lw[0]!) === PLACES.action && meansOne(m, lw[1]!)) {
+    const x = lw.slice(2, -1).join(" "), v = lw[lw.length - 1]!;
+    if (!m.kinds.has(x)) return { truth: null, why: "", know: null };
+    const at = kindsAbove(m, x).find((k) => linksFrom(m, k).some((l) => l.rel === GEN.rel.can && l.to === v && l.not !== true && !l.many && !l.optional));
+    if (at === undefined) return { truth: null, why: "", know: null };
+    const fill = (t: string) => t.replace("{a}", an(at)).replace("{x}", at).replace("{c}", lw[0]!).replace("{v}", v);
+    return { truth: true, why: at === x ? fill(S.canDo).replace("{A}", cap(an(at))) : fill(S.andCanDo).replace("{r}", reason(m, x, at)), know: null };
+  }
   // "is a X a K", where X and K may each be a phrase kind ("Is a tiger a living thing?"): the second "one" word splits them
   const j = lw.findIndex((w, i) => i > 2 && meansOne(m, w));
   const x = lw.slice(2, j).join(" "), k = lw.slice(j + 1).join(" ");

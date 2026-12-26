@@ -148,5 +148,8 @@ export const ANIMAL_CONCEPTS = [
   { name: "Living thing", lines: ["A living thing is a thing.", "A living thing can live.", "A living thing can grow.", "A living thing can act.", "A living thing can reproduce."], links: ["Thing"] },
   { name: "Animal", lines: ["An animal is a living thing.", "An animal can move.", "An animal can eat.", "An animal has a body."], links: ["Living thing"] },
 ] as const;
+/** Basics 3, Can: asking if a thing can do an action, answered through its kinds ("Can a tiger sleep?" after "A tiger is an
+ * animal."). The first line is the question side, like the "Is" line of the question lesson; the others teach one action. */
+export const CAN_CONCEPT = { name: "Can", lines: ["Can at the start asks if something is true.", "Sleep is an action.", "An animal can sleep."], links: ["Yes or no", "Animal"] } as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...ANIMAL_CONCEPTS.flatMap((c) => c.lines)] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...ANIMAL_CONCEPTS.flatMap((c) => c.lines), ...CAN_CONCEPT.lines] as const;

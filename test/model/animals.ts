@@ -23,7 +23,7 @@ is(fresh, "A living thing is a thing.", "Learned: A living thing is a thing. Wha
 const b = loadFrozen(); for (const l of PAGE_LESSONS) b.run(l);
 for (const c of ANIMAL_CONCEPTS) { log.push(`== ${c.name}`); for (const l of c.lines) is(b, l, `Learned: ${l}`); }
 log.push("== concepts");
-is(b, "What is an animal?", "An animal is a living thing. It has a body, and it can have a name, a color, a size and a shape, and it can move, eat, live, grow, act and reproduce.");
+is(b, "What is an animal?", "An animal is a living thing. It has a body, and it can have a name, a color, a size and a shape, and it can move, eat, sleep, live, grow, act and reproduce.");
 never(b, "Is a living thing an animal?");
 
 log.push("== the user names an animal");
@@ -32,7 +32,7 @@ is(b, "A tiger is an animal.", "Learned: A tiger is an animal.");
 is(b, "Is a tiger an animal?", "Yes. A tiger is an animal.");
 is(b, "Is a tiger a thing?", "Yes. A tiger is an animal, and an animal is a living thing, and a living thing is a thing.");
 is(b, "Is a tiger a living thing?", "Yes. A tiger is an animal, and an animal is a living thing.");
-is(b, "What is a tiger?", "A tiger is an animal. It has a body, and it can have a name, a color, a size and a shape, and it can move, eat, live, grow, act and reproduce.");
+is(b, "What is a tiger?", "A tiger is an animal. It has a body, and it can have a name, a color, a size and a shape, and it can move, eat, sleep, live, grow, act and reproduce.");
 never(b, "Is a tiger a place?");
 never(b, "Is an animal a tiger?"); // "is" goes one way: a tiger is an animal, not every animal is a tiger
 

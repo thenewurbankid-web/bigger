@@ -196,12 +196,14 @@ export function answerQuestion(m: Model, line: string): Said {
   if (thing === null) { put("about", "nothing"); return notSure(trace, Q.whichThing); }
   put("about", thing.ref.said + (thing.rest.length ? ` + "${thing.rest.join(" ")}"` : ""));
   if (asksFor === TRUE) {
-    const tr = truthOf(m, ["is", ...rest.map((w) => w.toLowerCase())]);
+    // the words as asked: the question part found ("is", "can"), then the rest
+    const asked = [...part!.toks, ...rest.map((w) => w.toLowerCase())];
+    const tr = truthOf(m, asked);
     if (tr === null) {
       // "Is the cup better?": a rule whose condition is looked up now
-      const byList = listTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
+      const byList = listTruth(m, asked, yes ?? "", no ?? "", dont ?? Q.noAnswerWord);
       if (byList !== null) { put("found", SAY_STEP.found.lastList.replace("{v}", byList)); put("answer", byList.startsWith(dont ?? "\u0000") ? SAY_STEP.answer.missing : SAY_STEP.answer.given); return say(trace, byList).said; }
-      const byRule = ruleTruth(m, ["is", ...rest.map((w) => w.toLowerCase())], yes ?? "", dont ?? Q.noAnswerWord);
+      const byRule = ruleTruth(m, asked, yes ?? "", dont ?? Q.noAnswerWord);
       if (byRule !== null) { put("found", SAY_STEP.found.rule.replace("{v}", byRule)); put("answer", byRule.startsWith(dont ?? "\u0000") ? SAY_STEP.answer.missing : TRUE); return say(trace, byRule).said; }
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);

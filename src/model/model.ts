@@ -99,6 +99,7 @@ interface Payload {
   readonly open: { readonly place: Place; readonly optional: boolean } | null;
   readonly one: boolean;
   readonly oneWord: string | null; // the word that said "one" ("a"), in case it is the thing itself ("a is a letter.")
+  readonly openWord: string | null; // the opening word read after it ("a is"), in case that word is the thing ("A can is an object.")
   readonly filler: { readonly word: string; readonly many: boolean; readonly one: boolean } | null;
   readonly unknown: readonly string[];
 }
@@ -110,7 +111,10 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
   let next: Payload;
   if (place !== undefined && p.about === null && p.one && p.oneWord !== null) {
     // "a is a letter.": the word that would say "one" is the thing the line is about
-    next = { ...p, about: { word: p.oneWord.toLowerCase(), kind: false, owner: false }, one: false, open: { place, optional: false } };
+    next = { ...p, about: { word: p.oneWord.toLowerCase(), kind: false, owner: false }, one: false, open: { place, optional: false }, openWord: low };
+  } else if (place !== undefined && p.openWord !== null && p.filler === null) {
+    // "A can is an object.": a second opening word before anything filled the first, so the first named the thing, after "one"
+    next = { ...p, about: { word: singular(m, p.openWord), kind: true, owner: false }, open: { place, optional: false }, openWord: null };
   } else if (place !== undefined) {
     // an opening word: after an open action ("can have"), the place is optional
     next = p.open !== null && p.open.place === PLACES.action && place !== PLACES.action ? { ...p, open: { place, optional: true } }
@@ -131,7 +135,7 @@ function* wordStep(m: Model, w: string, p: Payload): Generator<Payload, Payload>
 
 /** The chain: every word in the order written, then the payload is what the line says. */
 function* chain(m: Model, sentence: string): Generator<Payload, Payload> {
-  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, filler: null, unknown: [] };
+  let p: Payload = { sentence, about: null, prop: null, open: null, one: false, oneWord: null, openWord: null, filler: null, unknown: [] };
   for (const w of words(sentence)) p = yield* wordStep(m, w, p);
   return p;
 }
