@@ -1,0 +1,21 @@
+/** R4 values in a lesson: a question that waits answers itself from a state of "the X", never for "a X". r4-values-run.txt. */
+import { writeFileSync } from "node:fs";
+import { loadFrozen } from "../../src/model/frozen";
+import { PAGE_LESSONS } from "../../src/model/lessons";
+let pass = 0, fail = 0; const log: string[] = [];
+const check = (name: string, ok: boolean, got = "") => { if (ok) pass++; else fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     ${got}`}`); };
+const b = loadFrozen(); for (const l of [...PAGE_LESSONS, "Teal is a color."]) b.run(l);
+const say = (l: string) => { const r = b.run(l), t = [...r.learned, ...r.couldNot, ...r.says, ...(r.asks ? [r.asks] : []), ...r.notes].join(" "); log.push(`> ${l}\n  ${t}`); return t; };
+let t = say("What color is a table?");
+check("about any one table: it doesn't know", t.startsWith("I don't know."), t);
+t = say("The table is teal.");
+check("a state of the table answers nothing about a table", t.startsWith("Learned: The table is teal.") && !/A table is teal/i.test(t), t);
+t = say("What color is a table?");
+check("still not about any one table", t.startsWith("I don't know.") && !/\bis teal\b/.test(t), t);
+t = say("What color is the plate?");
+check("the plate's color was not said", t.startsWith("I don't know.") && t.includes("plate"), t);
+t = say("The plate is teal.");
+check("the waiting question about the plate answers itself", t.includes('Now I can answer "What color is the plate?": The plate is teal.'), t);
+writeFileSync(new URL("./r4-values-run.txt", import.meta.url), log.join("\n") + "\n");
+console.log(`${pass} of ${pass + fail} R4 value checks pass`);
+if (fail > 0) process.exit(1);

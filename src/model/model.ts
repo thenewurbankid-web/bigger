@@ -13,7 +13,7 @@ import type { ShapeWait } from "./shapes";
 import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
 import { describe, isAsked, readThingsLine } from "./things";
-import { newWordQuestion, readQaLine } from "./questions";
+import { newWordQuestion, readQaLine, readThingPart } from "./questions";
 import { readNestedRule, readStateLine, readThingList, stateOf } from "./rules";
 import { step } from "./steps";
 import { SAY_STEP, STEP_FN } from "./words";
@@ -448,8 +448,9 @@ export function ask(m: Model, line: string): string {
       return (known.value.toLowerCase() === x.toLowerCase() ? EQUALS_SAY.yes : EQUALS_SAY.no).replace("{p}", prop).replace("{v}", known.value).replace("{x}", x);
     }
   }
-  // "What color is the cup?": the state said of the thing (rules.ts stateOf), so a waiting question can answer itself
-  if (ws[0] === ASK.what && ws.length === 5 && hasValues(m, ws[1]!) && opens(m, ws[2]!) !== undefined && meansOne(m, ws[3]!)) {
+  // "What color is the cup?": the state said of the thing (rules.ts stateOf), so a waiting question can answer itself;
+  // only of one thing you know about ("the cup"), never of any one of a kind ("a cup"), as in answerQuestion
+  if (ws[0] === ASK.what && ws.length === 5 && hasValues(m, ws[1]!) && opens(m, ws[2]!) !== undefined && readThingPart(m, words(line).slice(3))?.ref.k === "known") {
     const v = stateOf(m, ws[4]!, ws[1]!);
     return v === null ? SAY.dontKnow.replace("{w}", line.trim()) : QA_SAY.thingValue.replace("{X}", cap(words(line).slice(3).join(" "))).replace("{i}", ws[2]!).replace("{v}", v.to);
   }
