@@ -3,7 +3,7 @@
  * trace; a step that fails asks about that step only. A question never stores anything. Every word used to decide is
  * a taught link: the end mark, the asking words, the question shapes, the yes / no / "I don't know" words.
  */
-import { ask, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { ask, knowsMeaning, linksFrom, makeKind, meansOne, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
 import { listTruth, ruleTruth, positionInList } from "./rules";
 import { can } from "./abilities";
@@ -209,8 +209,9 @@ export function answerQuestion(m: Model, line: string): Said {
       const r = ask(m, t);
       if (!r.startsWith("I don't know")) { put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said; }
       // "Is Ben a person?" with Ben never told: a name and "a K" around it, so it asks about the name
-      // (a name is the one word the thing part takes, so "a K" is what is left)
-      const lr = rest.map((w) => w.toLowerCase()), named = lr.length === 3 && thing.rest.length === 2 && meansOne(m, lr[1]!) && m.kinds.has(lr[2]!) && !m.objects.has(lr[0]!);
+      // (a name is the one word the thing part takes, so "a K" is what is left); a word it already holds, such as a
+      // told value, is not asked about
+      const lr = rest.map((w) => w.toLowerCase()), named = lr.length === 3 && thing.rest.length === 2 && meansOne(m, lr[1]!) && m.kinds.has(lr[2]!) && !knowsMeaning(m, lr[0]!);
       const asked = named ? newWord(rest[0]!) : null;
       if (asked !== null) return asked;
       put("found", "the rest is not one thing"); return notSure(trace, Q.notOneThing.replace("{x}", rest.join(" ")));

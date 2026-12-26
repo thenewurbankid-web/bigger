@@ -29,6 +29,7 @@ log.push("== the lesson's kind");
 is("Is a person a thing?", "Yes. A person is a thing.");
 is("What are people?", "People are each a thing. They can have a name, a color, a size and a shape.");
 log.push("== what it knew before stays the same");
+asks("Is Bigger a person?", "I could not read \"Bigger a person\" as one thing, so I don't know what you are asking."); // its own name is held, so not asked about
 is("Is ship a word?", "Yes, ship is a word. I learned it.");
 is("Is a cup an object?", "Yes. A cup is an object.");
 log.push("== a new chat: nothing kept");
