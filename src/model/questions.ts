@@ -3,13 +3,14 @@
  * trace; a step that fails asks about that step only. A question never stores anything. Every word used to decide is
  * a taught link: the end mark, the asking words, the question shapes, the yes / no / "I don't know" words.
  */
-import { ask, linksFrom, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { ask, hasValues, linksFrom, propertiesOfValue, makeKind, opens, singular, store, valueOf, words, type Link, type Model, type Said, linksOfRel } from "./model";
 import { describe, truthOf } from "./things";
-import { listTruth, ruleTruth, positionInList } from "./rules";
+import { listTruth, ruleTruth, positionInList, stateOf } from "./rules";
 import { can } from "./abilities";
 import { step } from "./steps";
 import { comesAfterWord, holds, placeIn, positionAtom } from "./positions";
 import { SAY_STEP, STEP_FN } from "./words";
+import { an } from "../plain/intent";
 import { PEOPLE, QA_SAY as Q, QA_SHAPES, QA_SLOT, ROOT, type QaShape } from "./words";
 
 const QUESTION = "question", MISSING = "missing", TRUE = "true", NOT_TRUE = "not true";
@@ -149,6 +150,8 @@ function whatIs(m: Model, ref: ThingRef, t: string): string | null {
     case "your": { const v = valueOf(m, PEOPLE.you, ref.prop); return v === null ? null : Q.myValue.replace("{p}", ref.prop).replace("{v}", v.value); }
     case "named": {
       if (positionAtom(m, ref.name) !== undefined) return positionInList(m, ref.name); // "What is first?" on the list said last
+      const props = propertiesOfValue(m, ref.name.toLowerCase()); // "What is red?": "Red is a color.", each property it is a value of
+      if (props.length > 0) return props.map((p) => Q.valueIs.replace("{X}", cap(ref.name)).replace("{a}", an(p)).replace("{p}", p)).join(" ");
       const r = ask(m, t); return r.startsWith("I don't know") ? null : r;
     }
     case "answerOf": return null;
@@ -179,12 +182,14 @@ export function answerQuestion(m: Model, line: string): Said {
   const asksFor = shaped !== undefined ? shaped.sh.asks : part!.asks;
   put("asks", asksFor);
   const yes = one(m, TRUE, "sayWith"), no = one(m, NOT_TRUE, "sayWith"), dont = one(m, "missing answer", "when");
+  /** what was found, then the answer given (by default the same words) */
+  const given = (found: string, answer = found): Said => { put("found", found); put("answer", SAY_STEP.answer.given); return say(trace, answer).said; };
   const missing = (know: string | null): Said => { put("found", SAY_STEP.nothing); put("answer", SAY_STEP.answer.missing); return { ...say(trace, dont === undefined ? Q.noAnswerWord : `${dont}.${know ? ` ${know}` : ""}`).said, error: { _tag: "AnswerMissing", kind: "input", line: t } }; };
   if (shaped !== undefined) {
     const about = shaped.c![0]!; put("about", about);
     const d = describe(m, about.toLowerCase());
     if (d.startsWith("I don't know")) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   // the number word after the asking word ("what is" one thing, "what are" more than one), taught; then the thing part
   // the number word counts only where it is taught to sit: "Is and are come after what."
@@ -205,7 +210,7 @@ export function answerQuestion(m: Model, line: string): Said {
       if (byRule !== null) { put("found", SAY_STEP.found.rule.replace("{v}", byRule)); put("answer", byRule.startsWith(dont ?? "\u0000") ? SAY_STEP.answer.missing : TRUE); return say(trace, byRule).said; }
       // "Is ship a word?": the engine's identify lookup, said in the trace
       const r = ask(m, t);
-      if (!r.startsWith("I don't know")) { put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said; }
+      if (!r.startsWith("I don't know")) return given(SAY_STEP.found.older.replace("{v}", r), r);
       put("found", "the rest is not one thing"); return notSure(trace, Q.notOneThing.replace("{x}", rest.join(" ")));
     }
     if (tr.truth === null) return missing(tr.know);
@@ -218,9 +223,22 @@ export function answerQuestion(m: Model, line: string): Said {
     const name = thing.ref.k === "your" ? thing.ref.prop : thing.ref.k === "answerOf" ? thing.ref.said : thing.ref.name, low = name.toLowerCase(), sing = singular(m, low), plural = sing !== low;
     const goes = one(m, low, "goesWith") === nw;
     // a word it doesn't know, as one thing or as a plural ("What are cups?" with no plural line): its own question
-    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
+    if (!plural && !goes && !m.kinds.has(low) && thing.ref.k !== "your" && positionAtom(m, low) === undefined && propertiesOfValue(m, low).length === 0) { const q = newWordQuestion(m, name); if (q !== null) { put("found", `"${name}" is a new word`); return notSure(trace, q); } }
     if (!goes && ((number === "one") === plural)) { put("found", "the number does not agree"); return notSure(trace, Q.oneOrMore.replace("{x}", sing)); }
-    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said; }
+    if (plural && number === "more" && m.kinds.has(sing)) { const d = describe(m, sing, name); return given(d); }
+  }
+  // "What color is the cup?": a property with values, an opening word, then one thing; answered from its state
+  if (asksFor === "thing" && thing.ref.k === "named" && thing.rest.length === 3 && hasValues(m, thing.ref.name.toLowerCase()) && opens(m, thing.rest[0]!.toLowerCase()) !== undefined) {
+    const prop = thing.ref.name.toLowerCase(), of = readThingPart(m, thing.rest.slice(1));
+    if (of !== null && of.rest.length === 0 && "name" in of.ref) {
+      const x = of.ref.name.toLowerCase(), said = of.ref.said.charAt(0).toLowerCase() + of.ref.said.slice(1);
+      put("asks", prop); put("about", said);
+      // a state is said of one thing you know about ("the cup"), never of any one of a kind ("a cup")
+      const st = of.ref.k === "known" ? stateOf(m, x, prop) : null;
+      const is = thing.rest[0]!.toLowerCase();
+      if (st === null) return missing(Q.notToldValue.replace("{p}", prop).replace("{x}", said).replace("{i}", is));
+      return given(SAY_STEP.found.state.replace("{p}", prop).replace("{x}", said).replace("{v}", st.sentence), Q.thingValue.replace("{X}", cap(said)).replace("{i}", is).replace("{v}", st.to));
+    }
   }
   if (asksFor === "thing") {
     // a thing part the reader can't take whole ("can you do"): the older lookup, said in the trace
@@ -233,11 +251,11 @@ export function answerQuestion(m: Model, line: string): Said {
         const text = ends ? Q.notOneThing.replace("{x}", rest.join(" ")) : Q.notQuestionLeft.replace("{l}", t).replace("{r}", thing.rest.join(" ")).replace("{x}", thing.ref.said);
         return { learned: [], asks: null, says: [], couldNot: [text], steps: 0, trace, error: { _tag: "NotAQuestion", kind: "input", line: t } };
       }
-      put("found", SAY_STEP.found.older.replace("{v}", r)); put("answer", SAY_STEP.answer.given); return say(trace, r).said;
+      return given(SAY_STEP.found.older.replace("{v}", r), r);
     }
     const d = whatIs(m, thing.ref, t);
     if (d === null) return missing(null);
-    put("found", d); put("answer", SAY_STEP.answer.given); return say(trace, d).said;
+    return given(d);
   }
   return missing(null);
 }

@@ -4,10 +4,10 @@
  * so the line is kept as one rule, condition -> result (x is first -> x is better), with the typed sentence as its source.
  * The same form is meant for if/when lines later. Facts like "The cup is first." are states the rule looks up.
  */
-import { linksFrom, meansOne, opens, store, words, type Model, type Said, linksOfRel } from "./model";
-import { findPart, readThingPart } from "./questions";
+import { linksFrom, meansOne, opens, propertiesOfValue, store, words, type Link, type Model, type Said, linksOfRel } from "./model";
+import { findPart, newWordQuestion, readThingPart } from "./questions";
 import { positionAtom } from "./positions";
-import { CHAT_SAY as C, RULE_SAY as R } from "./words";
+import { CHAT_SAY as C, RULE_SAY as R, VALUE_OF } from "./words";
 import { pick } from "./positions";
 
 const gate = (m: Model) => ["nested", "resolved"].every((f) => linksFrom(m, f).some((l) => l.rel === "when")) && linksFrom(m, "rest").some((l) => l.rel === "says");
@@ -33,15 +33,24 @@ export function readNestedRule(m: Model, line: string): Said | null {
   return learned(s);
 }
 
-/** "The cup is first.": a state of one thing, when the word is a taught position or a rule's condition. */
+/** "The cup is first.": a state of one thing, when the word is a taught position or a rule's condition.
+ * "The cup is red.": a value of one taught property ("Red is a color."), kept as the state of that property; the thing
+ * has to be known, and a value of more than one property is not read (it would be a guess which one). */
 export function readStateLine(m: Model, line: string): Said | null {
   const lw = words(line).map((w) => w.toLowerCase());
   if (lw.length !== 4 || !meansOne(m, lw[0]!) || opens(m, lw[2]!) === undefined) return null;
-  const w = lw[3]!;
-  if (positionAtom(m, w) === undefined && !linksFrom(m, w).some((l) => l.rel === "then")) return null;
-  store(m, { from: lw[1]!, rel: "state", to: w, sentence: line.trim() });
+  const x = lw[1]!, w = lw[3]!, props = propertiesOfValue(m, w);
+  const known = m.kinds.has(x) || m.objects.has(x), value = props.length === 1 && known;
+  // "The zork is red.": red is known, the thing is not, so the question is about the thing
+  const q = props.length > 0 && !known ? newWordQuestion(m, x) : null;
+  if (q !== null) return { learned: [], asks: q, says: [], couldNot: [], steps: 0 };
+  if (!value && positionAtom(m, w) === undefined && !linksFrom(m, w).some((l) => l.rel === "then")) return null;
+  store(m, { from: x, rel: VALUE_OF.state, to: w, sentence: line.trim(), ...(value ? { prop: props[0]! } : {}) });
   return learned(line.trim());
 }
+/** "What color is the cup?": the value said last of the thing's property, or null when none was said. */
+export const stateOf = (m: Model, x: string, prop: string): Link | null =>
+  [...linksFrom(m, x)].reverse().find((l) => l.rel === VALUE_OF.state && l.prop === prop && l.not !== true) ?? null;
 
 /** "Is the cup better?": true from a rule whose condition holds for the thing; unknown when the condition isn't known. */
 export function ruleTruth(m: Model, lw: readonly string[], yes: string, dont: string): string | null {

@@ -265,6 +265,9 @@ export const QA_SAY = {
   notOneThing: "I could not read \"{x}\" as one thing, so I don't know what you are asking.",
   notQuestion: "\"{l}\" is not a question.",
   noAnswerWord: "I found no answer.",
+  thingValue: "{X} {i} {v}.",
+  valueIs: "{X} is {a} {p}.",
+  notToldValue: "No one told me what {p} {x} {i}.",
   step: { question: "1 question: {v}", asks: "2 asks for: {v}", about: "3 about: {v}", found: "4 found: {v}", answer: "5 answer: {v}" },
 } as const;
 
@@ -273,6 +276,9 @@ export const RULE_SAY = {
   yes: "{Y}. {T} {x} is {c}, and {r}.",
   dontKnow: "{D}. I know that {r}, but I don't know if {t} {x} is {c}.",
 } as const;
+
+/** R4: a value of a property ("Red is a color."), kept as value -valueOf-> property; "The cup is red." keeps the cup's state. */
+export const VALUE_OF = { rel: "valueOf", state: "state" } as const;
 
 /** The chat (use mode): what Bigger says when it keeps a line for this chat only, and lists (R3). */
 export const CHAT_SAY = { kept: "I kept it in this chat only, not in my brain: {n} new links: {l}.", keptOne: "I kept it in this chat only, not in my brain: 1 new link: {l}.", ok: "OK.", isPos: "{T} {x} is {p}.", notInList: "I don't know. No list was said in this chat.", notListed: "The {x} is not in the list.", none: "Nothing is {p}." } as const;
@@ -284,9 +290,9 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of" },
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of", value: "a value of a property" },
   nothing: "nothing", none: "none",
-  found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)" },
+  found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)", state: "the {p} said of {x}: {v}" },
   answer: { missing: "missing", given: "given" },
   chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
   failed: "A step could not run: {e}.",
@@ -298,7 +304,7 @@ export const STEP_FN = {
   store: "model.ts store", chatStore: "chat.ts Chat.run (this chat's notepad)",
   ways: "bigger.ts queryOf, OFFERS", oneWay: "bigger.ts runOnce", tried: "bigger.ts runOnce (a trial copy)",
   qa: "questions.ts readQaLine", word: "model.ts readWordLine", asking: "model.ts readAskingLine", rule: "rules.ts readNestedRule / readStateLine / readThingList",
-  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf",
+  things: "things.ts readThingsLine", madeOf: "model.ts readListLine / readCanBeInLine", chain: "model.ts runChain", failed: "errors.ts questionOf", value: "model.ts learnLine (a value of a property)",
   question: { question: "questions.ts findPart", asks: "questions.ts answerQuestion", about: "questions.ts readThingPart", found: "things.ts describe / truthOf, rules.ts ruleTruth / positionInList", answer: "questions.ts answerQuestion" },
 } as const;
 

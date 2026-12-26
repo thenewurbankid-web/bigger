@@ -14,14 +14,14 @@ import { questionOf, type StepError } from "./errors";
 import { ASKING_SHAPE, ERROR_SAY, MISSING, type Missing } from "./words";
 import { describe, isAsked, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine } from "./questions";
-import { readNestedRule, readStateLine, readThingList } from "./rules";
+import { readNestedRule, readStateLine, readThingList, stateOf } from "./rules";
 import { step } from "./steps";
 import { SAY_STEP, STEP_FN } from "./words";
 import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
-import { NO_SIGNS, type Signs } from "../plain/intent";
+import { an, NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
 import { learnKindLine, NO_KIND_FACTS, readKindLine, type KindFacts, type KindLine } from "../plain/kindcheck";
-import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, type Place } from "./words";
+import { NAME, PEOPLE, PLACES, ROOT, SAY, SHAPES, SLOT_OF, ASK, WORD_KIND, ATOMS, EQUALS_SAY, QA_SAY, VALUE_OF, type Place } from "./words";
 
 /** The root kind. No methods: what a thing has and can do are links. */
 export class Thing { readonly name: string | undefined; constructor(has: { readonly name?: string } = {}) { this.name = has.name; } }
@@ -152,6 +152,10 @@ export const store = (m: Model, l: Link) => {
 export const pluralsOf = (m: Model): ReadonlyMap<string, string> => m.plurals;
 /** A property: what a "has" line put on a kind ("A phonic has a sound."). */
 export const isProperty = (m: Model, w: string) => m.properties.has(w);
+/** A property that things have values of ("Color is a property."): any property but the word property itself. */
+export const hasValues = (m: Model, w: string) => isProperty(m, w) && w !== PLACES.property;
+/** The properties a word is a value of ("Red is a color." -> color). */
+export const propertiesOfValue = (m: Model, w: string): string[] => [...new Set(linksFrom(m, w).filter((l) => l.rel === VALUE_OF.rel && l.not !== true).map((l) => l.to))];
 
 /** Teach one line (or answer the waiting question). The only function that stores.
  * With a frozen brain, the line is first tried on a trial copy: if it would store a link that says the opposite of a
@@ -251,6 +255,12 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   if (slot === "extends") {
     // "You are a thing." / "A robot is a thing.": a kind, made as a class extending the parent
     const parent = m.kinds.get(p.filler.word);
+    // "Red is a color.": the filler is a property, not a kind, so the thing is one value that property can have
+    if (parent === undefined && !p.about.kind && p.about.word !== PEOPLE.you && p.filler.one && hasValues(m, p.filler.word)) {
+      step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.value), STEP_FN.value);
+      store(m, { from: p.about.word, rel: VALUE_OF.rel, to: p.filler.word, sentence: s });
+      return done([SAY.learned.replace("{s}", s)]);
+    }
     if (parent === undefined) { const q = newWordQuestion(m, p.filler.word); return done([], q === null ? { couldNot: [SAY.dontKnow.replace("{w}", p.filler.word)], error: { _tag: "UnknownMeaning", kind: "input", word: p.filler.word } } : { asks: q, error: { _tag: "UnknownMeaning", kind: "input", word: p.filler.word } }); }
     const name = p.about.word;
     // a kind gets its class; a particular thing is an object of its kind's class. You (Bigger) also gets a class of its own,
@@ -408,7 +418,6 @@ export const plugIdentify = (f: (m: Model, kind: string, text: string) => string
 /** "What are you?", "What is your name?", "What can you do?", "What is Bigger?", "What has a name?", "Is name your property?" */
 export function ask(m: Model, line: string): string {
   const ws = words(line).map((w) => w.toLowerCase());
-  const an = (w: string) => (/^[aeiou]/.test(w) ? "an" : "a");
   if (ws[0] !== ASK.what && ws[0] !== ASK.is) return SAY.dontKnow.replace("{w}", line.trim());
   if (ws[0] === ASK.what && ws[1] === ASK.are && ws[2] === PEOPLE.you) { const k = linked(m, PEOPLE.you, "extends"); return k === undefined ? SAY.dontKnow.replace("{w}", PEOPLE.you) : SAY.iAm.replace("{a}", an(k)).replace("{k}", k); }
   if (ws[0] === ASK.what && ws[1] === ASK.is && ws[2] === PEOPLE.your && ws[3] !== undefined) {
@@ -438,6 +447,11 @@ export function ask(m: Model, line: string): string {
       if (known === null) return SAY.dontKnowMy.replace("{p}", prop);
       return (known.value.toLowerCase() === x.toLowerCase() ? EQUALS_SAY.yes : EQUALS_SAY.no).replace("{p}", prop).replace("{v}", known.value).replace("{x}", x);
     }
+  }
+  // "What color is the cup?": the state said of the thing (rules.ts stateOf), so a waiting question can answer itself
+  if (ws[0] === ASK.what && ws.length === 5 && hasValues(m, ws[1]!) && opens(m, ws[2]!) !== undefined && meansOne(m, ws[3]!)) {
+    const v = stateOf(m, ws[4]!, ws[1]!);
+    return v === null ? SAY.dontKnow.replace("{w}", line.trim()) : QA_SAY.thingValue.replace("{X}", cap(words(line).slice(3).join(" "))).replace("{i}", ws[2]!).replace("{v}", v.to);
   }
   // "What is a cup?" / "Is a cup an object?": described and checked from the links, the chain as the reason
   if (ws[0] === ASK.what && ws[1] === ASK.is && ws.length === 4 && meansOne(m, ws[2]!)) return describe(m, singular(m, ws[3]!));
