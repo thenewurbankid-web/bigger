@@ -154,7 +154,12 @@ export const BASICS_1: readonly ConceptLesson[] = [
   { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
   { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
 ];
+/** Not, the first little word (BIGA-133). The first line links "not" to the engine's not atom, the way "Is, for a
+ * property, means equals." links "is" to equals; the second says where "not" can be read. "No means it is not true."
+ * (Yes or no) is already taught, so it is linked, not repeated. On the page: both lines store, and until the reader keeps
+ * the not, a line with "not" is still refused, never kept without its not. */
+export const NOT: ConceptLesson = { name: "Not", lines: ["Not, for a kind, means opposite.", "Not comes after is."], links: ["Yes or no"] };
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...NOT.lines] as const;
