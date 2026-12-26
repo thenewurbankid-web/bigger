@@ -140,7 +140,13 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** R4 Colors: values of the property color ("Color, size and shape are properties."). "Red is a color." means red is one
+ * value a color can be, so "The cup is red." sets the cup's color (kept in the notepad). */
+export const COLOR_LINES = [
+  "Colors means more than one color.",
+  "Red is a color.", "Blue is a color.", "Green is a color.", "Yellow is a color.", "Black is a color.", "White is a color.",
+] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...COLOR_LINES] as const;
