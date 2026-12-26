@@ -144,3 +144,8 @@ export const HOME_THINGS = [
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
 export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+
+/** Place: a small concept lesson. "A place is a part of space." alone gives no kind, so "What is a place?" got "I don't
+ * know"; "A place is a thing." is the line it reads. No place is taught: the user names one ("A city is a place."). A
+ * candidate for the page, not on it yet (it goes live only with the owner's yes). */
+export const PLACE_CONCEPT = { name: "Place", lines: ["A place is a thing.", "A place is a part of space."], links: ["Thing"] } as const;
