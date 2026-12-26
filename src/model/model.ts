@@ -288,7 +288,8 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
     // since what you are taught you can do goes on it. A kind whose meaning was not known yet is filled: the same class, now under its parent
     if ((p.about.kind || name === PEOPLE.you) && m.kinds.has(name) && meaningNotKnown(m, name)) { const C = m.kinds.get(name)!; if (parent === C || parent.prototype instanceof C) return done([], { couldNot: [SAY.dontKnow.replace("{w}", s)] }); Object.setPrototypeOf(C, parent); Object.setPrototypeOf(C.prototype, parent.prototype); }
     if (p.about.kind || name === PEOPLE.you) { if (!m.kinds.has(name)) m.kinds.set(name, makeKind(name, parent)); }
-    if (!p.about.kind) { const o = new (m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!)(); m.objects.set(name, o); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
+    // a thing already of a narrower kind stays one ("RZA is a rapper." then "RZA is a person.")
+    if (!p.about.kind) { const K = m.kinds.get(name === PEOPLE.you ? name : p.filler.word)!, had = m.objects.get(name); if (!(had instanceof K)) m.objects.set(name, new K()); const at = m.ofKind.get(p.filler.word); if (at === undefined) m.ofKind.set(p.filler.word, [name]); else at.push(name); }
     store(m, { from: name, rel: "extends", to: p.filler.word, sentence: s });
     const q2 = q ?? (named === undefined ? null : newWordQuestion(m, named));
     return done([SAY.learned.replace("{s}", s)], q2 === null ? {} : { asks: q2 });
@@ -364,7 +365,15 @@ export const asWritten = (m: Model, x: string) => {
   const l = linksFrom(m, x).find((k) => k.rel === COUNT_REL.extends && k.not !== true);
   return l?.sentence.replace(/[.!?]$/, "").split(/\s+/).find((w) => w.toLowerCase() === x) ?? x;
 };
-export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = linked(m, w, "extends"); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
+/** The kind a thing was told first; for a thing told a narrower kind after it ("GZA is a person." then "GZA is a
+ * rapper.", with "A rapper is a person."), the told kind that has every other told kind above it. Kinds read as before. */
+const kindAbove = (m: Model, w: string): string | undefined => {
+  const first = linked(m, w, "extends");
+  if (first === undefined || m.kinds.has(w) || !m.objects.has(w)) return first;
+  const ups = linksFrom(m, w).filter((l) => l.rel === "extends" && l.not !== true).map((l) => l.to);
+  return ups.find((u) => ups.every((o) => o === u || ancestors(m, u).includes(o))) ?? first;
+};
+export const ancestors = (m: Model, w: string): string[] => { const out: string[] = []; let at = kindAbove(m, w); while (at !== undefined && !out.includes(at)) { out.push(at); at = linked(m, at, "extends"); } return out; };
 /** What it knows that bears on "is P a property of X": the lines that say things of its kind have it, or have properties. */
 function reasons(m: Model, of: string, prop: string): string[] {
   const up = ancestors(m, of);
