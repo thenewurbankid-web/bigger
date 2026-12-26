@@ -140,6 +140,15 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** R7 Counting, 1.4: "and" as a taught joining word. "And joins things." lets a list say its things with "and" ("A cup
+ * and two plates.", the count from the taught numbers). "And joins sentences." lets one line say two sentences; both are
+ * kept, or neither. Not on the page yet: until the engine reads "J joins things." and "J joins sentences.", these lines
+ * are not read as meant. */
+export const AND_LINES = [
+  "A sentence is a thing.",
+  "And joins things.",
+  "And joins sentences.",
+] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
