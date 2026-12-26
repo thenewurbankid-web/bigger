@@ -140,6 +140,20 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** A small concept lesson: the concept named first, 2 to 5 lines all about it, and links to other concepts instead of
+ * repeating them. `later` holds lines kept for when the engine can read them. */
+export interface ConceptLesson { readonly name: string; readonly lines: readonly string[]; readonly links: readonly string[]; readonly later?: readonly string[] }
+/** Basics 1: Person, Animal, Noun, Adjective. Not on the page yet. Place and Thing are already taught (THINGS_PART_ONE),
+ * so they are linked, not repeated. The word and the thing are kept apart: the word "tiger" is a noun; a tiger is an
+ * animal. Person and Animal wait on the reader for "a living thing" (a word between "a" and the kind); the Noun line
+ * with "names" and "or", and the Adjective line with "describes", wait too. */
+export const BASICS_1: readonly ConceptLesson[] = [
+  { name: "Living thing", lines: ["A living thing is a thing."], links: ["Thing"] }, // added: so "a living thing" is a known kind
+  { name: "Person", lines: ["A person is a living thing.", "A person can have a name."], links: ["Living thing", "Noun"] },
+  { name: "Animal", lines: ["An animal is a living thing."], links: ["Living thing", "Noun"] },
+  { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
+  { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
+];
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
