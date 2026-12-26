@@ -148,9 +148,10 @@ export interface ConceptLesson { readonly name: string; readonly lines: readonly
  * animal. Person and Animal wait on the reader for "a living thing" (a word between "a" and the kind); the Noun line
  * with "names" and "or", and the Adjective line with "describes", wait too. */
 export const BASICS_1: readonly ConceptLesson[] = [
-  { name: "Living thing", lines: ["A living thing is a thing."], links: ["Thing"] }, // added: so "a living thing" is a known kind
+  { name: "Living thing", lines: ["A living thing is a thing.", "A living thing can live.", "A living thing can grow.", "A living thing can act.", "A living thing can reproduce."], links: ["Thing", "Reproduce"], later: ["A living thing needs food."] },
+  { name: "Reproduce", lines: ["Reproduce is an action."], links: ["Living thing"], later: ["To reproduce is to make new living things of the same kind."] },
   { name: "Person", lines: ["A person is a living thing.", "A person can have a name."], links: ["Living thing", "Noun"] },
-  { name: "Animal", lines: ["An animal is a living thing."], links: ["Living thing", "Noun"] },
+  { name: "Animal", lines: ["An animal is a living thing.", "An animal can eat."], links: ["Living thing", "Noun"] },
   { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
   { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
 ];
