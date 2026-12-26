@@ -140,7 +140,18 @@ export const HOME_THINGS = [
   "A cup is an object.", "A plate is an object.", "A table is an object.", "A towel is an object.", "A jug is an object.",
   "Cups means more than one cup.", "Plates means more than one plate.", "Tables means more than one table.", "Towels means more than one towel.", "Jugs means more than one jug.",
 ] as const;
+/** R6 People doing things: an action word with what it needs, the word before a place, and the words it asks and points
+ * with. Working copy only. "A person is a thing." is the one line about people it needs (people are task 3.2). */
+export const ACTION_LINES = [
+  "A person is a thing.",
+  ASKING_LINES[0], // "To ask for a person, use who."
+  ASKING_LINES[2], // "To ask for a place, use where."
+  "Put is an action.",
+  "Put needs a person, a thing and a place.",
+  "On comes before a place.",
+  "\"It\" and \"its\" stand for one thing named before.", // so a question can say "it" for a thing, never he or she
+] as const;
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...ACTION_LINES] as const;

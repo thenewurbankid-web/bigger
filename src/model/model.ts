@@ -16,7 +16,8 @@ import { describe, isAsked, readThingsLine } from "./things";
 import { newWordQuestion, readQaLine, readThingPart } from "./questions";
 import { readNestedRule, readStateLine, readThingList, stateOf } from "./rules";
 import { step } from "./steps";
-import { SAY_STEP, STEP_FN } from "./words";
+import { ACTION_REL, SAY_STEP, STEP_FN } from "./words";
+import { learnSentence, readActionLine } from "./actions";
 import { learnSentenceLine, readSentenceLine, type PlaceRules } from "./places";
 import { an, NO_SIGNS, type Signs } from "../plain/intent";
 import { NO_USAGE, type Usage } from "../plain/usage";
@@ -78,7 +79,7 @@ export function makeKind(name: string, parent: Kind): Kind { const C = { [cap(na
 // ---- reading what a word does: links only ----
 export const linksFrom = (m: Model, from: string): readonly Link[] => m.byFrom.get(from) ?? [];
 const REL_KEY = "\u0001";
-const INDEXED_RELS = new Set(["askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens"]);
+const INDEXED_RELS = new Set([ACTION_REL.does, ACTION_REL.marks, "askWith", "item", "is", "askPart", "askShape", "then", "plural", "extends", "can", "state", "has", "partOf", "in", "sayWith", "when", "says", "always", "position", "comesIn", "comesAfter", "article", "number", "goesWith", "endsWith", "asksFor", "gives", "item", "means", "opens"]);
 /** Every link with this relation (only the indexed lesson relations). */
 export const linksOfRel = (m: Model, rel: string): readonly Link[] => { if (!INDEXED_RELS.has(rel)) throw new Error(`not indexed: ${rel}`); return m.byFrom.get(REL_KEY + rel) ?? []; };
 export const linked = (m: Model, from: string, rel: string) => linksFrom(m, from).find((l) => l.rel === rel && l.not !== true)?.to;
@@ -201,6 +202,9 @@ function learnLine(m: Model, line: string, typed: string = line): Said {
   // a line that starts like a question ("Is a cup an object", no "?") is never stored: the ask branch reads it
   if (opens(m, ws[0] ?? "") !== undefined || ws[0] === ASK.what || linksOfRel(m, "askWith").some((l) => l.to === ws[0]))
     return { learned: [], asks: null, says: [], couldNot: [ERROR_SAY.looksLikeQuestion.replace("{l}", line.trim())], steps: 0, error: { _tag: "LooksLikeQuestion", kind: "input", line: typed } };
+  // an action word's needs ("Put needs a person, a thing and a place."), the word before a part, and a told action sentence
+  const action = readActionLine(m, ws, line) ?? learnSentence(m, typed);
+  if (action !== null) return action;
   // the things lesson: "Every object is in space.", "A place is a part of space.", "Color, size and shape are properties."
   const thing = readThingsLine(m, ws, words(line), line, (l) => learnLine(m, l, line));
   if (thing !== null) { step(SAY_STEP.reader.replace("{w}", SAY_STEP.readers.things), STEP_FN.things); return thing; }

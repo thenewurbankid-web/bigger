@@ -290,13 +290,28 @@ export const SAY_STEP = {
   tried: "I tried {o} on a copy: it {r}.", worked: "worked", didNot: "did not work",
   stored: "I stored {n} new links: {l}.", storedOne: "I stored 1 new link: {l}.", storedNothing: "I stored nothing.",
   reader: "I read it as {w}.", quoted: "\"{w}\"",
-  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of", value: "a value of a property" },
+  readers: { qa: "a line of the question lesson", word: "a line about what a word does", asking: "an asking lesson line", rule: "a rule, a state or a list of things", things: "a line of the things lesson", madeOf: "a line about what a kind is made of", value: "a value of a property", needs: "a line about what an action needs", marks: "a line about the word that comes before a part", action: "an action sentence" },
   nothing: "nothing", none: "none",
   found: { lastList: "the last list in this chat: {v}", rule: "a rule: {v}", older: "{v} (by the older lookup)", state: "the {p} said of {x}: {v}" },
   answer: { missing: "missing", given: "given" },
   chain: "I read the words in order: about \"{a}\", the word that opens a place \"{o}\", filling it \"{f}\".",
   failed: "A step could not run: {e}.",
   question: { question: "I checked if it is a question: {v}.", asks: "I looked at what it asks for: {v}.", about: "I read the thing part: {v}.", found: "I looked it up: {v}.", answer: "The answer is {v}." },
+} as const;
+
+/** Action words with needs (R6, actions.ts). The line shapes: "Put needs a person, a thing and a place." and
+ * "On comes before a place." Which word is an action, what it needs and which word marks a part come only from lines. */
+export const ACTION_SHAPE = { needs: "needs", before: ["comes", "before"] } as const;
+/** The links an action line and a told event are kept as. An event is "event 1", "event 2" ... in the order told. */
+export const ACTION_REL = { needs: "needs", marks: "marks", does: "does", part: "part", markedBy: "markedBy", event: "event" } as const;
+/** When a told event happened: a told story line says what happened before. Tense is not read yet. */
+export const ACTION_WHEN = { before: "before", now: "now" } as const;
+export const ACTION_SAY = {
+  askAfter: "{Q} did {who} {a}{rest}?",
+  parts: "The parts: {a}{l}.",
+  part: ", {q} {x}",
+  notKind: "I know {x}, but not as {a} {k}, so I could not read \"{l}\".",
+  cantAsk: "I could not read \"{l}\": {n} is missing, and I was not taught how to ask for {a} {n}.",
 } as const;
 
 /** The function behind each thinking step, shown next to it (steps.ts). */
