@@ -27,23 +27,39 @@ const fns = new Map(abilities(b.model).map((a) => [a.sentence, a.fn]));
 /** What one generated line is: its code before the comment ("// <the sentence>", gen.ts GEN). A comment alone is nothing. */
 const kindOf = (c: string): Kind => c.startsWith("class ") ? "class" : c.startsWith("readonly ") ? "field" : /^const \w+ = \(.*=>/.test(c) || /^\w+\(/.test(c) ? "function" : "nothing";
 const RANK: readonly Kind[] = ["function", "class", "field", "nothing"];
+/** A generated line carries a lesson line when its comment is that whole sentence: "// <line>", "// atom, linked by: <line>"
+ * or "// <line> -> true". A short line inside a longer sentence is not carried. */
+const carries = (c: string, line: string): boolean => {
+  const i = c.indexOf("// "); if (i < 0) return false;
+  const note = c.slice(i + 3);
+  return note === line || note.endsWith(": " + line) || note.startsWith(line + " -> ");
+};
 /** Every generated line whose comment carries the line; the line's kind is the strongest of them. */
 function backing(line: string): { kind: Kind; code: string } {
   const fn = fns.get(line);
   if (fn !== undefined) return { kind: "function", code: fn };
-  const at = code.map((c) => c.trim()).filter((c) => { const i = c.indexOf("// "); return i >= 0 && c.slice(i).includes(line); })
+  const at = code.map((c) => c.trim()).filter((c) => carries(c, line))
     .map((c) => ({ kind: kindOf(c), code: c.slice(0, c.indexOf("// ")).trim() })).filter((x) => x.kind !== "nothing");
   if (at.length === 0) return { kind: "nothing", code: "" };
   return { kind: RANK.find((k) => at.some((x) => x.kind === k))!, code: at.map((x) => x.code).join("  +  ") };
 }
 
 const FROZEN = [...WORD_LINES, ...BASE_LESSON, ...WORD_LESSON_LINES];
-const groups: [string, readonly string[], boolean][] = [
-  ["Frozen: words for is, has, can", WORD_LINES, false], ["Frozen: base lesson", BASE_LESSON, false], ["Frozen: letters, phonics and words", WORD_LESSON_LINES, false],
-  ["Page: questions and answers", LS.QA_SEED, true], ["Page: first and last", LS.QA_POSITIONS, true], ["Page: a question inside a sentence", LS.QA_NESTED, true],
-  ["Page: objects, space and properties", LS.THINGS_PART_ONE, true], ["Page: abilities", LS.ABILITY_LINES, true], ["Page: home things", LS.HOME_THINGS, true],
+const frozenGroups: [string, readonly string[]][] = [
+  ["Frozen: words for is, has, can", WORD_LINES], ["Frozen: base lesson", BASE_LESSON], ["Frozen: letters, phonics and words", WORD_LESSON_LINES],
 ];
-const rows = groups.flatMap(([g, lines, page]) => lines.map((line) => ({ g, line, page, ...backing(line) })));
+/** Headings for the printed list only. The page rows come from PAGE_LESSONS itself, so a new lesson is checked even before
+ * it has a heading, and it fails until it gets one. */
+const pageGroups: [string, readonly string[]][] = [
+  ["Page: questions and answers", LS.QA_SEED], ["Page: first and last", LS.QA_POSITIONS], ["Page: a question inside a sentence", LS.QA_NESTED],
+  ["Page: objects, space and properties", LS.THINGS_PART_ONE], ["Page: abilities", LS.ABILITY_LINES], ["Page: home things", LS.HOME_THINGS],
+];
+const NO_HEADING = "Page: no heading";
+const headingOf = (line: string): string => pageGroups.find(([, lines]) => lines.includes(line))?.[0] ?? NO_HEADING;
+const rows = [
+  ...frozenGroups.flatMap(([g, lines]) => lines.map((line) => ({ g, line, page: false, ...backing(line) }))),
+  ...(PAGE_LESSONS as readonly string[]).map((line) => ({ g: headingOf(line), line, page: true, ...backing(line) })),
+];
 
 if (process.argv.includes("--list")) {
   let last = "";
@@ -66,6 +82,8 @@ const backed = allowed.filter((l) => !nothing.includes(l));
 check("every listed line is still a page lesson line", allowed.every((l) => (PAGE_LESSONS as readonly string[]).includes(l)), allowed.filter((l) => !(PAGE_LESSONS as readonly string[]).includes(l)).join(" | "));
 check("no new page lesson line without code (a nothing line can't go live)", fresh.length === 0, fresh.join(" | "));
 check("a listed line that now has code is taken off the list (the list only shrinks)", backed.length === 0, backed.join(" | "));
+const unheaded = rows.filter((r) => r.g === NO_HEADING).map((r) => r.line);
+check("every page lesson line has a heading in this list", unheaded.length === 0, unheaded.join(" | "));
 check("a frozen line is counted once, not as a page line", FROZEN.every((l) => !(PAGE_LESSONS as readonly string[]).includes(l)));
 console.log(`\n${ok} ok, ${bad} failed`);
 if (bad > 0) process.exit(1);
