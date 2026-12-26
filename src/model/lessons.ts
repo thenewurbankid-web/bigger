@@ -155,7 +155,12 @@ export const BASICS_1: readonly ConceptLesson[] = [
   { name: "Noun", lines: ["A noun is a word."], links: ["Person", "Place", "Animal", "Thing"], later: ["A noun names a person, a place, an animal or a thing."] },
   { name: "Adjective", lines: ["An adjective is a word."], links: ["Noun", "Thing"], later: ["An adjective describes a thing."] },
 ];
+/** Who, a little word (BIGA-123). "Who" can be two kinds of word, so each line says which: in a question it asks about a
+ * person, like "What asks about a thing."; after "someone" it is the one that does the action ("someone who raps" is the
+ * one that raps). The middle line links "who" to the engine's find atom, the way "Is, for a property, means equals." links
+ * "is" to equals. Person is its own lesson, so it is linked; "Someone is a person." waits until Person is on the page. */
+export const WHO: ConceptLesson = { name: "Who", lines: ["Who asks about a person.", "Who, for an action, means find.", "Who comes after someone."], links: ["Person"], later: ["Someone is a person."] };
 /** Bigger's other abilities as lines, each tied to its function (abilities.ts). */
 export const ABILITY_LINES = ["You can ask.", "You can identify."] as const;
 /** Everything the chat page loads on top of the frozen part, in order (working copy). */
-export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS] as const;
+export const PAGE_LESSONS = [...QA_SEED, ...QA_POSITIONS, ...QA_NESTED, ...THINGS_PART_ONE, ...ABILITY_LINES, ...HOME_THINGS, ...WHO.lines] as const;
