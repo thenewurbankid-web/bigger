@@ -332,3 +332,14 @@ export const GEN = {
   noPlural: " (no plural of {k} is taught, so the name of one is used)",
   end: "export {};",
 } as const;
+
+/** What Bigger says when it answers from the chat's notepad in web search mode (web-answer.ts). One action per sentence. */
+export const WEB_SAY = {
+  yes: "Yes.",
+  maybe: "Maybe. I'm not sure, but this is what I learned:",
+  dontKnow: "I don't know.",
+  says: "{site} says \"{s}\".",
+  think: "So I think {s}.",
+  thinkYes: "So I think the answer is yes.",
+  notYet: "I don't know what {w} is yet.",
+} as const;
