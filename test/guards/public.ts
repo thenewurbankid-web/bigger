@@ -22,6 +22,8 @@ const BAD_TEXT: [RegExp, string][] = [
   [/\b(owner|coordinator)\b[^\n]{0,40}\b\d{1,2}:\d{2}/i, "a quoted chat message with its time"],
   [/\b(Nov|Dec) \d{1,2}\b[^\n]{0,20}\d{1,2}:\d{2}/, "a quoted chat message with its time"],
 ];
+// GitHub's no-reply addresses name only a public login, so they are fine.
+const noReply = (line: string) => line.replace(/[A-Za-z0-9.+<>-]*@users\.noreply\.github\.com|noreply@(github|anthropic)\.com/g, "");
 const found: string[] = [];
 for (const f of files) {
   if (SKIP.has(f)) continue;
@@ -29,7 +31,7 @@ for (const f of files) {
   let text: string;
   try { text = readFileSync(f, "utf8"); } catch { continue; }
   if (text.includes("\u0000")) continue;
-  text.split("\n").forEach((line, i) => { for (const [re, what] of BAD_TEXT) if (re.test(line)) found.push(`${f}:${i + 1}: ${what}`); });
+  text.split("\n").forEach((line, i) => { for (const [re, what] of BAD_TEXT) if (re.test(noReply(line))) found.push(`${f}:${i + 1}: ${what}`); });
 }
 for (const x of found) console.log("FAIL " + x);
 console.log(`${files.length} files scanned, ${found.length} problems`);
