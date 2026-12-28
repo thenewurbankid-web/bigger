@@ -25,6 +25,15 @@ check("\"Is a letter.\" starts like a question: not learned, nothing stored", no
 check("a known word with no meaning: never \"I don't know\" it, asks what it is", now[2] === "I know blue is a word, but not what it means here. What is blue?", now[2]);
 check("no word in the line opens a place: a typed NoOpening, asks to say it another way", now[4]!.endsWith("Can you say it another way?"), now[4]);
 check("the lines change only through the lesson", GAPS.some((_, i) => old[i] !== now[i]), "");
+out.push("== a mark at a word's edge is not part of the word");
+const n1 = b.model.links.length;
+const ball = say(b, "A ball, is a toy.");
+check("\"ball,\" is not kept as a name: the comma is its own piece, said with where it had no place", ball.error?._tag === "UnclearInput" && ball.out.startsWith("I could not read \",\" in \"A ball, is a toy.\": after \"A ball\""), ball.out);
+check("a line with a mark it can't place stores nothing", b.model.links.length === n1, `${n1} -> ${b.model.links.length}`);
+const robot = say(b, "You are a robot,");
+check("a mark is never asked about as a word: \"robot,\" is not a word to ask about", robot.out.startsWith("I could not read \",\" in") && robot.out.includes("after \"You are a robot\"") && !robot.out.includes("robot, mean"), robot.out);
+const two = say(b, "A cup is an object, a thing.");
+check("\"after\" quotes the line as typed, marks in place", two.out.includes("after \"A cup is an object\" I had no place"), two.out);
 out.push("== asking for the truth, a person, a place");
 for (const q of ["Is your name Bigger?", "Who are you?", "Where are you?"]) say(b, q);
 writeFileSync(new URL("./errors-run.txt", import.meta.url), out.join("\n") + "\n");
