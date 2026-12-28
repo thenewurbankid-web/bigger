@@ -23,7 +23,7 @@ HANDOFF.md explains how the engine works, its known gaps, and what the next rele
 
 - `src/model/` is the engine. `bigger.ts` runs a line; `model.ts` holds kinds, things and links; `questions.ts` answers; `chat.ts` is use mode; `steps.ts` records the thinking; `frozen.ts` builds, saves and loads the frozen part; `lessons.ts` holds the taught lines.
 - `src/plain/` and `src/*.ts` are older parts the engine still uses.
-- `data/frozen/` is the frozen brain and its lock. `data/wordlist/` and `data/starter-words.json` are what it was taught from.
+- `data/frozen/` is the frozen brain and its lock. `data/wordlist/` is what it was taught from.
 - `page/` is the live chat page (`app.ts`, `brain.ts`, `index.src.html`, `build.mjs`).
 - `test/model/` checks replies. `test/guards/` keeps the rules below.
 
