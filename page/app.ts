@@ -1,6 +1,7 @@
 import { abilitiesOf, gunzip, LESSON_GROUPS, loadFrozenFrom, newChat, teachPageLessons, text } from "./brain";
 import type { Bigger, Ran } from "../src/model/bigger";
 import type { Chat } from "./brain";
+import { speechLang, watchListening, type Listening } from "./listen";
 const $ = (i: string) => document.getElementById(i)!;
 let page: Bigger | null = null, chat: Chat | null = null, busy = false;
 const status = (s: string) => { $("status").textContent = s; };
@@ -52,7 +53,7 @@ async function ask(q: string) {
 }
 const scroll = () => { const v = $("chatView"); v.scrollTop = v.scrollHeight; };
 const syncGo = () => { ($("go") as HTMLButtonElement).disabled = busy || !chat || !($("q") as HTMLTextAreaElement).value.trim(); };
-function reset() { if (!page) return; chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
+function reset() { if (!page) return; ears?.stop(); heardSays(""); chat = newChat(page); $("log").innerHTML = ""; $("hero").hidden = false; show("chat"); }
 type View = "chat" | "can" | "docs";
 const TITLES: Record<View, string> = { chat: "Bigger", can: "What I can do", docs: "Docs" };
 function show(v: View) { for (const k of ["chat", "can", "docs"] as View[]) { $(k + "View").hidden = k !== v; $("to" + k[0]!.toUpperCase() + k.slice(1)).classList.toggle("on", k === v); } $("composer").hidden = v !== "chat"; $("title").textContent = TITLES[v]; $("side").classList.remove("open"); if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); }
@@ -98,13 +99,30 @@ async function boot() {
     status(`Ready · ${((performance.now() - t0) / 1000).toFixed(1)} s · frozen part ${lock.trim()} + ${lessons.length} lesson lines${notRead.length ? `, ${notRead.length} not read` : ""}`);
     renderCan();
     const v0 = hashView(); reset(); if (v0 !== "chat") show(v0);
-    const q = $("q") as HTMLTextAreaElement; q.disabled = false; q.focus();
+    const q = $("q") as HTMLTextAreaElement; q.disabled = false; ($("mic") as HTMLButtonElement).disabled = false; q.focus();
   } catch (e) { status("Could not start Bigger: " + (e as Error).message); }
 }
 const q = $("q") as HTMLTextAreaElement;
-q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 200) + "px"; syncGo(); });
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 200) + "px"; if (!q.value) heardSays(""); syncGo(); });
 q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askf").dispatchEvent(new Event("submit", { cancelable: true })); } });
-$("askf").addEventListener("submit", (e) => { e.preventDefault(); const v = q.value.trim(); if (v && !busy && chat) { q.value = ""; q.style.height = "auto"; ask(v); } });
+$("askf").addEventListener("submit", (e) => { e.preventDefault(); const v = q.value.trim(); if (v && !busy && chat) { q.value = ""; q.style.height = "auto"; heardSays(""); ask(v); } });
+/** Say a question: on-device listening puts what it heard in the box, after "I heard:", for the person to check. Only the person sends it. */
+let ears: Listening | null = null, listening = false;
+const HEAR = "Say your question", STOP_HEAR = "Stop listening";
+const mic = $("mic") as HTMLButtonElement;
+function heardSays(s: string) { const h = $("heard"); h.textContent = s; h.hidden = !s; }
+function micOn(on: boolean) { listening = on; mic.setAttribute("aria-pressed", String(on)); mic.setAttribute("aria-label", on ? STOP_HEAR : HEAR); }
+mic.addEventListener("click", async () => {
+  if (!ears) return;
+  if (listening) { ears.stop(); return; }
+  micOn(true); heardSays("Listening…");
+  const said = await ears.listen();
+  micOn(false);
+  if (said) { q.value = said; q.dispatchEvent(new Event("input")); heardSays("I heard:"); } else heardSays("");
+  q.focus();
+});
+watchListening(speechLang(document.documentElement.lang, "en-US"), (l) => { ears = l; mic.hidden = !l; });
+addEventListener("pagehide", () => ears?.stop());
 $("sugg").addEventListener("click", async (e) => { const b = (e.target as HTMLElement).closest("button"); if (b && chat) for (const x of b.dataset.q!.split("|")) await ask(x); });
 $("new").addEventListener("click", reset);
 $("toChat").addEventListener("click", () => show("chat"));

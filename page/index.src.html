@@ -54,6 +54,8 @@ details.ab[open] summary{border-bottom:1px solid var(--line)}
 textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:8px 0;max-height:200px;outline:none}
 #go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 #go:disabled{opacity:.3;cursor:default}
+#mic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--muted)}#mic:hover{background:var(--hover)}#mic:disabled{opacity:.3;cursor:default}#mic[aria-pressed=true]{color:var(--acc);background:var(--accbg)}
+.heard{flex:none;align-self:center;font-size:14px;color:var(--acc)}
 .fine{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 #status{font-size:13px;color:var(--muted)}
 .docs h1{font-size:32px;line-height:1.1;margin:24px 0 8px}.docs h2{font-size:21px;margin:28px 0 6px}
@@ -110,6 +112,8 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:inher
 <p>Its <b>frozen part</b> (finished and checked): what is, has and can do, letters, phonics and their sounds, and 47,418 words by spelling. On top of that, the lessons being taught now: questions and answers, first and last, objects, space and properties, and five home things.</p>
 <h2>Use mode</h2>
 <p>This chat is use mode. Each chat gets its own notepad. When you tell Bigger something, like "A cup, a jug, a plate.", it says "OK." and keeps it in that chat's notepad only. Its brain doesn't change. A new chat or a reload starts clean, so nothing a visitor says stays.</p>
+<h2>Saying a question</h2>
+<p>The 🎤 button lets you say your question instead of typing it. Your browser turns your voice into words on your own device; the page only uses this where the browser promises it runs on the device, and never uses speech recognition that runs on a server. The first time, your browser may need to download its English speech pack. What it heard goes into the box after "I heard:" for you to check and fix. It is never sent until you press send. If your browser can't listen on your device, the button doesn't show.</p>
 <h2>For developers</h2>
 <p>One way in for everything a person says:</p>
 <pre><code>const bigger = new Bigger(model)
@@ -119,7 +123,7 @@ const r = bigger.run("What is a cup?")
 </div></div>
 
 <div class="composer" id="composer">
-<form class="box" id="askf"><textarea id="q" rows="1" placeholder="Ask Bigger" aria-label="Your question" disabled></textarea><button id="go" type="submit" aria-label="Send" disabled>↑</button></form>
+<form class="box" id="askf"><span id="heard" class="heard" hidden></span><textarea id="q" rows="1" placeholder="Ask Bigger" aria-label="Your question" aria-describedby="heard" disabled></textarea><button id="mic" type="button" aria-label="Say your question" aria-pressed="false" hidden disabled>🎤</button><button id="go" type="submit" aria-label="Send" disabled>↑</button></form>
 <div class="fine">Replies are exactly what Bigger says. Nothing is rewritten.</div>
 </div>
 </div>
