@@ -17,7 +17,8 @@
     "test:guards": "tsx test/guards/public.ts && tsx test/guards/no-llm.ts && tsx test/guards/words-in-code.ts",
     "build": "node page/build.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "test:words": "tsx test/words/plan.ts"
+    "test:words": "tsx test/words/plan.ts",
+    "check:changed": "tsx test/changed/run.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -23,6 +23,7 @@ Needs Node 22.
 ```sh
 npm ci
 npm run check      # type check, all tests, then build the page into page/out/
+npm run check:changed   # the same, but skips each test whose files are unchanged since it passed here
 ```
 
 To try the page on your own computer, build it and serve `page/out/` with any static server, for example `npx serve page/out`.
