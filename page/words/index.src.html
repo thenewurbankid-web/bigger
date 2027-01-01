@@ -23,7 +23,13 @@
   li { padding: .6rem .8rem; border-radius: .8rem; max-width: 90%; }
   li.you { align-self: flex-end; background: var(--accent); color: #fff; }
   li.bigger { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
-  li small { display: block; color: var(--muted); font-size: .8rem; }
+  li small { display: block; color: var(--muted); font-size: .8rem; margin-top: .2rem; }
+  .answers { display: flex; gap: .4rem; margin-top: .4rem; }
+  .answers button { padding: .35rem .9rem; }
+  h2 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+  #knows { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+  #knows li { background: var(--card); border: 1px solid var(--line); border-radius: .6rem; max-width: none; }
+  #knows:empty::before { content: "Nothing yet."; color: var(--muted); }
   footer { margin-top: 2rem; font-size: .9rem; }
   a { color: var(--accent); }
 </style>
@@ -31,17 +37,24 @@
 <body>
 <main>
   <h1>Bigger: word shapes</h1>
-  <p>A draft. Each word checks what it needs before and after it. When something is missing, Bigger asks about it in its own words. It knows only the word <b>thing</b> to start with, and forgets everything when you close the page.</p>
+  <p>A draft. Each word checks what it needs before and after it. When something is missing, Bigger asks about it in its own words. It knows only the words <b>thing</b> and <b>property</b> to start with, and forgets everything when you close the page.</p>
+  <p id="dictionary">Loading the dictionary…</p>
   <form id="say"><input id="line" autocomplete="off" placeholder="Program is a thing" aria-label="A sentence for Bigger"><button>Say</button></form>
   <div class="tries">
     <button type="button" data-line="Bigger">Bigger</button>
     <button type="button" data-line="Bigger is a program">Bigger is a program</button>
     <button type="button" data-line="Program is a thing">Program is a thing</button>
     <button type="button" data-line="Bigger has a name">Bigger has a name</button>
+    <button type="button" data-line="Bigger has finished">Bigger has finished</button>
+    <button type="button" data-line="Feeling is a property">Feeling is a property</button>
+    <button type="button" data-line="Well is a feeling">Well is a feeling</button>
+    <button type="button" data-line="Bigger has a well">Bigger has a well</button>
   </div>
   <ol id="log" aria-live="polite"></ol>
-  <footer><p>Words with code so far: thing, is, has, a. Bigger's teaching wiki is <a href="https://thenewurbankid-web.github.io/bigger-wiki/">here</a>.</p></footer>
+  <h2>What Bigger knows</h2>
+  <ul id="knows"></ul>
+  <footer><p>Words with code so far: thing, property, is, has, a. The dictionary is WordNet 3.0 from Princeton University, used under its licence. Bigger's teaching wiki is <a href="https://thenewurbankid-web.github.io/bigger-wiki/">here</a>.</p></footer>
 </main>
-<script>/*APP*/</script>
+<script type="module">/*APP*/</script>
 </body>
 </html>
