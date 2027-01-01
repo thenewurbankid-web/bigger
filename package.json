@@ -2,6 +2,7 @@
   "name": "bigger",
   "version": "0.3.0",
   "description": "Bigger, a small helper robot you teach in plain English. It knows only what it was taught.",
+  "license": "Apache-2.0",
   "directories": {
     "test": "test"
   },

@@ -43,3 +43,16 @@ chat.run("What is a cup?");
 ## How changes go live
 
 Every pull request runs the checks. When a change is merged into `main` and the checks pass, the page is built and published by itself.
+
+## Licence
+
+Bigger's own code is under the [Apache License 2.0](LICENSE). If you pass it on, or something built from it, keep the
+[NOTICE](NOTICE) file with it ("This product includes Bigger").
+
+The Apache licence covers the code: `src/` (apart from the lessons), `page/`, `test/` and the scripts in `tools/`.
+It does not cover:
+
+- **The lessons**, the taught lines in `src/lessons.ts` and `src/model/lessons.ts`. They have no licence yet.
+- **The word lists, the dictionary and the frozen brain** in `data/`, and the word lists and run outputs in
+  `tools/tagger/`. Each keeps its own licence, listed in [DATA-SOURCES.md](DATA-SOURCES.md).
+- **Other people's code** that Bigger uses, such as the npm packages in `package.json`. Each keeps its own licence.

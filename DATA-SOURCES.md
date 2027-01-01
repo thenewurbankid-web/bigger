@@ -19,7 +19,7 @@ Sources:
 - UniMorph: https://unimorph.github.io (CC BY-SA)
 - Dolch word list: https://en.wikipedia.org/wiki/Dolch_word_list
 
-The code itself has no licence yet.
+The code itself is under the Apache License 2.0 (see `LICENSE`, `NOTICE` and the Licence section of `README.md`). These lists, and the lessons, are not.
 
 ## Word tagger (`tools/tagger/`)
 
