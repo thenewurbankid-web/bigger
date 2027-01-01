@@ -36,7 +36,7 @@ const kindFrom = (after: Sense): Kind => after.kind === "property" ? (after.base
 /** The dictionary's thing meanings of a word that could be the one: the most used, and any used at least half as much. */
 const thingMeanings = (dictionary: Dictionary, word: string): Offer[] => {
   const things = dictionary(key(word))?.senses.filter((s) => s.tag === "thing") ?? [];
-  return things.filter((s) => s.uses * 2 >= things[0]!.uses).map((s) => ({ gloss: s.gloss, chain: s.chain ?? [] }));
+  return things.filter((s) => s.uses * 2 >= things[0]!.uses).map((s) => ({ gloss: s.gloss, chain: s.chain ?? [], stepGloss: s.stepGloss }));
 };
 /** A new word whose most used meaning is a thing that reaches thing step by step is offered as a thing, not read as a property. */
 const newThing = (dictionary: Dictionary, word: string): Offer[] => {

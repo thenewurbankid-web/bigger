@@ -7,7 +7,7 @@ const PAGE = process.argv[2] || "http://127.0.0.1:8765/words/";
 const lines = ["Feeling is a property", "Well is a feeling", "Program is a thing", "Bigger is a program", "Bigger has a well"];
 const want = {
   yes: ["ok", "What did Bigger write?", "What is dog?"],
-  no: ["What is the well that Bigger has?", "What did Bigger write?", "What is dog?"],
+  no: ["Which step is wrong: a well is an excavation or an excavation is a thing?", "What did Bigger write?", "What is dog?"],
 };
 (async () => {
   const browser = await chromium.launch();

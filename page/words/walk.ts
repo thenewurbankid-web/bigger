@@ -91,7 +91,8 @@ export const makeBigger = (dictionary: Dictionary = () => undefined, memory: Mem
     waiting = e;
     const chain = o.chain.length ? [WHICH, IS, ...list(o.chain.map(a))] : [];
     const subject = chain.length ? [...a(e.word).slice(0, -1), e.word + ",", ...chain.slice(0, -1), chain[chain.length - 1] + ","] : a(e.word);
-    return { ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, ...a(e.word), IS, o.gloss])} ${asked([IS, ...subject, ...a(THING), e.owner, HAS])}`, waiting: true };
+    const step = o.stepGloss ? ` ${told([...a(o.chain[0]!), IS, o.stepGloss])}` : "";
+    return { ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, ...a(e.word), IS, o.gloss])}${step} ${asked([IS, ...subject, ...a(THING), e.owner, HAS])}`, waiting: true };
   }
 
   /** Keep one link: the word's meaning comes from the next step's (a step already known as a thing is used as it is). */

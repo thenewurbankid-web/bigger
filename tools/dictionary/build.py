@@ -46,15 +46,17 @@ def chain(synset, common):
     """The steps from a meaning up WordNet's "is a kind of" links to thing, or None if it never gets there.
     A step is said only if it is the commonest meaning of its name and its words are common, so the
     question stays plain ("whole", "placental" and "chordate" are left out)."""
-    steps, seen = [], set()
+    steps, seen, nearest = [], set(), None
     while len(seen) <= 20:
         up = synset.hypernyms() + synset.instance_hypernyms()
         if not up: return None
         synset = up[0]
-        if synset.name() in THING_MEANINGS: return steps
+        # Never drop every step: keep the nearest one, with its plain meaning to read.
+        if synset.name() in THING_MEANINGS: return steps or ([nearest] if nearest else [])
         if synset in seen: return None
         seen.add(synset)
         name = plain_name(synset)
+        nearest = nearest or {"step": name, "gloss": synset.definition()}
         meanings = sorted(wn.synsets(name.replace(" ", "_"), "n"), key=lambda s: -usage(s, name.replace(" ", "_")))
         if meanings and meanings[0] == synset and all(w in common for w in name.split()): steps.append(name)
     return None
@@ -78,7 +80,9 @@ for word in words:
         per[t] = per.get(t, 0) + 1
         sense = {"tag": t, "gloss": s.definition(), "uses": usage(s, word)}
         steps = chain(s, common) if t == "thing" else None
-        if steps is not None: sense["chain"] = steps
+        if steps is not None:
+            sense["chain"] = [x if isinstance(x, str) else x["step"] for x in steps]
+            if steps and not isinstance(steps[0], str): sense["stepGloss"] = steps[0]["gloss"]
         senses.append(sense)
     if not senses: continue
     entry = {"senses": senses}

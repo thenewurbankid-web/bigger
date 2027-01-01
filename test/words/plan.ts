@@ -8,7 +8,7 @@ const words: Record<string, Entry> = JSON.parse(readFileSync(new URL("../../data
 const dictionary = (w: string) => words[w];
 const known = ["Program is a thing", "Bigger is a program"];
 const feeling = ["Feeling is a property", "Well is a feeling", ...known];
-const well = "A dictionary says a well is a deep hole or shaft dug or drilled to obtain water or oil or gas or brine. Is a well a thing Bigger has?";
+const well = "A dictionary says a well is a deep hole or shaft dug or drilled to obtain water or oil or gas or brine. An excavation is a hole in the ground made by excavating. Is a well, which is an excavation, a thing Bigger has?";
 const dog = "A dictionary says a dog is a member of the genus Canis (probably descended from the common wolf) that has been domesticated by man since prehistoric times; occurs in many breeds. Is a dog, which is a domestic animal, an animal and a living thing, a thing Bigger has?";
 
 type Case = { lines: string[]; says: string | null; later?: true };
@@ -25,7 +25,7 @@ const plan: Case[] = [
   { lines: [...feeling, "Bigger has a well"], says: well },
   { lines: [...feeling, "Bigger has a well", "yes"], says: null },
   { lines: [...feeling, "Bigger has a well", "yes", "Bigger has a well"], says: null },
-  { lines: [...feeling, "Bigger has a well", "no"], says: "What is the well that Bigger has?" },
+  { lines: [...feeling, "Bigger has a well", "no"], says: "Which step is wrong: a well is an excavation or an excavation is a thing?" },
   { lines: [...feeling, "Bigger has a well", "no", "Bigger has a well"], says: well },
   // A new word the dictionary says is a thing: one question with the whole chain; yes keeps every link, no asks which step.
   { lines: [...known, "Bigger has a dog"], says: dog },
