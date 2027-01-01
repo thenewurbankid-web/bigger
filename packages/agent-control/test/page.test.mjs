@@ -138,9 +138,9 @@ test("a form becomes its own tool with a schema from its named fields, and fills
     required: ["email"],
   })
   for (const name of ["page_read", "page_click", "page_type", "page_choose", "page_open_link"]) assert.ok(tools.some((t) => t.name === name), name)
-  const result = await viaWebMcp("form_sign_up", { email: "a@b.co", agree: true, plan: "pro" })
+  const result = await viaWebMcp("form_sign_up", { email: "someone at example", agree: true, plan: "pro" })
   assert.equal(result.ok, true, result.error)
-  assert.deepEqual(await page.evaluate(() => window.sent), { email: "a@b.co", plan: "pro", agree: true })
+  assert.deepEqual(await page.evaluate(() => window.sent), { email: "someone at example", plan: "pro", agree: true })
 })
 
 test("a consequential click asks the person: Deny stops it, Allow does it", async () => {
