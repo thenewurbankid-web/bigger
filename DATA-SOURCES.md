@@ -19,3 +19,14 @@ Sources:
 - Dolch word list: https://en.wikipedia.org/wiki/Dolch_word_list
 
 The code itself has no licence yet.
+
+## Word tagger (`tools/tagger/`)
+
+The tagger fetches its sources at setup or on first use into `tools/tagger/.cache/`, which is never committed. Only our own code and test lines are in the repo.
+
+| Source | Licence |
+|---|---|
+| Moby thesaurus (npm `moby`) | Public domain (Grady Ward) |
+| Wiktionary via kaikki.org | CC BY-SA 4.0 (fetched per word, not shipped) |
+| WordNet 3.0 via NLTK data | WordNet licence (Princeton) |
+| spaCy `en_core_web_sm` 3.8.0 | MIT |
