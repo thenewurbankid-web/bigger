@@ -26,6 +26,7 @@ MOBY = os.environ.get("MOBY", os.path.join(CACHE, "moby", "package", "words.txt"
 SENSES_FILE = os.environ.get("WIKTIONARY_SENSES")   # optional: one JSON file of all senses, word -> [{pos, gloss, tags}]
 TAGS = ("thing", "attribute", "value", "action")
 SENSES_PER_CLASS = 3          # only the commonest senses of each word class count
+TIE = 3                       # a meaning used at least a third as much as the commonest is a real tie
 SHAPE_WORDS = {"be", "have", "not"}   # run by code in the shape, never tagged
 KNOWN = {}                    # words Bigger was already told, word -> tag (filled from --known)
 SKIP_JOBS = {"DET", "AUX", "PART", "ADP", "PRON", "CCONJ", "SCONJ", "PUNCT", "NUM", "SPACE"}
@@ -194,6 +195,23 @@ BASE_WORDS = {"thing", "property", "value", "action"}   # how each shape is said
 BASE_NAME = {n: {"attribute": "property"}.get(t, t) for n, t in BASE.items() if t in ("thing", "attribute") and n not in BASE_WORDS}
 
 
+def split_meanings(w):
+    """When the word's meanings of its class in the sentence are a real tie (chains_of keeps only those)
+    and their chains end differently, each said with its end: "a set of data ... (an abstraction)"."""
+    pos = {"NOUN": "n", "PROPN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}.get(w["job"].split("/")[0])
+    mine = [c for c in w.get("chains", []) if c.get("pos") == pos and c["end"] in ("base", "ask")]
+    ends = {(c["end"], c["tag"]) for c in mine}
+    if len(ends) < 2:
+        return None
+    said = {"thing": "a thing", "attribute": "a property", "value": "a value", "action": "an action", None: "an abstraction"}
+    out, seen = [], set()
+    for c in mine:
+        if (c["end"], c["tag"]) not in seen:
+            seen.add((c["end"], c["tag"]))
+            out.append(f"{c['meaning']} ({said[c['tag']]})")
+    return out
+
+
 def chain_for(w):
     """The chain behind the guess: the one of the word's class in the sentence that reached a base word
     of a picked tag, else one that stopped at an abstraction."""
@@ -280,7 +298,7 @@ def chains_of(word):
     out, best = [], {}
     for s in sorted(wn.synsets(word), key=lambda s: -usage(s, word)):
         p = s.pos().replace("s", "a")
-        if p in best and usage(s, word) * 2 < best[p]:
+        if p in best and usage(s, word) * TIE < best[p]:
             continue
         best.setdefault(p, usage(s, word))
         c = chain(word, s)
@@ -317,13 +335,15 @@ def tag_word(token):
     # the sentence picks among what the books allow; with no books, the sentence alone
     picked = [t for t in possible if t in here and (books[t] or not books)] or possible
     used = usage_by_tag(word) or usage_by_tag(lemma)
-    if len(picked) > 1 and used:        # rule 3: the common tag wins; a real tie (within half) stays open
-        top = max(used[t] for t in picked)
-        picked = [t for t in picked if used[t] * 2 >= top]
     chains = chains_of(word) or chains_of(lemma)
-    decided = {c["tag"] for c in chains if c["end"] == "base"} & set(picked)
+    pos = {"NOUN": "n", "PROPN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}.get(token.pos_)
+    mine = [c for c in chains if c["pos"] == pos] or chains
+    decided = {c["tag"] for c in mine if c["end"] == "base"} & set(picked)
     if len(picked) > 1 and len(decided) == 1:   # the chains lead where they reach a base word
         picked = sorted(decided)
+    elif len(picked) > 1 and used:      # rule 3, only where the chains don't decide: the common tag wins
+        top = max(used[t] for t in picked)
+        picked = [t for t in picked if used[t] * TIE >= top]
     return {"usage": {t: used[t] for t in possible}, "chains": chains,"word": token.text, "lemma": lemma, "job": f"{token.pos_}/{token.tag_}/{token.dep_}",
             "possible": possible, "picked": picked,
             "votes": {t: books[t] + (t in here) for t in possible}, "sources": sources}
@@ -389,6 +409,10 @@ def doubt(sentence):
     """The question Bigger should ask; when the asked word's chains reach no base word and loop, it asks about the loop too."""
     words, q = shape_doubt(sentence)
     asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()]
+    for w in asked[-1:]:                 # meanings used about as much that end differently: ask which one
+        split = split_meanings(w)
+        if split and not q.startswith("("):
+            return words, f"Which {w['word']} is it: " + " or ".join(split) + "?"
     for w in asked[-1:]:                 # one question that carries the whole chain behind the guess
         c = chain_for(w)
         if c and not q.startswith("("):
@@ -511,7 +535,7 @@ def thing_meanings(w):
     seen = []
     for s in things:
         plain = short(s.definition(), 5)
-        if usage(s, word) * 2 >= top and plain not in seen:
+        if usage(s, word) * TIE >= top and plain not in seen:
             seen.append(plain)
     return seen[:3]
 

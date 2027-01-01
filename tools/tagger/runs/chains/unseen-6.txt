@@ -1,0 +1,154 @@
+> Bigger has a story.
+      chain      [ask  ] story > message > communication > abstraction
+      chain      [ask  ] story > fiction > literary composition > writing > written communication > communication > abstraction
+  LINK:  Story is an abstraction.
+  DOUBT: Is story, which is an abstraction, a thing Bigger has, like a message that tells the ..., or a property of Bigger?
+> Bigger has a cup.
+      chain      [base ] cup > crockery > tableware > ware > article > artifact > whole > object  = thing
+      chain      [ask  ] cup > containerful > indefinite quantity > measure > abstraction
+      chain      [base ] cup > shape > change > cause  = action
+  DOUBT: Which cup is it: a small open container usually used ... (a thing) or the quantity a cup will hold (an abstraction)?
+> Bigger has a plan.
+      chain      [ask  ] plan > idea > content > cognition > psychological feature > abstraction
+      chain      [loop ] plan > intend > have > have
+      chain      [loop ] plan > think > use > put > use
+      chain      [base ] plan > create by mental act > make  = action
+  LINK:  Plan is an idea.
+  LINK:  Idea is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is plan, which is an idea, a cognition, a psychological feature and an abstraction, a thing Bigger has, like a series of steps to ..., or a property of Bigger?
+> Bigger has a temper.
+      chain      [base ] temper > annoyance > anger > emotion > feeling > state  = attribute
+      chain      [base ] temper > feeling > state  = attribute
+      chain      [base ] temper > ill nature > disposition > nature > trait > attribute  = attribute
+      chain      [loop ] temper > harden > change > undergo > change
+      chain      [loop ] temper > modify > change > undergo > change
+      chain      [base ] temper > adjust  = action
+  LINK:  Temper is an anger.
+  LINK:  Anger is an emotion.
+  LINK:  Emotion is a feeling.
+  LINK:  Feeling is a property.
+  DOUBT: What is Bigger's temper, which is an anger, an emotion and a feeling?
+> Bigger is gentle.
+      chain      [base ] gentle > level > property  = value
+      chain      [base ] gentle > good > good > morality > quality > attribute  = value
+      chain      [base ] gentle > sound property > sound property > property  = value
+      chain      [base ] gentle > calm > comfort > give  = action
+      chain      [loop ] gentle > promote > delegate > appoint > delegate
+      chain      [base ] gentle > pet > caress > stroke > touch > seduce  = action
+  LINK:  Gentle is a value of level.
+  LINK:  Level is a property.
+  DOUBT: Is gentle Bigger's level?
+> Bigger has a wheel.
+      chain      [base ] wheel > machine > mechanical device > mechanism > device > instrumentality > artifact > whole > object  = thing
+      chain      [loop ] wheel > revolve > turn > move > travel > travel
+      chain      [base ] wheel > handwheel > control > mechanism > device > instrumentality > artifact > whole > object  = thing
+      chain      [base ] wheel > transport > move > cause  = action
+      chain      [loop ] wheel > travel > travel
+  LINK:  A wheel is a mechanical device.
+  LINK:  A mechanical device is a device.
+  LINK:  A device is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Which wheel, which is a mechanical device, a device and an artifact, does Bigger have: a simple machine consisting of ... or a handwheel that is used ...?
+> Bigger has a thought.
+      chain      [ask  ] thought > content > cognition > psychological feature > abstraction
+      chain      [loop ] thought > evaluate > think > use > put > use
+      chain      [loop ] thought > expect > evaluate > think > use > put > use
+      chain      [loop ] thought > use > put > use
+      chain      [loop ] thought > remember
+      chain      [base ] thought > imagine > create by mental act > make  = action
+  LINK:  Thought is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is thought, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the content of cognition, or a property of Bigger?
+> Bigger is a tree.
+      chain      [base ] tree > woody plant > vascular plant > plant > organism > living thing > whole > object  = thing
+      chain      [base ] tree > steer > control > practice  = action
+      chain      [base ] tree > plant  = action
+      chain      [loop ] tree > chase > pursue > travel > travel
+      chain      [base ] tree > elongate > lengthen > increase > change > cause  = action
+  LINK:  A tree is a woody plant.
+  LINK:  A woody plant is a vascular plant.
+  LINK:  A vascular plant is an organism.
+  LINK:  An organism is a living thing.
+  LINK:  A living thing is a thing.
+  DOUBT: Is a tree, which is a woody plant, a vascular plant, an organism and a living thing, a thing?
+> Bigger has a wish.
+      chain      [loop ] wish > desire > feel > undergo > change > undergo
+      chain      [loop ] wish > desire > feel > undergo > change > undergo
+      chain      [base ] wish > desire > feeling > state  = attribute
+      chain      [ask  ] wish > request > speech act > act > event > psychological feature > abstraction
+  DOUBT: Which wish is it: a specific feeling of desire (a property) or an expression of some desire or ... (an abstraction)?
+> Bigger has a colour.
+      chain      [base ] colour > color > visual property > property  = attribute
+      chain      [ask  ] colour > material > substance > part > relation > abstraction
+      chain      [ask  ] colour > race > group > abstraction
+      chain      [base ] colour > kind  = thing
+      chain      [base ] colour > interest > power > quality > attribute  = attribute
+      chain      [base ] colour > timbre > sound property > property  = attribute
+  DOUBT: Which colour is it: any material used for its color (an abstraction) or (physics) the characteristic of quarks that ... (a thing) or interest and variety and intensity (a property)?
+> Bigger has a bag.
+      chain      [base ] bag > container > instrumentality > artifact > whole > object  = thing
+      chain      [base ] bag > capture > get  = action
+      chain      [loop ] bag > sag > sink > change posture > change > undergo > change
+      chain      [loop ] bag > stick out > run > be > occupy > populate > be
+      chain      [loop ] bag > steal > take > take > use > use > put > use
+      chain      [base ] bag > pack > encase > enclose > surround > touch > seduce  = action
+  LINK:  A bag is a container.
+  LINK:  A container is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a bag, which is a container and an artifact, a thing Bigger has?
+> Bigger is busy.
+      chain      [stuck] busy
+      chain      [loop ] busy > work > exert > act > perform > act
+  DOUBT: Is busy Bigger's aggressiveness? (My meanings for busy go round at act: is act a thing, a property or an action?)
+> Bigger has a habit.
+      chain      [ask  ] habit > custom > practice > cognition > psychological feature > abstraction
+      chain      [ask  ] habit > custom > practice > activity > act > event > psychological feature > abstraction
+      chain      [loop ] habit > dress > change state > change > undergo > change
+  LINK:  Habit is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is habit, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like an established custom, or a property of Bigger?
+> Bigger has a coat.
+      chain      [base ] coat > overgarment > garment > clothing > covering > artifact > whole > object  = thing
+      chain      [base ] coat > cover > supply > give  = action
+      chain      [loop ] coat > dress > change state > change > undergo > change
+  LINK:  A coat is an overgarment.
+  LINK:  An overgarment is a garment.
+  LINK:  A garment is a clothing.
+  LINK:  A clothing is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a coat, which is an overgarment, a garment, a clothing and an artifact, a thing Bigger has?
+> Bigger has walked.
+      chain      [loop ] walked > travel > travel
+      chain      [loop ] walked > accompany > travel > travel
+      chain      [base ] walked > score > gain > obtain > get  = action
+      chain      [loop ] walked > traverse > pass > travel > travel
+      chain      [loop ] walked > play > compete > compete
+      chain      [loop ] walked > behave > act > perform > act
+  DOUBT: (nothing to ask: walk needs nothing after it)
+> Bigger has carried.
+      chain      [base ] carried > move > cause  = action
+      chain      [loop ] carried > have > have
+      chain      [base ] carried > bring > transport > move > cause  = action
+      chain      [loop ] carried > communicate > interact > act > perform > act
+      chain      [base ] carried > hold > transport > move > cause  = action
+      chain      [base ] carried > hold > take > sleep together > copulate > join  = action
+  DOUBT: What did Bigger carry?
+> Bigger has a weight.
+      chain      [base ] weight > physical property > property  = attribute
+      chain      [base ] weight > charge > change > cause  = action
+      chain      [base ] weight > bias > prejudice > influence > affect > change > cause  = action
+  LINK:  Weight is a physical property.
+  LINK:  Physical property is a property.
+  DOUBT: What is Bigger's weight, which is a physical property?
+> Bigger is a word.
+      chain      [ask  ] word > language unit > part > relation > abstraction
+      chain      [base ] word > express > convey > impart  = action
+  LINK:  Word is a language unit.
+  LINK:  Language unit is a part.
+  LINK:  Part is a relation.
+  LINK:  Relation is an abstraction.
+  DOUBT: Is a word, which is a language unit, a part, a relation and an abstraction, a thing or a property?

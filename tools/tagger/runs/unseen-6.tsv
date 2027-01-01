@@ -1,0 +1,19 @@
+# line	expected (written before the first run)	first run asked (chains before common meanings, ties at a third)	mark
+Bigger has a story.	Thing or property asked (abstract)	Is story, which is an abstraction, a thing Bigger has, like a message that tells the ..., or a property of Bigger?	right
+Bigger has a cup.	A thing Bigger has, chain to thing	Which cup is it: a small open container usually used ... (a thing) or the quantity a cup will hold (an abstraction)?	partly
+Bigger has a plan.	Thing or property asked (or which plan)	Is plan, which is an idea, a cognition, a psychological feature and an abstraction, a thing Bigger has, like a series of steps to ..., or a property of Bigger?	right
+Bigger has a temper.	What is Bigger's temper? (property)	What is Bigger's temper, which is an anger, an emotion and a feeling?	right
+Bigger is gentle.	Is gentle Bigger's temper (or nature, manner)? a value question	Is gentle Bigger's level?	wrong
+Bigger has a wheel.	A thing Bigger has (asking which wheel is fine)	Which wheel, which is a mechanical device, a device and an artifact, does Bigger have: a simple machine consisting of ... or a handwheel that is used ...?	right
+Bigger has a thought.	Thing or property asked	Is thought, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the content of cognition, or a property of Bigger?	right
+Bigger is a tree.	Is a tree a thing? (chain to thing)	Is a tree, which is a woody plant, a vascular plant, an organism and a living thing, a thing?	right
+Bigger has a wish.	Thing or property asked	Which wish is it: a specific feeling of desire (a property) or an expression of some desire or ... (an abstraction)?	right
+Bigger has a colour.	What is Bigger's colour? (or ask which)	Which colour is it: any material used for its color (an abstraction) or (physics) the characteristic of quarks that ... (a thing) or interest and variety and intensity (a property)?	wrong
+Bigger has a bag.	A thing Bigger has	Is a bag, which is a container and an artifact, a thing Bigger has?	right
+Bigger is busy.	A value question	Is busy Bigger's aggressiveness? (My meanings for busy go round at act: is act a thing, a property or an action?)	wrong
+Bigger has a habit.	Thing or property asked (or property)	Is habit, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like an established custom, or a property of Bigger?	right
+Bigger has a coat.	A thing Bigger has (asking which is fine)	Is a coat, which is an overgarment, a garment, a clothing and an artifact, a thing Bigger has?	right
+Bigger has walked.	Nothing to ask (walk needs nothing after it)	(nothing to ask: walk needs nothing after it)	right
+Bigger has carried.	What did Bigger carry?	What did Bigger carry?	right
+Bigger has a weight.	What is Bigger's weight? (or ask which)	What is Bigger's weight, which is a physical property?	right
+Bigger is a word.	Thing or property asked (abstract)	Is a word, which is a language unit, a part, a relation and an abstraction, a thing or a property?	right
