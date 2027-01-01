@@ -19,9 +19,15 @@ const want = {
     page.on("request", (r) => { if (!r.url().startsWith(new URL(PAGE).origin)) problems.push("sent out: " + r.url()); });
     await page.goto(PAGE);
     await page.waitForFunction(() => !document.querySelector("#dictionary").textContent.startsWith("Loading"));
-    for (const line of lines) { await page.fill("#line", line); await page.press("#line", "Enter"); }
+    const sayLine = async (line) => {
+      const before = await page.locator("#log li").count();
+      await page.fill("#line", line);
+      await page.press("#line", "Enter");
+      await page.waitForFunction((n) => document.querySelectorAll("#log li").length >= n + 2, before);
+    };
+    for (const line of lines) await sayLine(line);
     await page.click(`.answers button:has-text("${pick === "yes" ? "Yes" : "No"}")`);
-    for (const line of ["Bigger has written", "Bigger is a dog"]) { await page.fill("#line", line); await page.press("#line", "Enter"); }
+    for (const line of ["Bigger has written", "Bigger is a dog"]) await sayLine(line);
     const said = await page.$$eval("#log li.bigger", (ls) => ls.slice(5).map((l) => l.firstChild.textContent));
     const pass = JSON.stringify(said) === JSON.stringify(want[pick]) && problems.length === 0;
     if (!pass) failed++;

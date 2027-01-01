@@ -10,12 +10,14 @@ const log = document.querySelector<HTMLOListElement>("#log")!;
 const knows = document.querySelector<HTMLUListElement>("#knows")!;
 const status = document.querySelector<HTMLParagraphElement>("#dictionary")!;
 
+// Nothing is sent before both files are in, so a line typed early is never lost.
+form.addEventListener("submit", (event) => event.preventDefault());
+const wordFile: Words = await fetch("words.json").then((r) => r.json());
 const words: Record<string, Entry> = await fetch("dictionary.json").then((r) => r.json()).then((d) => d.words).catch(() => ({}));
 const count = Object.keys(words).length;
 status.textContent = count
   ? `The dictionary has ${count.toLocaleString()} common words (WordNet 3.0). It only offers; Bigger keeps nothing from it without your yes.`
   : "The dictionary did not load, so Bigger asks without it.";
-const wordFile: Words = await fetch("words.json").then((r) => r.json());
 const bigger = makeBigger(wordFile, (w) => words[w]);
 
 const bubble = (who: "you" | "bigger", text: string, small?: string) => {
