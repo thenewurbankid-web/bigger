@@ -1,0 +1,29 @@
+{
+  "name": "agent-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lets a coding agent use your web app while your dev server runs: the page's buttons, forms and links become WebMCP tools, with a badge and a ghost cursor the person can watch.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./page": "./dist/page.js",
+    "./server": "./dist/server.js",
+    "./vite": "./dist/vite.js"
+  },
+  "bin": { "agent-control": "./dist/cli.js" },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm test"
+  },
+  "peerDependencies": { "vite": ">=5" },
+  "peerDependenciesMeta": { "vite": { "optional": true } },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3",
+    "@types/node": "22.19.1",
+    "vite": "7.2.2"
+  }
+}

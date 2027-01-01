@@ -1,0 +1,70 @@
+{
+ "ticket": "Ticket 4: agent-control package, used by Bigger Studio",
+ "frozen": true,
+ "subtasks": [
+  {
+   "id": "page",
+   "owner": "dev agent A",
+   "files": [
+    "src/page/scan.ts",
+    "src/page/tools.ts",
+    "src/page/webmcp.ts",
+    "src/page/client.ts",
+    "src/page/index.ts"
+   ],
+   "check": "test/page.test.mjs",
+   "status": "merged, checks pass"
+  },
+  {
+   "id": "overlay",
+   "owner": "dev agent B",
+   "files": [
+    "src/page/overlay.ts"
+   ],
+   "check": "test/overlay.test.mjs",
+   "status": "merged, checks pass"
+  },
+  {
+   "id": "hub",
+   "owner": "dev agent C",
+   "files": [
+    "src/server/hub.ts",
+    "src/server/vite.ts",
+    "src/server/stdio.ts",
+    "src/server/cli.ts"
+   ],
+   "check": "test/hub.test.mjs",
+   "status": "merged, checks pass"
+  },
+  {
+   "id": "example",
+   "owner": "ledger",
+   "files": [
+    "example/"
+   ],
+   "check": "test/example.test.mjs",
+   "status": "done: test/example.test.mjs passes (MCP add, tick, delete with Allow; prod build clean)"
+  },
+  {
+   "id": "studio",
+   "owner": "ledger",
+   "files": [
+    "Bigger Studio box files (kept outside this repo)"
+   ],
+   "check": "studio bridge test",
+   "status": "done: drop-in box files + test; the app thread builds and signs 0.5"
+  }
+ ],
+ "decisions": [
+  "WebMCP shape changes fast: the spec's main branch now has window.toolManager.registerTool({name, execute, naturalLanguageProperties}); Chrome's docs and older drafts use document/navigator.modelContext.registerTool. The page offers tools to whichever exists, and to none when the browser has none.",
+  "Claude Code reaches the page through the dev server's hub over MCP HTTP (POST /__agent/mcp), with a stdio proxy for agents without HTTP.",
+  "Built-in tools work by ref from page_read; each form also becomes its own tool. Consequential presses ask the person on the page.",
+  "Bigger Studio offers only Bigger's own tools (scan: false), so no page tool can press Yes without the owner's words."
+ ],
+ "merges": [
+  "page+overlay+hub in one tree, npm test 20/20",
+  "build.mjs: page.js as iife (hub serves it as a classic script)",
+  "scan: redrawn elements keep their refs",
+  "vite: token kept in node_modules/.cache so restarts keep Claude's URL"
+ ]
+}
