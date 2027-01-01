@@ -1,7 +1,7 @@
 // The word file for the word-shapes page: the few words that have code, and the words Bigger's questions use.
 // Every other word gets its meaning from a taught sentence.
 import { Effect } from "effect";
-import { Clash, DoesNotFit, Missing, type Dictionary, type Kind, type Memory, type Sense, type Shape, key, say } from "./kinds";
+import { Clash, DoesNotFit, Missing, type Dictionary, type Kind, type Memory, type Offer, type Sense, type Shape, key, say } from "./kinds";
 
 /** The two words that start every meaning. They have code, not a definition. */
 export const THING = "thing";
@@ -9,7 +9,7 @@ export const PROPERTY = "property";
 /** The word that asks. */
 export const WHAT = "what";
 /** The word that waits for the next word and passes it on. */
-export const A = "a";
+export const A = "a", AN = "an";
 /** The word that tells what a word is; asking uses it too. */
 export const IS = "is";
 export const HAS = "has";
@@ -19,7 +19,10 @@ export const MEANING = "meaning";
 export const YES = ["yes", "y", "yeah", "ok"];
 export const NO = ["no", "n", "nope"];
 /** Other words Bigger's questions are made of. */
-export const OR = "or", THE = "the", OF = "of", DID = "did", THAT = "that", CAN = "can", MEAN = "mean";
+export const OR = "or", THE = "the", OF = "of", DID = "did", THAT = "that", CAN = "can", MEAN = "mean", WHICH = "which", AND = "and";
+export const WHICH_STEP_IS_WRONG = ["which", "step", "is", "wrong"];
+/** The letters after which "an" is said instead of "a". */
+export const AN_BEFORE = "aeiou";
 export const DICTIONARY_SAYS = ["a", "dictionary", "says"];
 export const IS_THAT_THE = ["is", "that", "the"];
 
@@ -31,9 +34,14 @@ export const BASE: Record<string, Sense> = { [THING]: base("thing"), [PROPERTY]:
 const kindFrom = (after: Sense): Kind => after.kind === "property" ? (after.base ? "property" : "value") : after.kind;
 
 /** The dictionary's thing meanings of a word that could be the one: the most used, and any used at least half as much. */
-const thingMeanings = (dictionary: Dictionary, word: string) => {
+const thingMeanings = (dictionary: Dictionary, word: string): Offer[] => {
   const things = dictionary(key(word))?.senses.filter((s) => s.tag === "thing") ?? [];
-  return things.filter((s) => s.uses * 2 >= things[0]!.uses).map((s) => s.gloss);
+  return things.filter((s) => s.uses * 2 >= things[0]!.uses).map((s) => ({ gloss: s.gloss, chain: s.chain ?? [] }));
+};
+/** A new word whose most used meaning is a thing that reaches thing step by step is offered as a thing, not read as a property. */
+const newThing = (dictionary: Dictionary, word: string): Offer[] => {
+  const top = dictionary(key(word))?.senses.find((s) => s.tag !== "action");
+  return top?.tag === "thing" && top.chain ? thingMeanings(dictionary, word).filter((o) => dictionary(key(word))!.senses.find((s) => s.gloss === o.gloss)?.chain) : [];
 };
 
 /** The shapes of the words that have code: what each needs before and after it, and what it does. */
@@ -55,9 +63,11 @@ export const shapesFor = (memory: Memory, dictionary: Dictionary): Record<string
       const thing = before.senses[0]!.meaning, word = after.letters;
       const fits = after.senses.find((s) => s.kind !== "value");
       if (after.senses.length > 0 && !fits) {
-        return Effect.fail(new DoesNotFit({ word, owner: before.letters, glosses: article ? thingMeanings(dictionary, word) : [], sentence }));
+        return Effect.fail(new DoesNotFit({ word, owner: before.letters, offers: article ? thingMeanings(dictionary, word) : [], sentence }));
       }
       if (fits?.kind === "thing") { thing[word] = fits.meaning; return Effect.succeed(sentence); }
+      const offers = after.senses.length === 0 && article ? newThing(dictionary, word) : [];
+      if (offers.length > 0) return Effect.fail(new DoesNotFit({ word, owner: before.letters, offers, sentence }));
       const entry = after.senses.length === 0 && !article ? dictionary(key(word)) : undefined;
       if (entry?.base) return entry.takesObject ? Effect.fail(new Missing({ gap: { did: entry.base, doer: before.letters } })) : Effect.succeed(sentence);
       if (!(word in thing)) thing[word] = undefined;

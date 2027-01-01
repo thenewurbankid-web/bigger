@@ -2,7 +2,8 @@
 
 For the most used words in data/wordlist/words.txt, it keeps each word's WordNet 3.0 senses (most used first, at most
 3 per kind, only ones seen in WordNet's tagged texts, none marked rude or slang), each with a tag the shapes understand (thing, property, value, action) and its gloss,
-a verb form's base ("finished" -> "finish"), and whether the verb takes something after it.
+a verb form's base ("finished" -> "finish"), whether the verb takes something after it, and for a thing meaning its
+"chain" of plain steps up to thing ("dog" -> domestic animal, animal, living thing).
 Sense use counts and takes_object() follow tools/tagger/tag.py. The page only reads the file; nothing is stored in
 Bigger from it without the user's yes.
 
@@ -34,12 +35,37 @@ def takes_object(verb):
         else: no += usage(s, verb)
     return yes >= no and yes > 0
 
+# WordNet meanings that are said as the base word "thing" (as in tools/tagger/base-words.txt).
+THING_MEANINGS = {"object.n.01", "physical_entity.n.01"}
+
+def plain_name(synset):
+    """The name of a meaning people use most."""
+    return max(synset.lemmas(), key=lambda l: l.count()).name().replace("_", " ")
+
+def chain(synset, common):
+    """The steps from a meaning up WordNet's "is a kind of" links to thing, or None if it never gets there.
+    A step is said only if it is the commonest meaning of its name and its words are common, so the
+    question stays plain ("whole", "placental" and "chordate" are left out)."""
+    steps, seen = [], set()
+    while len(seen) <= 20:
+        up = synset.hypernyms() + synset.instance_hypernyms()
+        if not up: return None
+        synset = up[0]
+        if synset.name() in THING_MEANINGS: return steps
+        if synset in seen: return None
+        seen.add(synset)
+        name = plain_name(synset)
+        meanings = sorted(wn.synsets(name.replace(" ", "_"), "n"), key=lambda s: -usage(s, name.replace(" ", "_")))
+        if meanings and meanings[0] == synset and all(w in common for w in name.split()): steps.append(name)
+    return None
+
 def tag(synset):
     if synset.pos() == "v": return "action"
     if synset.pos() in ("a", "s", "r"): return "value"
     return NOUN_TAGS.get(synset.lexname(), "thing")
 
 words = [l.strip() for l in open("data/wordlist/words.txt") if l.strip() and not l.startswith("#")][:HOW_MANY]
+common = set(words)
 out = {}
 for word in words:
     senses, per = [], {}
@@ -50,7 +76,10 @@ for word in words:
         t = tag(s)
         if per.get(t, 0) >= 3: continue
         per[t] = per.get(t, 0) + 1
-        senses.append({"tag": t, "gloss": s.definition(), "uses": usage(s, word)})
+        sense = {"tag": t, "gloss": s.definition(), "uses": usage(s, word)}
+        steps = chain(s, common) if t == "thing" else None
+        if steps is not None: sense["chain"] = steps
+        senses.append(sense)
     if not senses: continue
     entry = {"senses": senses}
     base = wn.morphy(word, wn.VERB)
