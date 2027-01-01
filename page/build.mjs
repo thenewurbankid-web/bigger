@@ -10,3 +10,9 @@ writeFileSync(here("out/index.html"), readFileSync(here("index.src.html"), "utf8
 copyFileSync(here("../data/frozen/brain-frozen.json.gz"), here("out/brain-frozen.json.gz"));
 copyFileSync(here("../data/frozen/brain-frozen.LOCK"), here("out/brain-frozen.LOCK"));
 console.log("page/out/index.html " + (readFileSync(here("out/index.html")).length / 1000).toFixed(0) + " KB");
+
+// The word-shapes page (a draft, separate from Bigger's chat): page/words/ into page/out/words/.
+const words = await build({ entryPoints: [here("words/app.ts").pathname], bundle: true, minify: true, format: "iife", platform: "browser", target: "es2020", write: false });
+mkdirSync(here("out/words/"), { recursive: true });
+writeFileSync(here("out/words/index.html"), readFileSync(here("words/index.src.html"), "utf8").replace("/*APP*/", () => words.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")));
+console.log("page/out/words/index.html " + (readFileSync(here("out/words/index.html")).length / 1000).toFixed(0) + " KB");
