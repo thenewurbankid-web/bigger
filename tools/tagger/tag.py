@@ -54,7 +54,7 @@ def head_noun(gloss):
 def wordnet_attribute_of(synset):
     """For an adjective sense, the slot it fills: tall -> stature."""
     links = synset.attributes() or [a for s in synset.similar_tos() for a in s.attributes()]
-    return common_word(links[0], climb=True) if links else None
+    return common_word(links[0]) if links else None
 
 
 def usage(synset, word):
@@ -190,6 +190,8 @@ def from_spacy(token):
 BASE = dict(row.split("\t") for row in open(os.path.join(HERE, "base-words.txt")).read().split("\n")
             if row and not row.startswith("#"))
 CHAIN_LIMIT = 15
+BASE_WORDS = {"thing", "property", "value", "action"}   # how each shape is said
+BASE_NAME = {n: {"attribute": "property"}.get(t, t) for n, t in BASE.items() if t in ("thing", "attribute") and n not in BASE_WORDS}
 
 
 def genus(synset):
@@ -241,11 +243,11 @@ def base_of(synset):
 def chain(word, synset):
     """word > parent > parent ... until a base word (ends "base"), a meaning seen before (ends "loop"),
     or nothing more to follow (ends "stuck"). Links are followed first; the definition text only where there is none."""
-    words, seen, s, filled = [word], [synset], synset, False
+    words, seen, s, filled, steps = [word], [synset], synset, False, []
     while len(words) <= CHAIN_LIMIT:
         s, how = step(s)
         if s == "thing":
-            return {"chain": words + ["thing"], "end": "base", "tag": "thing"}
+            return {"chain": words + ["thing"], "end": "base", "tag": "thing", "steps": steps + [("thing", None, how)]}
         if s is None:
             break
         filled = filled or how == "fills"
@@ -254,9 +256,10 @@ def chain(word, synset):
             return {"chain": words + [name], "end": "loop", "tag": None, "loop": name}
         words.append(name)
         seen.append(s)
+        steps.append((name, s, how))
         tag = base_of(s)
         if tag:                         # an adjective that fills a property is a value of it
-            return {"chain": words, "end": "base", "tag": "value" if filled and tag == "attribute" else tag}
+            return {"chain": words, "end": "base", "tag": "value" if filled and tag == "attribute" else tag, "steps": steps}
     return {"chain": words, "end": "stuck", "tag": None}
 
 
@@ -271,6 +274,7 @@ def chains_of(word):
         c = chain(word, s)
         c["meaning"] = short(s.definition(), 6)
         c["wordnet_tag"] = tag_of_synset(s)
+        c["pos"] = p
         out.append(c)
     return out[:6]
 
@@ -325,10 +329,68 @@ def slot_of(tagged):
     return None
 
 
+def a_(name):
+    return ("an " if name[:1].lower() in "aeiou" else "a ") + name
+
+
+def plain_steps(c):
+    """The chain's steps as Bigger would say them: a step is left out when its word mostly means something else
+    (so it would mislead), and a step that is another name for a base word is said as that base word."""
+    out = []
+    for name, synset, how in c.get("steps", []):
+        said = BASE_NAME.get(name, name)
+        if synset is not None and said == name and name not in BASE and how != "fills":
+            usual = sorted(wn.synsets(name.replace(" ", "_"), synset.pos()), key=lambda x: -usage(x, name.replace(" ", "_")))
+            if usual and usual[0] != synset:
+                continue
+        if not out or out[-1][0] != said:
+            out.append((said, how))
+    return out
+
+
+def chain_links(word, c):
+    """The links a yes confirms, one line each: "A dog is a domestic animal.", "Tall is a value of height."."""
+    lines, before, verb = [], word, c["tag"] == "action"
+    for name, how in plain_steps(c):
+        if verb:
+            lines.append(f"To {before} is a way to {name}.")
+        elif how == "fills":
+            lines.append(f"{before.capitalize()} is a value of {name}.")
+        else:
+            subject = a_(before) if c["tag"] == "thing" else before
+            lines.append(f"{subject[0].upper() + subject[1:]} is {a_(name)}.")
+        before = name
+    return lines
+
+
+def chain_phrase(c, skip=0):
+    """", which is a domestic animal, an animal and a living thing," for one question."""
+    names = [n for n, _ in plain_steps(c)][skip:-1]      # the last one is the base word the question already says
+    if not names:
+        return ""
+    said = [a_(n) for n in names]
+    listed = said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return f", which is {listed},"
+
+
 def doubt(sentence):
     """The question Bigger should ask; when the asked word's chains reach no base word and loop, it asks about the loop too."""
     words, q = shape_doubt(sentence)
     asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()]
+    for w in asked[-1:]:                 # one question that carries the whole chain behind the guess
+        pos = {"NOUN": "n", "PROPN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}.get(w["job"].split("/")[0])
+        fits = [c for c in w["chains"] if c["end"] == "base" and c["tag"] in w["picked"]]
+        c = next((c for c in fits if c["pos"] == pos), fits[0] if fits else None)
+        if c and not q.startswith("("):
+            w["asked_chain"], w["links"] = c["chain"], chain_links(w["word"].lower(), c)
+            import re
+            steps = plain_steps(c)
+            slot = steps[0][0] if steps and steps[0][1] == "fills" else None
+            # a value question already names its slot ("Bigger's height"): the chain goes on from the slot
+            at = re.search(rf"\b{re.escape(slot or w['word'])}\b", q, re.I)
+            if at:
+                q = q[:at.end()] + chain_phrase(c, skip=1 if slot else 0) + q[at.end():]
+                q = q.replace(",?", "?")
     for w in asked[-1:]:
         if not any(c["end"] == "base" for c in w["chains"]):
             loop = next((c["loop"] for c in w["chains"] if c["end"] == "loop"), None)
@@ -467,4 +529,7 @@ if __name__ == "__main__":
                 print(f"      chain      [{c['end']:<5}] {' > '.join(c['chain'])}" + (f"  = {c['tag']}" if c["tag"] else ""))
             for src, s in w["sources"].items():
                 print(f"      {src:<10} " + ("; ".join(f"{t}: {short(v[0])[:60]}" for t, v in s.items()) or "-"))
+        for w in words:
+            for line in w.get("links", []):
+                print(f"  LINK:  {line}")
         print(f"  DOUBT: {q}\n")

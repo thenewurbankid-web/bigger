@@ -28,6 +28,7 @@ python3 test.py                               # compare with runs/
 2. **What a verb needs.** WordNet's verb frames say if a verb mostly takes something after it: "has built" asks "What did Bigger build?", "has slept" asks nothing.
 3. **Common meanings first.** WordNet's use counts rank the meanings; a meaning used at least half as much as the top one is a real tie and is asked.
 4. **Definition chains.** Each meaning is followed up to a base word (`base-words.txt`): WordNet's own "is a kind of" link first, the slot an adjective fills next, the definition's main word only where there is neither. A chain stops at a base word or the first time it comes back to a meaning; when the asked word's chains reach no base word and go round, Bigger asks about the word where it went round. Where the chains reach one base word, they decide the tag. `python3 tag.py` prints every chain.
+5. **One question with the whole chain.** The chain behind the guess goes into the question ("Is a dog, which is a domestic animal, an animal and a living thing, a thing Bigger has?"), and the links a yes would confirm come out as lines ("A dog is a domestic animal.", `links` in `--json`). A step is left out when its word mostly means something else ("whole", "being"), and other names for a base word are said as it ("object" as "thing").
 
 ## Tests
 - `runs/tuned.tsv`: the lines it was built on, with the question each gives. `test.py` fails when one changes.
