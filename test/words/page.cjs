@@ -1,13 +1,13 @@
 // A browser check of the built word-shapes page, on a phone and a desktop: the well flow with yes and with no,
-// "Bigger has finished", a word the dictionary knows, and that the page fetches nothing from anywhere else.
+// "Bigger has written", a word the dictionary knows, and that the page fetches nothing from anywhere else.
 // Not part of npm run check (it needs Playwright and a browser). Run it after npm run build:
 //   (cd page/out && python3 -m http.server 8765) &   then   node test/words/page.cjs [page URL]
 const { chromium, devices } = require("playwright");
 const PAGE = process.argv[2] || "http://127.0.0.1:8765/words/";
 const lines = ["Feeling is a property", "Well is a feeling", "Program is a thing", "Bigger is a program", "Bigger has a well"];
 const want = {
-  yes: ["ok", "What did Bigger finish?", "What is dog?"],
-  no: ["What is the well that Bigger has?", "What did Bigger finish?", "What is dog?"],
+  yes: ["ok", "What did Bigger write?", "What is dog?"],
+  no: ["What is the well that Bigger has?", "What did Bigger write?", "What is dog?"],
 };
 (async () => {
   const browser = await chromium.launch();
@@ -21,7 +21,7 @@ const want = {
     await page.waitForFunction(() => !document.querySelector("#dictionary").textContent.startsWith("Loading"));
     for (const line of lines) { await page.fill("#line", line); await page.press("#line", "Enter"); }
     await page.click(`.answers button:has-text("${pick}")`);
-    for (const line of ["Bigger has finished", "Bigger is a dog"]) { await page.fill("#line", line); await page.press("#line", "Enter"); }
+    for (const line of ["Bigger has written", "Bigger is a dog"]) { await page.fill("#line", line); await page.press("#line", "Enter"); }
     const said = await page.$$eval("#log li.bigger", (ls) => ls.slice(5).map((l) => l.firstChild.textContent));
     const pass = JSON.stringify(said) === JSON.stringify(want[pick]) && problems.length === 0;
     if (!pass) failed++;
