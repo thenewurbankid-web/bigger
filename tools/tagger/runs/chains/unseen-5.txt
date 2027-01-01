@@ -1,0 +1,144 @@
+> Bigger has a job.
+      chain      [ask  ] job > activity > act > event > psychological feature > abstraction
+      chain      [loop ] job > cheat > deceive > victimize > wrong > treat > interact > act > perform > act
+      chain      [loop ] job > hire > prosecute > act > perform > act
+      chain      [loop ] job > work > hire > prosecute > act > perform > act
+      chain      [base ] job > invest > spend > pay > give  = action
+  LINK:  Job is an activity.
+  LINK:  Activity is an event.
+  LINK:  Event is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is job, which is an activity, an event, a psychological feature and an abstraction, a thing Bigger has, like the principal activity in your ..., or a property of Bigger?
+> Bigger has an idea.
+      chain      [ask  ] idea > content > cognition > psychological feature > abstraction
+  LINK:  Idea is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is idea, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the content of cognition, or a property of Bigger?
+> Bigger has a table.
+      chain      [ask  ] table > array > arrangement > group > abstraction
+      chain      [base ] table > delay > wait  = action
+      chain      [base ] table > arrange  = action
+  LINK:  Table is an array.
+  LINK:  Array is a group.
+  LINK:  Group is an abstraction.
+  DOUBT: Is table, which is an array, a group and an abstraction, a thing Bigger has, like a set of data arranged ..., or a property of Bigger?
+> Bigger is a lamp.
+      chain      [base ] lamp > source of illumination > device > instrumentality > artifact > whole > object  = thing
+  LINK:  A lamp is a source of illumination.
+  LINK:  A source of illumination is a device.
+  LINK:  A device is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a lamp, which is a source of illumination, a device and an artifact, a thing?
+> Bigger has a goal.
+      chain      [ask  ] goal > content > cognition > psychological feature > abstraction
+  LINK:  Goal is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is goal, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the state of affairs that ..., or a property of Bigger?
+> Bigger has a door.
+      chain      [base ] door > movable barrier > barrier > obstruction > structure > artifact > whole > object  = thing
+  LINK:  A door is a movable barrier.
+  LINK:  A movable barrier is a barrier.
+  LINK:  A barrier is an obstruction.
+  LINK:  An obstruction is a structure.
+  LINK:  A structure is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a door, which is a movable barrier, a barrier, an obstruction, a structure and an artifact, a thing Bigger has?
+> Bigger has a mood.
+      chain      [base ] mood > feeling > state  = attribute
+  DOUBT: Is a mood a thing Bigger has?
+> Bigger is calm.
+      chain      [ask  ] calm > possession > control > activity > act > event > psychological feature > abstraction
+      chain      [base ] calm > comfort > give  = action
+      chain      [base ] calm > disposition > nature > trait > attribute  = attribute
+  LINK:  Calm is a possession.
+  LINK:  Possession is an activity.
+  LINK:  Activity is an event.
+  LINK:  Event is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Calm, which is a possession, an activity, an event, a psychological feature and an abstraction, is a value. Which property of Bigger is calm?
+> Bigger has a home.
+      chain      [base ] home > direction > path > line > location > object  = thing
+      chain      [base ] home > residence > address > geographic point > point > location > object  = thing
+      chain      [base ] home > housing > structure > artifact > whole > object  = thing
+      chain      [base ] home > land > object  = thing
+      chain      [base ] home > house > shelter > supply > give  = action
+      chain      [loop ] home > return > travel > travel
+  LINK:  A home is a residence.
+  LINK:  A residence is a geographic point.
+  LINK:  A geographic point is a location.
+  LINK:  A location is a thing.
+  DOUBT: Which home, which is a residence, a geographic point and a location, does Bigger have: where you live at a ... or housing that someone is living ...?
+> Bigger has a question.
+      chain      [ask  ] question > questioning > request > speech act > act > event > psychological feature > abstraction
+      chain      [ask  ] question > subject > message > communication > abstraction
+      chain      [base ] question > challenge > invite > request > ask > request > communicate > convey > transfer > move > cause  = action
+      chain      [loop ] question > ask > address > communicate > interact > act > perform > act
+  LINK:  Question is a questioning.
+  LINK:  Questioning is a speech act.
+  LINK:  Speech act is an event.
+  LINK:  Event is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is question, which is a questioning, a speech act, an event, a psychological feature and an abstraction, a thing Bigger has, like an instance of questioning, or a property of Bigger?
+> Bigger has a shoe.
+      chain      [base ] shoe > footwear > covering > artifact > whole > object  = thing
+      chain      [loop ] shoe > dress > change state > change > undergo > change
+  LINK:  A shoe is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a shoe, which is an artifact, a thing Bigger has?
+> Bigger is a song.
+      chain      [ask  ] song > musical composition > music > auditory communication > communication > abstraction
+  LINK:  Song is a musical composition.
+  LINK:  Musical composition is a music.
+  LINK:  Music is an auditory communication.
+  LINK:  Auditory communication is an abstraction.
+  DOUBT: Is a song, which is a musical composition, a music, an auditory communication and an abstraction, a thing or a property?
+> Bigger has an answer.
+      chain      [base ] answer > state  = attribute
+      chain      [ask  ] answer > statement > message > communication > abstraction
+      chain      [ask  ] answer > statement > message > communication > abstraction
+  LINK:  Answer is a statement.
+  LINK:  Statement is an abstraction.
+  DOUBT: Is answer, which is a statement and an abstraction, a thing Bigger has, like a statement (either spoken or ..., or a property of Bigger?
+> Bigger is empty.
+      chain      [base ] empty > status > condition > state  = value
+      chain      [base ] empty > change > cause  = action
+      chain      [loop ] empty > change state > change > undergo > change
+      chain      [loop ] empty > leave > travel > travel
+      chain      [base ] empty > container > instrumentality > artifact > whole > object  = thing
+  LINK:  Empty is a value of status.
+  LINK:  Status is a condition.
+  LINK:  Condition is a property.
+  DOUBT: Is empty Bigger's status, which is a condition?
+> Bigger has a rule.
+      chain      [ask  ] rule > concept > idea > content > cognition > psychological feature > abstraction
+      chain      [ask  ] rule > practice > cognition > psychological feature > abstraction
+      chain      [base ] rule > control > practice  = action
+      chain      [ask  ] rule > direction > message > communication > abstraction
+      chain      [base ] rule > decide > reach  = action
+  LINK:  Rule is a concept.
+  LINK:  Concept is an idea.
+  LINK:  Idea is a cognition.
+  LINK:  Cognition is a psychological feature.
+  LINK:  Psychological feature is an abstraction.
+  DOUBT: Is rule, which is a concept, an idea, a cognition, a psychological feature and an abstraction, a thing Bigger has, like a principle or condition that ..., or a property of Bigger?
+> Bigger has jumped.
+      chain      [loop ] jumped > move > travel > travel
+      chain      [loop ] jumped > move > travel > travel
+      chain      [loop ] jumped > assail > attack > contend > prosecute > act > perform > act
+      chain      [loop ] jumped > wax > increase > change magnitude > change > undergo > change
+      chain      [loop ] jumped > look > be > have > have
+      chain      [base ] jumped > enter > become  = action
+  DOUBT: (nothing to ask: jump needs nothing after it)
+> Bigger has read.
+      chain      [loop ] read > interpret > understand > know > possess > have > have
+      chain      [base ] read > publication > work > product > creation > artifact > whole > object  = thing
+  DOUBT: What did Bigger read?
+> Bigger has a window.
+      chain      [base ] window > framework > supporting structure > structure > artifact > whole > object  = thing
+  LINK:  A window is a supporting structure.
+  LINK:  A supporting structure is a structure.
+  LINK:  A structure is an artifact.
+  LINK:  An artifact is a thing.
+  DOUBT: Is a window, which is a supporting structure, a structure and an artifact, a thing Bigger has?

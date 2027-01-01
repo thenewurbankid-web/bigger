@@ -41,5 +41,6 @@ python3 test.py                               # compare with runs/
 | unseen-2 (18) | + three general rules | 10 | 5 | 3 |
 | unseen-3 (18) | + definition chains (text) | 15 | 3 | 0 |
 | unseen-4 (18) | + kind-of links first | 14 | 3 | 1 |
+| unseen-5 (18) | + one question with the chain, abstractions asked | 15 | 1 | 2 |
 
 - `runs/chains/`: the questions with every chain behind them. Over papers 2 to 4 with the links: 140 chains reached a base word, 49 went round, 3 got stuck. Reaching a base word doesn't make a chain right.
