@@ -18,15 +18,16 @@ export class Missing extends Data.TaggedError("Missing")<{ gap: Gap }> {}
 /** The word was already told something else. */
 export class Clash extends Data.TaggedError("Clash")<{ told: Sentence; now: Sentence }> {}
 /** The word's known meanings don't fit here; a dictionary offers one that might. */
-export class DoesNotFit extends Data.TaggedError("DoesNotFit")<{ word: string; owner: string; gloss?: string; sentence: Sentence }> {}
+export class DoesNotFit extends Data.TaggedError("DoesNotFit")<{ word: string; owner: string; glosses: string[]; sentence: Sentence }> {}
 export type Told = Effect.Effect<Sentence, Missing | Clash | DoesNotFit>;
 
 /** What the walk tells a shape besides the words on each side. */
 export type Around = { article: boolean; sentence: Sentence };
 export type Shape = { before: Needs; after: Needs; run: (before: Item, after: Item, around: Around) => Told };
 
-/** A dictionary entry: each sense's tag and gloss, and a verb form's base ("finished" -> "finish"). */
-export type Entry = { senses: { tag: Kind | "action"; gloss: string }[]; base?: string };
+/** A dictionary entry: each sense's tag, gloss and how often it is used (most used first),
+ * a verb form's base ("finished" -> "finish"), and whether that verb takes something after it. */
+export type Entry = { senses: { tag: Kind | "action"; gloss: string; uses: number }[]; base?: string; takesObject?: boolean };
 export type Dictionary = (word: string) => Entry | undefined;
 /** What Bigger was told, word by word. Kept only while the page is open. */
 export type Memory = Map<string, Sense[]>;

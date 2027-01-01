@@ -65,27 +65,36 @@ export const makeBigger = (dictionary: Dictionary = () => undefined) => {
     return glosses?.length ? `${told([...DICTIONARY_SAYS, gap.of, CAN, MEAN]).slice(0, -1)}: ${glosses.join("; ")}.` : undefined;
   };
 
-  const run = (sentence: Sentence): Reply => Effect.runSync(
+  function run(sentence: Sentence): Reply {
+    return Effect.runSync(
     walk(sentence).pipe(
       Effect.map((): Reply => ({ ok: true })),
       Effect.catchTag("Missing", (e) => what(e.gap).pipe(Effect.map((q): Reply => ({ ok: false, missing: gapName(e.gap), question: asked(q) + alsoAsk(e.gap, sentence), note: dictionaryNote(e.gap, sentence) })))),
       Effect.catchTag("Clash", (e) => Effect.succeed<Reply>({ ok: false, question: asked([...e.told, OR, ...e.now]) })),
       Effect.catchTag("DoesNotFit", (e) => {
         const open = asked([WHAT, IS, THE, e.word, THAT, e.owner, HAS]);
-        if (!e.gloss) return Effect.succeed<Reply>({ ok: false, missing: say([MEANING, OF, e.word]), question: open });
-        waiting = e;
-        return Effect.succeed<Reply>({ ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, A, e.word, IS, e.gloss])} ${asked([...IS_THAT_THE, e.word, e.owner, HAS])}`, waiting: true });
+        return Effect.succeed(offer(e) ?? { ok: false, missing: say([MEANING, OF, e.word]), question: open });
       }),
       Effect.catchTag("Missing", () => Effect.succeed<Reply>({ ok: false, question: asked([WHAT]) })),
     ));
+  }
 
-  /** On yes, keep only what matters to Bigger: this word is also a thing. The dictionary text stays a label. */
-  const answer = (offer: DoesNotFit, yes: boolean): Reply => {
-    if (!yes) return { ok: false, question: asked([WHAT, IS, THE, offer.word, THAT, offer.owner, HAS]) };
-    const senses = memory.get(key(offer.word)) ?? [];
-    memory.set(key(offer.word), [...senses, { meaning: Object.create(BASE[THING]!.meaning), kind: "thing", told: [offer.word, IS, A, THING], label: offer.gloss }]);
-    const again = run(offer.sentence);
-    return again.ok ? { ok: true, note: told([offer.word, IS, A, THING]) } : again;
+  /** Offer the dictionary's next thing meaning of a word that doesn't fit, and wait for yes or no. */
+  function offer(e: DoesNotFit): Reply | undefined {
+    const gloss = e.glosses[0];
+    if (!gloss) return undefined;
+    waiting = e;
+    return { ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, A, e.word, IS, gloss])} ${asked([...IS_THAT_THE, e.word, e.owner, HAS])}`, waiting: true };
+  }
+
+  /** On yes, keep only what matters to Bigger: this word is also a thing. The dictionary text stays a label.
+   * On no, offer the next meaning used about as much, if there is one; else keep nothing and ask. */
+  const answer = (e: DoesNotFit, yes: boolean): Reply => {
+    if (!yes) return offer(new DoesNotFit({ ...e, glosses: e.glosses.slice(1) })) ?? { ok: false, question: asked([WHAT, IS, THE, e.word, THAT, e.owner, HAS]) };
+    const senses = memory.get(key(e.word)) ?? [];
+    memory.set(key(e.word), [...senses, { meaning: Object.create(BASE[THING]!.meaning), kind: "thing", told: [e.word, IS, A, THING], label: e.glosses[0] }]);
+    const again = run(e.sentence);
+    return again.ok ? { ok: true, note: told([e.word, IS, A, THING]) } : again;
   };
 
   /** Run one line and say what is missing, as a question made from Bigger's own words. */

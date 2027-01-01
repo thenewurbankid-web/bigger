@@ -17,7 +17,10 @@ const plan: Case[] = [
   { lines: known, says: null },
   { lines: [...known, "Bigger has a name"], says: "What is the name of Bigger?" },
   { lines: [...known, "Bigger has height"], says: "What is the height of Bigger?" },
-  { lines: [...known, "Bigger has finished"], says: "What did Bigger finish?" },
+  // "finish" mostly takes nothing after it (WordNet's verb frames), so "Bigger has finished" is a whole sentence.
+  { lines: [...known, "Bigger has finished"], says: null },
+  { lines: [...known, "Bigger has written"], says: "What did Bigger write?" },
+  { lines: [...known, "Bigger has slept"], says: null },
   { lines: [...feeling, "Bigger has a well"], says: well },
   { lines: [...feeling, "Bigger has a well", "yes"], says: null },
   { lines: [...feeling, "Bigger has a well", "yes", "Bigger has a well"], says: null },

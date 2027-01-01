@@ -30,6 +30,12 @@ export const BASE: Record<string, Sense> = { [THING]: base("thing"), [PROPERTY]:
 /** What a word becomes when it is told to be this: a kind of thing, a property, or a value of a property. */
 const kindFrom = (after: Sense): Kind => after.kind === "property" ? (after.base ? "property" : "value") : after.kind;
 
+/** The dictionary's thing meanings of a word that could be the one: the most used, and any used at least half as much. */
+const thingMeanings = (dictionary: Dictionary, word: string) => {
+  const things = dictionary(key(word))?.senses.filter((s) => s.tag === "thing") ?? [];
+  return things.filter((s) => s.uses * 2 >= things[0]!.uses).map((s) => s.gloss);
+};
+
 /** The shapes of the words that have code: what each needs before and after it, and what it does. */
 export const shapesFor = (memory: Memory, dictionary: Dictionary): Record<string, Shape> => ({
   [IS]: {
@@ -49,12 +55,11 @@ export const shapesFor = (memory: Memory, dictionary: Dictionary): Record<string
       const thing = before.senses[0]!.meaning, word = after.letters;
       const fits = after.senses.find((s) => s.kind !== "value");
       if (after.senses.length > 0 && !fits) {
-        const offer = article ? dictionary(key(word))?.senses.find((s) => s.tag === "thing") : undefined;
-        return Effect.fail(new DoesNotFit({ word, owner: before.letters, gloss: offer?.gloss, sentence }));
+        return Effect.fail(new DoesNotFit({ word, owner: before.letters, glosses: article ? thingMeanings(dictionary, word) : [], sentence }));
       }
       if (fits?.kind === "thing") { thing[word] = fits.meaning; return Effect.succeed(sentence); }
       const entry = after.senses.length === 0 && !article ? dictionary(key(word)) : undefined;
-      if (entry?.base && entry.senses[0]?.tag === "action") return Effect.fail(new Missing({ gap: { did: entry.base, doer: before.letters } }));
+      if (entry?.base) return entry.takesObject ? Effect.fail(new Missing({ gap: { did: entry.base, doer: before.letters } })) : Effect.succeed(sentence);
       if (!(word in thing)) thing[word] = undefined;
       return thing[word] === undefined ? Effect.fail(new Missing({ gap: { property: word, of: before.letters } })) : Effect.succeed(sentence);
     },
