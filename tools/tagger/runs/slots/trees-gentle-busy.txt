@@ -1,0 +1,93 @@
+## gentle before, depth 1: 5 words in the tree, 2.3 s, ends {'depth': 4}
+## gentle before, depth 2: 15 words in the tree, 0.0 s, ends {'known by kind-of links': 1, 'depth': 6, 'stuck': 2, 'met above': 1}
+## gentle before, depth all: 25165 words in the tree, 30.3 s, ends {'known by kind-of links': 4962, 'met above': 13286, 'stuck': 348, 'known': 1081, 'loop': 255}
+   deepest level: 
+   loops most at: move (9), blood (6), sense (4), sacrament (4), acid (4), cause (4), time (3), act (3), mind (3), substance (3), information (3), necessary (3)
+   stuck at: other (45), else (15), perceive (8), degree (5), linguistic (4), mathematic (3), fact (3), highest (3), stature (2), electronic (2), kind (2), politic (2)
+- gentle -> manner (noun)
+  - mild -> good weather (noun)
+    - pleasant -> pleasantness (link)
+      ... 5 more words below
+  - not harsh -> sternness (noun)
+    - unpleasantly
+      ... 2 more words below
+    - stern -> plainness (noun)
+      ... 5 more words below
+  - not stern -> difficulty (noun)
+    - not placate
+      ... 7 more words below
+    - appease  [opened above]
+    - move
+      ... 8 more words below
+  - severe -> sternness (noun)
+    - unspare  [stuck]
+    - uncompromise  [stuck]
+    - discipline
+      ... 5 more words below
+    - judgment -> trait (names)  [known by kind-of links]
+   votes from the whole tree: sternness 2.00 from 2 words; quality 1.38 from 123 words; difficulty 1.03 from 3 words; good weather 1.00 from 1 words; pleasantness 0.88 from 5 words; demeanor 0.84 from 86 words
+
+## busy before, depth 1: 5 words in the tree, 0.0 s, ends {'met above': 1, 'depth': 3}
+## busy before, depth 2: 19 words in the tree, 0.0 s, ends {'met above': 2, 'depth': 10, 'known by kind-of links': 3}
+## busy before, depth all: 25138 words in the tree, 0.5 s, ends {'met above': 13236, 'known by kind-of links': 4957, 'known': 1081, 'stuck': 346, 'loop': 293}
+   deepest level: 
+   loops most at: quantity (12), use (10), sense (9), meaning (9), great (8), fully (7), blood (6), form (4), acid (4), sacrament (4), often (4), necessary (3)
+   stuck at: other (45), else (15), perceive (8), degree (5), linguistic (4), fact (3), mathematic (3), highest (3), denser (2), arouse (2), at (2), suggestive (2)
+- busy -> action (noun)
+  - actively
+    - active -> action (noun)
+      ... 3 more words below
+    - manner -> property (names)  [known by kind-of links]
+  - fully
+    - great -> largeness (noun)
+      ... 5 more words below
+    - degree  [known by kind-of links]
+    - extent  [known by kind-of links]
+    - completely
+      ... 8 more words below
+    - entirely  [opened above]
+    - sense
+      ... 8 more words below
+    - use
+      ... 9 more words below
+    - combine
+      ... 3 more words below
+    - form
+      ... 8 more words below
+  - engage
+    - consume
+      ... 2 more words below
+    - attention
+      ... 4 more words below
+    - time
+      ... 4 more words below
+  - occupy  [opened above]
+   votes from the whole tree: quality 1.64 from 123 words; property 0.90 from 67 words; magnitude 0.88 from 79 words; largeness 0.66 from 10 words; demeanor 0.65 from 86 words; amount 0.56 from 54 words
+
+## gentle after teaching 'Mild is a value of manner.', depth 1: 5 words in the tree, 0.0 s, ends {'depth': 3, 'known': 1}
+## gentle after teaching 'Mild is a value of manner.', depth 2: 14 words in the tree, 0.0 s, ends {'known by kind-of links': 1, 'depth': 5, 'stuck': 2, 'met above': 1, 'known': 1}
+## gentle after teaching 'Mild is a value of manner.', depth all: 25152 words in the tree, 0.1 s, ends {'known by kind-of links': 4959, 'met above': 13265, 'stuck': 348, 'known': 1085, 'loop': 265}
+   deepest level: 
+   loops most at: move (12), blood (6), sense (5), cause (5), sacrament (4), acid (4), mind (4), necessary (3), substance (3), time (3), act (3), process (2)
+   stuck at: other (45), else (15), perceive (8), degree (5), linguistic (4), mathematic (3), highest (3), fact (3), stature (2), electronic (2), kind (2), politic (2)
+- gentle -> manner (noun)
+  - mild -> manner (told)  [known]
+  - not harsh -> sternness (noun)
+    - unpleasantly
+      ... 2 more words below
+    - stern -> plainness (noun)
+      ... 5 more words below
+  - not stern -> difficulty (noun)
+    - not placate
+      ... 7 more words below
+    - appease  [opened above]
+    - move
+      ... 8 more words below
+  - severe -> sternness (noun)
+    - unspare  [stuck]
+    - uncompromise  [stuck]
+    - discipline
+      ... 5 more words below
+    - judgment -> trait (names)  [known by kind-of links]
+   votes from the whole tree: sternness 2.00 from 2 words; quality 1.30 from 123 words; difficulty 1.03 from 3 words; manner 1.03 from 8 words; demeanor 0.84 from 86 words; trait 0.79 from 14 words
+

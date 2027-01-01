@@ -1,0 +1,19 @@
+# line	expected (written before the first run)	first run asked (abstraction rule, whole-chain question)	mark
+Bigger has a job.	Thing or property asked (a job is abstract)	Is job, which is an activity, an event, a psychological feature and an abstraction, a thing Bigger has, like the principal activity in your ..., or a property of Bigger?	right
+Bigger has an idea.	Thing or property asked	Is idea, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the content of cognition, or a property of Bigger?	right
+Bigger has a table.	A thing Bigger has, chain to thing	Is table, which is an array, a group and an abstraction, a thing Bigger has, like a set of data arranged ..., or a property of Bigger?	wrong
+Bigger is a lamp.	Is a lamp a thing? (chain to thing)	Is a lamp, which is a source of illumination, a device and an artifact, a thing?	right
+Bigger has a goal.	Thing or property asked	Is goal, which is a cognition, a psychological feature and an abstraction, a thing Bigger has, like the state of affairs that ..., or a property of Bigger?	right
+Bigger has a door.	A thing Bigger has, chain to thing	Is a door, which is a movable barrier, a barrier, an obstruction, a structure and an artifact, a thing Bigger has?	right
+Bigger has a mood.	What is Bigger's mood? or thing or property asked	Is a mood a thing Bigger has?	wrong
+Bigger is calm.	Is calm Bigger's mood (or feeling, temper)?	Calm, which is a possession, an activity, an event, a psychological feature and an abstraction, is a value. Which property of Bigger is calm?	partly
+Bigger has a home.	A thing Bigger has (or thing or property asked)	Which home, which is a residence, a geographic point and a location, does Bigger have: where you live at a ... or housing that someone is living ...?	right
+Bigger has a question.	Thing or property asked	Is question, which is a questioning, a speech act, an event, a psychological feature and an abstraction, a thing Bigger has, like an instance of questioning, or a property of Bigger?	right
+Bigger has a shoe.	A thing Bigger has, chain to thing	Is a shoe, which is an artifact, a thing Bigger has?	right
+Bigger is a song.	Thing or property asked (a song is abstract)	Is a song, which is a musical composition, a music, an auditory communication and an abstraction, a thing or a property?	right
+Bigger has an answer.	Thing or property asked	Is answer, which is a statement and an abstraction, a thing Bigger has, like a statement (either spoken or ..., or a property of Bigger?	right
+Bigger is empty.	A value question (fullness, or which property)	Is empty Bigger's status, which is a condition?	right
+Bigger has a rule.	Thing or property asked	Is rule, which is a concept, an idea, a cognition, a psychological feature and an abstraction, a thing Bigger has, like a principle or condition that ..., or a property of Bigger?	right
+Bigger has jumped.	Nothing to ask (jump needs nothing after it)	(nothing to ask: jump needs nothing after it)	right
+Bigger has read.	What did Bigger read?	What did Bigger read?	right
+Bigger has a window.	A thing Bigger has, chain to thing	Is a window, which is a supporting structure, a structure and an artifact, a thing Bigger has?	right

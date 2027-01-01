@@ -1,0 +1,95 @@
+> Bigger has a mouse.
+      chain      [base ] mouse > rodent > placental > mammal > vertebrate > chordate > animal > being > living thing > whole > object  = thing
+      chain      [loop ] mouse > walk > go > travel
+      chain      [base ] mouse > manipulate > handle > touch > seduce  = action
+  DOUBT: Is a mouse a thing Bigger has?
+> Bigger has arrived.
+      chain      [base ] arrived > reach  = action
+      chain      [loop ] arrived > come through > achieve > come through
+  DOUBT: (nothing to ask: arrive needs nothing after it)
+> Bigger has built.
+      chain      [base ] built > soap > cleaner > preparation > compound > chemical > stuff > substance > part > relation > abstract entity > entity > thing  = thing
+      chain      [base ] built > make  = action
+      chain      [loop ] built > develop > grow > increase > change magnitude > change > undergo > change
+      chain      [base ] built > make  = action
+      chain      [base ] built > better > change > cause  = action
+      chain      [base ] built > manage > administer > care > control > practice  = action
+  DOUBT: What did Bigger build?
+> Bigger is sleeping.
+      chain      [base ] sleeping > sleep > physical condition > status > state  = attribute
+      chain      [loop ] sleeping > rest > repose > lie > lie
+      chain      [loop ] sleeping > hold > have > have
+      chain      [base ] sleeping > position > bodily property > property  = value
+  DOUBT: Is sleeping Bigger's position?
+> Bigger is broken.
+      chain      [base ] broken > integrity > state  = value
+      chain      [base ] broken > end > change > cause  = action
+      chain      [loop ] broken > change integrity > change > undergo > change
+      chain      [base ] broken > damage > change > cause  = action
+      chain      [loop ] broken > destroy > destroy
+      chain      [base ] broken > separate > reach  = action
+  DOUBT: Is broken Bigger's state?
+> Bigger has a width.
+      chain      [base ] width > dimension > magnitude > property  = attribute
+  DOUBT: What is Bigger's width?
+> Bigger is wide.
+      chain      [base ] wide > width > dimension > magnitude > property  = value
+      chain      [base ] wide > space > attribute  = attribute
+  DOUBT: Is wide Bigger's width?
+> Bigger has a key.
+      chain      [base ] key > device > instrumentation > artifact > whole > object  = thing
+      chain      [base ] key > importance > value  = value
+      chain      [base ] key > identify > set  = action
+  DOUBT: Is a key a thing Bigger has?
+> Bigger is a student.
+      chain      [base ] student > enrollee > someone > cause > physical entity  = thing
+  DOUBT: Is a student a thing?
+> Bigger has a shape.
+      chain      [base ] shape > spatial property > property  = attribute
+      chain      [base ] shape > do  = action
+      chain      [base ] shape > create from raw stuff > make  = action
+  DOUBT: What is Bigger's shape?
+> Bigger is round.
+      chain      [base ] round > shape > spatial property > property  = attribute
+      chain      [base ] round > ammunition > arms > instrumentation > artifact > whole > object  = thing
+      chain      [loop ] round > go > travel
+      chain      [base ] round > end > extremity > part > location > object  = thing
+  DOUBT: Round is a value. Which property of Bigger is round?
+> Bigger has painted.
+      chain      [base ] painted > paint > coat > covering > artifact > whole > object  = thing
+      chain      [base ] painted > substance > part > relation > abstract entity > entity > thing  = thing
+      chain      [loop ] painted > create > move > perform > move
+      chain      [base ] painted > surface > cover > supply > give  = action
+      chain      [base ] painted > represent > re-create > make  = action
+      chain      [base ] painted > cover > supply > give  = action
+  DOUBT: What did Bigger paint?
+> Bigger is angry.
+      chain      [base ] angry > anger > emotion > feeling > state  = attribute
+  DOUBT: Is angry Bigger's well-being?
+> Bigger has a speed.
+      chain      [base ] speed > rate > magnitude relation > relation > abstract entity > entity > thing  = thing
+      chain      [loop ] speed > go > travel
+      chain      [loop ] speed > deepen > increase > change magnitude > change > undergo > change
+  DOUBT: Is a speed a thing Bigger has?
+> Bigger is fast.
+      chain      [base ] fast > speed > rate > temporal property > property  = value
+      chain      [base ] fast > form > word > language unit > part > relation > abstract entity > entity > thing  = thing
+      chain      [base ] fast > abstinence > self-control > control > activity > act > event > psychological feature > abstract entity > entity > thing  = thing
+      chain      [base ] fast > refrain > choose > decide > reach  = action
+      chain      [base ] fast > refrain > choose > decide > reach  = action
+  DOUBT: Is fast Bigger's rate?
+> Bigger has a bank.
+      chain      [base ] bank > side > formation > object  = thing
+      chain      [base ] bank > financial organization > establishment > organization > social group > group > abstract entity > entity > thing  = thing
+      chain      [base ] bank > tip > reorient > turn > move > cause  = action
+      chain      [base ] bank > close in > ring > meet > seduce  = action
+  DOUBT: Which bank does Bigger have: sloping land (especially the slope ... or a financial institution that accepts ...?
+> Bigger has smiled.
+      chain      [loop ] smiled > make a face > communicate > interact > move > perform > move
+      chain      [base ] smiled > show > convey > give  = action
+  DOUBT: (nothing to ask: smile needs nothing after it)
+> Bigger is cold.
+      chain      [base ] cold > temperature > fundamental measure > amount > abstract entity > entity > thing  = thing
+      chain      [base ] cold > communicable disease > disease > illness > health problem > pathological state > physical condition > status > state  = attribute
+      chain      [base ] cold > temperature > fundamental measure > amount > abstract entity > entity > thing  = thing
+  DOUBT: Is cold Bigger's temperature?

@@ -1,0 +1,94 @@
+# setting both-2: 0 s for 20 lines
+Bigger is gentle.	Is gentle Bigger's manner?
+    manner: noun: gentleness, noun: gentleness, noun: gentleness, = 6.00
+    calmness: definition: quiet (level 1, noun), = 1.00
+    sternness: definition: not harsh (level 1, noun), definition: severe (level 1, noun), = 0.50
+    generosity: definition: kindly (level 1, noun), definition: generosity (level 2, names), = 0.50
+Bigger is busy.	Is busy Bigger's largeness?
+    largeness: definition: great (level 2, noun), = 0.17
+Bigger is kind.	Is kind Bigger's kindness?
+    kindness: link: kind, noun: kindness, definition: considerate (level 1, noun), = 5.33
+    utility: definition: helpful (level 1, noun), definition: useful (level 2, noun), = 0.39
+    quality: definition: particular (level 2, noun), definition: nature (level 1, names), = 0.39
+    certainty: definition: certain (level 2, link), definition: certain (level 2, link), = 0.11
+Bigger is rude.	Is rude Bigger's manner?
+    manner: noun: discourtesy, definition: response (level 2, names), = 2.10
+    correctness: definition: incorrect (level 1, link), definition: not correct (level 2, link), = 1.10
+    gracefulness: definition: grace (level 1, names), = 1.00
+    sociality: definition: social (level 2, link), = 0.10
+Bigger is brave.	Is brave Bigger's courage?
+    courage: link: brave, noun: courage, noun: courage, noun: courage, definition: courage (level 1, names), = 9.33
+    ability: definition: able (level 1, link), definition: able (level 1, link), = 0.67
+    perceptibility: definition: visible (level 2, noun), = 0.12
+    obviousness: definition: apparent (level 2, noun), = 0.12
+Bigger is shy.	Is shy Bigger's fear?
+    fear: noun: timidity, noun: diffidence, noun: shyness, = 6.00
+    confidence: link: shy, = 3.00
+    duration: definition: short (level 1, link), = 1.00
+    distrust: definition: wary (level 1, noun), = 0.50
+Bigger is clever.	Which property of Bigger is clever: its certainty or its pace?
+    certainty: definition: certain (level 2, link), definition: certain (level 2, link), = 0.50
+    pace: definition: quick (level 1, noun), = 0.50
+    resource: definition: resourceful (level 1, noun), = 0.50
+    position: definition: inner (level 2, link), = 0.50
+Bigger is lazy.	Is lazy Bigger's inactiveness?
+    inactiveness: noun: indolence, noun: indolence, noun: faineance, = 6.00
+    reluctance: noun: sloth, = 2.00
+    disposition: definition: unwilling (level 2, link), definition: physical (level 2, noun), = 0.25
+    age: definition: new (level 2, link), = 0.12
+Bigger is soft.	Is soft Bigger's consistency?
+    consistency: noun: softness, link: soft, = 5.00
+    manner: noun: gentleness, = 2.00
+    disposition: definition: willing (level 2, link), definition: compassionate (level 1, noun), = 0.83
+    magnitude: definition: not much (level 2, noun), = 0.50
+Bigger is bright.	Is bright Bigger's light?
+    light: noun: brightness, definition: light (level 1, names), noun: brightness, noun: luster, = 6.50
+    luminosity: link: bright, definition: bright (level 2, link), = 3.06
+    color property: noun: saturation, = 2.00
+    color: definition: color (level 1, names), = 1.00
+Bigger is heavy.	Is heavy Bigger's weight?
+    weight: link: heavy, noun: heaviness, definition: weight (level 1, names), = 5.25
+    largeness: definition: great (level 1, noun), = 0.25
+    disposition: definition: physical (level 1, noun), = 0.25
+    spacing: definition: density (level 1, names), = 0.25
+Bigger is dark.	Which property of Bigger is dark: its light or its illumination?
+    light: link: dark, = 3.00
+    illumination: noun: dark, = 2.00
+    hue: definition: achromatic (level 2, link), definition: not hue (level 2, names), definition: hue (level 1, names), = 0.67
+    quality: definition: particular (level 2, noun), definition: color (level 1, names), = 0.67
+Bigger is sweet.	Is sweet Bigger's pleasantness?
+    pleasantness: noun: pleasantness, noun: pleasantness, = 4.00
+    taste property: noun: sweetness, = 2.00
+    quality: definition: characteristic (level 1, noun), definition: nature (level 1, names), = 2.00
+    abstractness: definition: abstract (level 2, noun), = 0.50
+Bigger is noisy.	Is noisy Bigger's sound?
+    sound: noun: noisiness, = 2.00
+    volume: definition: loud (level 1, link), definition: volume (level 2, names), = 0.58
+    completeness: definition: complete (level 2, noun), definition: full (level 1, noun), = 0.58
+    quality: definition: particular (level 2, noun), = 0.08
+Bigger is clean.	Is clean Bigger's cleanness?
+    cleanness: link: clean, noun: cleanness, = 5.00
+    freedom: definition: free (level 1, link), = 1.00
+    quality: definition: worthless (level 2, noun), definition: able (level 2, link), definition: able (level 2, link), = 0.30
+    characteristic: definition: dangerous (level 2, noun), = 0.10
+Bigger is honest.	Is honest Bigger's honesty?
+    honesty: noun: honesty, noun: honesty, definition: directness (level 2, names), = 4.25
+    honorableness: noun: honorableness, = 2.00
+    inconsideration: definition: not frank (level 1, noun), = 1.00
+    dishonesty: definition: not deceptive (level 1, noun), definition: deceit (level 2, names), definition: not fraudulent (level 1, noun), = 0.83
+Bigger is careful.	Is careful Bigger's carefulness?
+    carefulness: link: careful, noun: carefulness, = 5.00
+    legality: definition: validity (level 2, names), = 0.50
+Bigger is polite.	Which property of Bigger is polite: its politeness or its quality?
+    politeness: link: polite, definition: polite (level 2, link), = 3.12
+    quality: definition: characteristic (level 2, noun), noun: breeding, definition: refinement (level 1, names), = 2.62
+    placement: definition: composition (level 2, names), = 0.25
+    demeanor: definition: manner (level 2, names), = 0.12
+Bigger is proud.	Is proud Bigger's pride?
+    pride: link: proud, definition: pride (level 1, names), = 3.50
+    worthiness: definition: worth (level 1, noun), = 0.50
+    quality: definition: particular (level 2, noun), definition: worthy (level 2, noun), = 0.33
+    emotionality: definition: emotional (level 2, noun), = 0.17
+Bigger is calm.	Is calm Bigger's disposition?
+    disposition: noun: composure, noun: composure, = 4.00
+    abstractness: definition: abstract (level 2, noun), = 0.50

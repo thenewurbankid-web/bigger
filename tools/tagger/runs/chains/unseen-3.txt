@@ -1,0 +1,99 @@
+> Bigger has a hat.
+      chain      [base ] hat > headgear > wear > consumer goods > good > artifact > whole > object  = thing
+      chain      [loop ] hat > get into > dress > change > undergo > change
+  DOUBT: Is a hat a thing Bigger has?
+> Bigger has a depth.
+      chain      [base ] depth > extent > magnitude > property  = attribute
+  DOUBT: What is Bigger's depth?
+> Bigger is deep.
+      chain      [base ] deep > depth > extent > magnitude > property  = value
+      chain      [base ] deep > depth > extent > magnitude > property  = attribute
+      chain      [base ] deep > depth > extent > magnitude > property  = value
+      chain      [stuck] deep
+      chain      [base ] deep > middle > point > amount > abstract entity > entity > thing  = thing
+      chain      [base ] deep > depression > formation > object  = thing
+  DOUBT: Is deep Bigger's depth?
+> Bigger has waited.
+      chain      [loop ] waited > bide > stay > be > have > have
+      chain      [loop ] waited > move > perform > move
+      chain      [loop ] waited > expect
+      chain      [loop ] waited > work > exert > move > perform > move
+  DOUBT: (nothing to ask: wait needs nothing after it)
+> Bigger has cooked.
+      chain      [base ] cooked > create from raw stuff > make  = action
+      chain      [base ] cooked > create from raw stuff > make  = action
+      chain      [loop ] cooked > change integrity > change > undergo > change
+      chain      [loop ] cooked > cheat > lead on > victimize > wrong > do by > interact > move > perform > move
+      chain      [base ] cooked > change > cause  = action
+      chain      [base ] cooked > application > use > activity > act > event > psychological feature > abstract entity > entity > thing  = thing
+  DOUBT: What did Bigger cook?
+> Bigger is hungry.
+      chain      [base ] hungry > hunger > drive > physical condition > status > state  = attribute
+  DOUBT: Hungry is a value. Which property of Bigger is hungry?
+> Bigger has a pen.
+      chain      [base ] pen > writing implement > implement > instrumentation > artifact > whole > object  = thing
+      chain      [base ] pen > create verbally > make  = action
+  DOUBT: Is a pen a thing Bigger has?
+> Bigger is a doctor.
+      chain      [base ] doctor > medical man > health professional > professional > adult > someone > being > living thing > whole > object  = thing
+      chain      [loop ] doctor > load > corrupt > modify > change > undergo > change
+      chain      [base ] doctor > care for > supply > give  = action
+  DOUBT: Is a doctor a thing?
+> Bigger has an age.
+      chain      [base ] age > property  = attribute
+      chain      [loop ] age > develop > grow > increase > change magnitude > change > undergo > change
+      chain      [loop ] age > develop > grow > increase > change magnitude > change > undergo > change
+  DOUBT: What is Bigger's age?
+> Bigger is young.
+      chain      [base ] young > age > property  = value
+      chain      [base ] young > animal > being > living thing > whole > object  = thing
+  DOUBT: Is young Bigger's age?
+> Bigger has a bottle.
+      chain      [base ] bottle > vessel > container > instrumentation > artifact > whole > object  = thing
+      chain      [loop ] bottle > store > keep > have > have
+      chain      [base ] bottle > place  = action
+  DOUBT: Is a bottle a thing Bigger has?
+> Bigger is playing.
+      chain      [base ] playing > musical performance > performance > presentation > show > entertainment > recreation > activity > act > event > psychological feature > abstract entity > entity > thing  = thing
+      chain      [loop ] playing > compete > compete
+      chain      [loop ] playing > move > perform > move
+      chain      [base ] playing > perform > re-create > make  = action
+      chain      [base ] playing > re-create > make  = action
+      chain      [loop ] playing > act > prosecute > move > perform > move
+  DOUBT: Playing is a value. Which property of Bigger is playing?
+> Bigger has opened.
+      chain      [base ] opened > mouth > rima > opening > passage > structure > body part > part > thing  = thing
+      chain      [stuck] opened
+      chain      [base ] opened > cause  = action
+      chain      [loop ] opened > start > begin > move > perform > move
+      chain      [loop ] opened > change state > change > undergo > change
+      chain      [base ] opened > start > start > set  = action
+  DOUBT: What did Bigger open?
+> Bigger is loud.
+      chain      [base ] loud > volume > sound property > property  = value
+      chain      [base ] loud > volume > amount > abstract entity > entity > thing  = thing
+  DOUBT: Is loud Bigger's sound property?
+> Bigger has a ring.
+      chain      [base ] ring > go > cause to be perceived > experience  = action
+      chain      [base ] ring > sound > sound property > property  = attribute
+      chain      [base ] ring > toroid > solid > form > attribute  = attribute
+      chain      [base ] ring > band > strip > artifact > whole > object  = thing
+  DOUBT: Is ring a thing Bigger has, like a toroidal shape, or a property of Bigger?
+> Bigger is thin.
+      chain      [base ] thin > thickness > dimension > magnitude > property  = value
+      chain      [base ] thin > body weight > weight > physical property > property  = value
+      chain      [loop ] thin > change state > change > undergo > change
+      chain      [base ] thin > viscosity > body > property  = attribute
+  DOUBT: Is thin Bigger's dimension?
+> Bigger has fallen.
+      chain      [base ] fallen > force > influence > power > quality > attribute  = attribute
+      chain      [loop ] fallen > go > travel
+      chain      [loop ] fallen > go > travel
+      chain      [loop ] fallen > change state > change > undergo > change
+      chain      [loop ] fallen > be > have > have
+      chain      [loop ] fallen > precipitate
+  DOUBT: (nothing to ask: fall needs nothing after it)
+> Bigger has a price.
+      chain      [base ] price > value  = value
+      chain      [base ] price > set  = action
+  DOUBT: What is Bigger's price?

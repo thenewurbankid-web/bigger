@@ -1,0 +1,2641 @@
+## gentle: ends {'reused': 12951, 'stuck': 336, 'known': 1063, 'known by kind-of links': 4853, 'loop': 247}
+- gentle -> manner (noun)
+  - mild -> good weather (noun)
+    - pleasant -> pleasantness (link)
+      - afford
+        ... 3 more words below
+      - pleasure
+        ... 3 more words below
+      - harmony  [known by kind-of links]
+      - taste
+        ... 11 more words below
+      - liking  [known by kind-of links]
+  - not harsh -> sternness (noun)
+    - unpleasantly
+      - unpleasant -> pleasantness (link)
+        ... 4 more words below
+      - manner -> property (names)  [known by kind-of links]
+    - stern -> plainness (noun)
+      - strict -> unadaptability (noun)
+        ... 3 more words below
+      - bearing  [known by kind-of links]
+      - demeanor -> trait (names)  [known by kind-of links]
+      - forbid
+        ... 5 more words below
+      - aspect  [known by kind-of links]
+  - not stern -> difficulty (noun)
+    - not placate
+      - cause
+        ... 6 more words below
+      - more
+        ... 5 more words below
+      - favorably
+        ... 2 more words below
+      - inclined -> orientation (link)
+        ... 4 more words below
+      - gain
+        ... 1 more words below
+      - good -> quality (noun)
+        ... 2 more words below
+      - will
+        ... 5 more words below
+    - appease  [opened above]
+    - move
+      - cause
+        ... 4 more words below
+      - shift
+        ... 4 more words below
+      - new -> age (link)
+        ... 10 more words below
+      - position
+        ... 3 more words below
+      - place  [opened above]
+      - concrete  [known by kind-of links]
+      - abstract -> abstractness (noun)
+        ... 5 more words below
+      - sense
+        ... 8 more words below
+  - severe -> sternness (noun)
+    - unspare  [stuck]
+    - uncompromise  [stuck]
+    - discipline
+      - system
+        ... 5 more words below
+      - rule
+        ... 7 more words below
+      - conduct
+        ... 3 more words below
+      - method
+        ... 11 more words below
+      - practice
+        ... 4 more words below
+    - judgment -> trait (names)  [known by kind-of links]
+
+## busy: ends {'reused': 12899, 'known': 1063, 'known by kind-of links': 4848, 'stuck': 334, 'loop': 287}
+- busy -> action (noun)
+  - actively
+    - active -> action (noun)
+      - take
+        ... 7 more words below
+      - part
+        ... 3 more words below
+      - activity  [known by kind-of links]
+    - manner -> property (names)  [known by kind-of links]
+  - fully
+    - great -> largeness (noun)
+      - remarkable -> unfamiliarity (noun)
+        ... 2 more words below
+      - ordinary -> ordinariness (link)
+        ... 7 more words below
+      - degree
+        ... 10 more words below
+      - magnitude -> magnitude (names)  [known by kind-of links]
+      - effect
+        ... 6 more words below
+    - degree  [known by kind-of links]
+    - extent  [known by kind-of links]
+    - completely
+      - complete
+        ... 3 more words below
+      - degree  [opened above]
+      - full -> completeness (noun)
+        ... 4 more words below
+      - entire -> completeness (noun)  [opened above]
+      - extent  [known by kind-of links]
+      - often
+        ... 3 more words below
+      - use  [opened above]
+      - informally
+        ... 3 more words below
+    - entirely  [opened above]
+    - sense
+      - meaning
+        ... 4 more words below
+      - word
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+      - way
+        ... 5 more words below
+      - word  [opened above]
+      - expression  [opened above]
+      - situation  [known by kind-of links]
+      - interpret
+        ... 4 more words below
+    - use
+      - put
+        ... 3 more words below
+      - service
+        ... 2 more words below
+      - make  [known]
+      - work  [known by kind-of links]
+      - particular -> quality (noun)
+        ... 5 more words below
+      - purpose
+        ... 6 more words below
+      - inherent -> presence (noun)
+        ... 4 more words below
+      - natural
+        ... 7 more words below
+      - purpose  [opened above]
+    - combine
+      - form
+        ... 2 more words below
+      - whole  [known by kind-of links]
+      - mix
+        ... 4 more words below
+    - form
+      - phonological
+        ... 2 more words below
+      - orthographic
+        ... 3 more words below
+      - sound
+        ... 7 more words below
+      - appearance
+        ... 6 more words below
+      - word  [opened above]
+      - use  [opened above]
+      - describe
+        ... 3 more words below
+      - identify
+        ... 3 more words below
+  - engage
+    - consume
+      - serve
+        ... 2 more words below
+      - regularly
+        ... 2 more words below
+    - attention
+      - work  [known by kind-of links]
+      - provide
+        ... 3 more words below
+      - treatment
+        ... 1 more words below
+      - attend
+        ... 2 more words below
+    - time
+      - instance
+        ... 5 more words below
+      - single
+        ... 4 more words below
+      - occasion
+        ... 4 more words below
+      - event  [known by kind-of links]
+  - occupy  [opened above]
+
+## kind: ends {'loop': 351, 'known': 1063, 'reused': 12843, 'known by kind-of links': 4853, 'stuck': 335}
+- kind -> kindness (link)
+  - have
+    - possess
+      - have  [loop]
+      - attribute  [known]
+      - knowledge
+        ... 5 more words below
+      - skill
+        ... 3 more words below
+    - concrete  [known by kind-of links]
+    - abstract -> abstractness (noun)
+      - deal
+        ... 4 more words below
+      - subject
+        ... 3 more words below
+      - not practical
+        ... 4 more words below
+      - not purpose  [opened above]
+      - not intention
+        ... 6 more words below
+    - sense
+      - meaning
+        ... 4 more words below
+      - word
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+      - way
+        ... 5 more words below
+      - word  [opened above]
+      - expression  [opened above]
+      - situation  [known by kind-of links]
+      - interpret
+        ... 4 more words below
+  - show
+    - indicate
+      - symptom
+        ... 10 more words below
+    - certain -> assurance (link), certainty (link)
+      - have  [opened above]
+      - feel
+        ... 6 more words below
+      - not doubt -> uncertainty (names)  [known by kind-of links]
+      - not uncertainty -> quality (names)  [known by kind-of links]
+      - confident -> confidence (link)
+        ... 4 more words below
+      - assure
+        ... 4 more words below
+    - reading
+      - cognitive
+        ... 3 more words below
+      - process
+        ... 8 more words below
+      - understand
+        ... 4 more words below
+      - write
+        ... 9 more words below
+      - linguistic
+        ... 4 more words below
+      - message
+        ... 6 more words below
+    - gauge  [known by kind-of links]
+    - instrument
+      - semantic
+        ... 4 more words below
+      - role  [opened above]
+      - entity  [known by kind-of links]
+      - usually
+        ... 2 more words below
+      - inanimate  [stuck]
+      - agent
+        ... 10 more words below
+      - use
+        ... 4 more words below
+      - perform
+        ... 2 more words below
+      - action  [known]
+      - start
+        ... 8 more words below
+      - process
+        ... 16 more words below
+  - tender  [known by kind-of links]
+  - considerate -> kindness (noun)
+    - show
+      - validity -> legality (names)  [known by kind-of links]
+      - example
+        ... 5 more words below
+      - explanation
+        ... 8 more words below
+      - experiment
+        ... 5 more words below
+    - concern  [known by kind-of links]
+    - right  [known by kind-of links]
+    - feeling  [known by kind-of links]
+    - other  [stuck]
+  - helpful -> utility (noun)
+    - provide
+      - give  [known]
+      - useful -> utility (link)
+        ... 2 more words below
+      - necessary -> necessity (link)
+        ... 2 more words below
+    - assistance
+      - activity  [known by kind-of links]
+      - contribute
+        ... 1 more words below
+      - fulfillment  [known by kind-of links]
+      - need
+        ... 13 more words below
+      - furtherance
+        ... 4 more words below
+      - effort
+        ... 6 more words below
+      - purpose -> resoluteness (names)  [known by kind-of links]
+    - serve
+      - purpose -> function (names)  [known by kind-of links]
+      - role  [opened above]
+    - useful -> utility (noun)
+      - have  [opened above]
+      - function
+        ... 11 more words below
+    - function
+      - action  [known]
+      - activity  [known by kind-of links]
+      - assign
+        ... 6 more words below
+      - require
+        ... 3 more words below
+      - expect
+        ... 4 more words below
+      - person  [opened above]
+      - group  [known by kind-of links]
+  - nature -> nature (names)  [known by kind-of links]
+  - use
+    - put
+      - certain
+        ... 3 more words below
+      - abstract -> abstractness (noun)  [opened above]
+      - location
+        ... 4 more words below
+    - service
+      - employment
+        ... 2 more words below
+      - work
+        ... 6 more words below
+    - make  [known]
+    - work  [known by kind-of links]
+    - particular -> quality (noun)
+      - unique -> individuality (noun)
+        ... 7 more words below
+      - specific -> generality (link)
+        ... 8 more words below
+      - person  [opened above]
+      - thing  [known]
+      - category  [opened above]
+    - purpose
+      - anticipated
+        ... 2 more words below
+      - outcome
+      - intend
+        ... 1 more words below
+      - guide
+        ... 3 more words below
+      - plan
+        ... 5 more words below
+      - action  [known]
+    - inherent -> presence (noun)
+      - exist
+        ... 3 more words below
+      - essential -> essentiality (noun)
+        ... 4 more words below
+      - constituent  [known by kind-of links]
+      - characteristic -> quality (noun)
+        ... 2 more words below
+    - natural
+      - function  [opened above]
+      - occur
+        ... 1 more words below
+      - normal -> normality (link)
+        ... 9 more words below
+      - way
+        ... 4 more words below
+      - lack
+      - abnormality  [known by kind-of links]
+      - deficiency  [known by kind-of links]
+    - purpose  [opened above]
+  - especially
+    - distinctly
+      - distinct -> clearness (noun)
+        ... 5 more words below
+      - degree -> degree (names)  [known by kind-of links]
+    - great -> largeness (noun)
+      - relatively
+        ... 4 more words below
+      - large -> size (link)
+        ... 6 more words below
+      - size
+        ... 8 more words below
+      - number -> amount (names)  [known]
+      - extent  [known by kind-of links]
+      - large -> size (link)  [opened above]
+      - other  [stuck]
+      - kind  [known]
+    - extent  [known by kind-of links]
+    - degree -> degree (names)  [known by kind-of links]
+    - common -> commonality (link)
+      - belong
+        ... 4 more words below
+      - participate
+        ... 3 more words below
+      - community
+        ... 6 more words below
+      - whole  [known by kind-of links]
+      - public -> quality (noun)
+        ... 5 more words below
+  - person
+    - grammatical
+      - conform
+        ... 3 more words below
+      - rule
+        ... 4 more words below
+      - grammar
+        ... 9 more words below
+      - usage
+        ... 7 more words below
+      - accept
+        ... 5 more words below
+      - native -> quality (noun)
+        ... 6 more words below
+      - speaker  [known by kind-of links]
+    - category
+      - general -> generality (link)
+        ... 5 more words below
+      - concept
+        ... 7 more words below
+      - mark
+        ... 8 more words below
+      - division  [known by kind-of links]
+      - coordination
+        ... 4 more words below
+      - conceptual
+        ... 3 more words below
+      - scheme
+        ... 5 more words below
+    - use  [opened above]
+    - classification
+      - group  [known by kind-of links]
+      - people
+        ... 7 more words below
+      - thing  [known]
+      - arrange
+        ... 4 more words below
+      - class
+        ... 5 more words below
+      - category  [opened above]
+    - pronoun
+      - function  [opened above]
+      - word  [opened above]
+      - use  [opened above]
+      - place  [known by kind-of links]
+      - phrase
+        ... 8 more words below
+    - possessive
+      - serve
+        ... 2 more words below
+      - express
+        ... 2 more words below
+      - indicate
+        ... 3 more words below
+      - possession
+        ... 4 more words below
+    - determiner
+      - limited
+        ... 3 more words below
+      - class  [opened above]
+      - modifier
+        ... 6 more words below
+      - determine
+        ... 4 more words below
+      - referent
+        ... 3 more words below
+      - phrase  [opened above]
+    - verb  [stuck]
+    - form
+      - phonological
+        ... 2 more words below
+      - orthographic
+        ... 3 more words below
+      - sound
+        ... 7 more words below
+      - appearance
+        ... 6 more words below
+      - word  [opened above]
+      - use  [opened above]
+      - describe
+        ... 3 more words below
+      - identify
+        ... 3 more words below
+    - accord
+      - allow
+        ... 7 more words below
+      - have
+        ... 6 more words below
+    - indicate  [opened above]
+    - speaker  [known by kind-of links]
+    - addressee  [known by kind-of links]
+    - third
+      - come
+        ... 4 more words below
+      - next
+        ... 4 more words below
+      - second -> rank (noun)
+        ... 8 more words below
+      - just
+        ... 1 more words below
+      - fourth
+        ... 9 more words below
+      - position -> position (names)  [known by kind-of links]
+    - party  [known by kind-of links]
+  - behavior  [known by kind-of links]
+
+## rude: ends {'known by kind-of links': 4847, 'reused': 12913, 'stuck': 334, 'known': 1063, 'loop': 272}
+- rude -> manner (noun)
+  - socially
+    - social -> sociality (link)
+      - live
+        ... 1 more words below
+      - together
+        ... 3 more words below
+      - enjoy
+        ... 7 more words below
+      - life -> liveliness (names)  [known by kind-of links]
+      - community
+        ... 6 more words below
+      - organized
+        ... 4 more words below
+      - group  [known by kind-of links]
+    - manner -> demeanor (names)  [known by kind-of links]
+  - incorrect -> correctness (link)
+    - not correct -> correctness (link)
+      - free -> freedom (link)
+        ... 6 more words below
+      - error
+        ... 7 more words below
+      - especially
+        ... 5 more words below
+      - conform
+        ... 3 more words below
+      - fact  [stuck]
+      - truth  [known by kind-of links]
+    - not conformity -> agreement (names)  [known by kind-of links]
+    - not fact
+      - piece
+        ... 8 more words below
+      - information
+        ... 3 more words below
+      - circumstance  [known by kind-of links]
+      - exist
+        ... 3 more words below
+      - event
+        ... 4 more words below
+      - occur
+        ... 2 more words below
+    - truth  [known by kind-of links]
+  - behavior
+    - psychology
+      - science
+        ... 4 more words below
+      - mental
+        ... 2 more words below
+      - life
+        ... 6 more words below
+    - aggregate
+      - material
+        ... 8 more words below
+      - such
+        ... 4 more words below
+      - sand
+        ... 6 more words below
+      - gravel
+        ... 3 more words below
+      - use
+        ... 9 more words below
+      - cement  [known by kind-of links]
+      - water  [known by kind-of links]
+      - make  [known]
+      - concrete  [known by kind-of links]
+      - mortar  [known by kind-of links]
+      - plaster
+        ... 4 more words below
+    - response -> manner (names)  [known by kind-of links]
+    - reaction  [known by kind-of links]
+    - movement
+      - natural -> naturalness (noun)
+        ... 7 more words below
+      - event  [opened above]
+      - involve
+        ... 3 more words below
+      - change
+        ... 5 more words below
+      - position -> position (names)
+        ... 5 more words below
+      - location
+        ... 4 more words below
+    - make  [known]
+    - organism  [known by kind-of links]
+    - situation  [known by kind-of links]
+
+## brave: ends {'known by kind-of links': 4849, 'reused': 12932, 'loop': 256, 'known': 1063, 'stuck': 335}
+- brave -> courage (link)
+  - possess
+    - enter
+      - come
+        ... 2 more words below
+      - go
+        ... 3 more words below
+    - control  [known by kind-of links]
+    - emotion  [known by kind-of links]
+    - idea
+      - approximate
+        ... 3 more words below
+      - calculation
+        ... 6 more words below
+      - quantity
+        ... 5 more words below
+      - degree
+        ... 10 more words below
+      - worth -> worthiness (noun)
+        ... 7 more words below
+  - display
+    - show
+      - make  [known]
+      - visible -> perceptibility (noun)  [opened above]
+      - noticeable -> obviousness (link)
+        ... 3 more words below
+    - make  [known]
+    - visible -> perceptibility (noun)
+      - capable -> susceptibility (noun)
+        ... 3 more words below
+      - see
+        ... 5 more words below
+      - open
+        ... 1 more words below
+      - easy -> ease (noun)
+        ... 2 more words below
+      - view -> scope (names)  [known by kind-of links]
+    - apparent -> obviousness (noun)
+      - clearly
+        ... 5 more words below
+      - reveal
+        ... 12 more words below
+      - mind
+        ... 7 more words below
+      - sense
+        ... 8 more words below
+      - judgment -> trait (names)  [known by kind-of links]
+  - courage -> courage (names)  [known by kind-of links]
+  - able -> ability (link), ability (link)
+    - usually
+      - normal -> normality (link)
+        ... 9 more words below
+      - condition  [known by kind-of links]
+    - follow
+      - discover  [stuck]
+      - ascertain  [opened above]
+      - course
+        ... 5 more words below
+      - development
+        ... 9 more words below
+    - have
+      - cause
+        ... 4 more words below
+      - move
+        ... 8 more words below
+      - cause  [opened above]
+      - certain
+        ... 3 more words below
+      - position  [known by kind-of links]
+      - condition
+        ... 5 more words below
+    - necessary
+      - unavoidably
+        ... 1 more words below
+      - determine
+        ... 7 more words below
+      - prior -> earliness (noun)
+        ... 2 more words below
+      - circumstance  [known by kind-of links]
+    - mean
+      - average
+        ... 4 more words below
+      - n  [known by kind-of links]
+      - number -> amount (names)  [known]
+      - compute
+        ... 4 more words below
+      - add  [known]
+      - function
+        ... 11 more words below
+      - number -> amount (names)  [known]
+      - dividing  [stuck]
+      - function  [opened above]
+    - skill
+      - ability -> ability (names)  [known by kind-of links]
+      - acquire
+        ... 7 more words below
+      - train
+        ... 3 more words below
+    - know
+      - fact
+        ... 6 more words below
+      - aware -> mindfulness (link)
+        ... 3 more words below
+      - information
+        ... 4 more words below
+      - few -> numerousness (link)
+        ... 9 more words below
+      - people
+        ... 4 more words below
+    - how  [stuck]
+    - authority -> control (names)  [known by kind-of links]
+  - face
+    - usually  [opened above]
+    - accuse
+      - blame
+        ... 2 more words below
+      - make  [known]
+      - claim
+        ... 4 more words below
+      - wrongdoing
+        ... 5 more words below
+      - misbehavior
+        ... 4 more words below
+    - criticize
+      - find
+        ... 2 more words below
+      - fault  [known by kind-of links]
+      - express
+        ... 5 more words below
+      - criticism
+        ... 5 more words below
+      - point
+        ... 1 more words below
+      - real -> actuality (noun)
+        ... 3 more words below
+      - perceive
+        ... 3 more words below
+      - flaw  [known by kind-of links]
+  - deal
+    - take
+      - somewhere
+        ... 3 more words below
+    - action  [known]
+    - respect
+      - usually  [opened above]
+      - precede
+        ... 5 more words below
+      - detail
+        ... 5 more words below
+      - point  [known by kind-of links]
+  - danger
+    - venture
+      - commercial -> commerce (link)
+        ... 7 more words below
+      - undertaking
+        ... 4 more words below
+      - risk
+        ... 4 more words below
+      - loss
+        ... 1 more words below
+      - promise
+        ... 2 more words below
+      - profit
+        ... 12 more words below
+    - undertake
+      - promise
+        ... 2 more words below
+      - do  [known]
+      - accomplish
+        ... 2 more words below
+    - not regard  [opened above]
+    - not possible -> possibility (link)
+      - capable -> capability (link), capability (link)
+        ... 5 more words below
+      - happen
+        ... 5 more words below
+      - exist
+        ... 3 more words below
+    - not loss  [known by kind-of links]
+    - injury  [known by kind-of links]
+  - fear  [known by kind-of links]
+  - not flinching  [stuck]
+
+## shy: ends {'known by kind-of links': 2}
+- shy -> confidence (link)
+  - lack
+  - self  [known by kind-of links]
+  - confidence  [known by kind-of links]
+
+## clever: ends {'known': 1063, 'reused': 12931, 'loop': 252, 'known by kind-of links': 4847, 'stuck': 334}
+- clever
+  - show
+    - indicate
+      - symptom
+        ... 10 more words below
+    - certain -> assurance (link), certainty (link)
+      - have
+        ... 4 more words below
+      - feel
+        ... 6 more words below
+      - not doubt -> uncertainty (names)  [known by kind-of links]
+      - not uncertainty -> quality (names)  [known by kind-of links]
+      - confident -> confidence (link)
+        ... 4 more words below
+      - assure
+        ... 4 more words below
+    - reading
+      - cognitive
+        ... 3 more words below
+      - process
+        ... 8 more words below
+      - understand
+        ... 4 more words below
+      - write
+        ... 9 more words below
+      - linguistic
+        ... 4 more words below
+      - message
+        ... 6 more words below
+    - gauge  [known by kind-of links]
+    - instrument
+      - semantic
+        ... 4 more words below
+      - role
+        ... 7 more words below
+      - entity  [known by kind-of links]
+      - usually
+        ... 2 more words below
+      - inanimate  [stuck]
+      - agent
+        ... 10 more words below
+      - use
+        ... 4 more words below
+      - perform
+        ... 2 more words below
+      - action  [known]
+      - start
+        ... 8 more words below
+      - process
+        ... 16 more words below
+  - self  [known by kind-of links]
+  - interest  [known by kind-of links]
+  - shrewdness
+    - intelligence
+      - ability -> ability (names)  [known by kind-of links]
+      - comprehend
+        ... 3 more words below
+      - understand  [opened above]
+      - profit
+        ... 12 more words below
+      - experience
+        ... 8 more words below
+    - manifest
+      - provide
+        ... 9 more words below
+      - stand
+        ... 3 more words below
+      - proof
+        ... 5 more words below
+      - show
+        ... 4 more words below
+      - behavior
+        ... 8 more words below
+      - attitude
+        ... 9 more words below
+      - external -> position (link)
+        ... 7 more words below
+      - attribute  [known]
+    - astute
+      - mark
+        ... 1 more words below
+      - practical -> practicality (noun)
+        ... 5 more words below
+      - hardheade  [stuck]
+      - intelligence  [opened above]
+    - business
+      - principal
+        ... 3 more words below
+      - activity  [known by kind-of links]
+      - life  [known by kind-of links]
+      - do  [known]
+      - earn
+        ... 5 more words below
+      - money
+        ... 7 more words below
+    - dealing
+      - method
+        ... 13 more words below
+      - manner -> demeanor (names)  [known by kind-of links]
+      - conduct
+        ... 3 more words below
+      - relation
+        ... 6 more words below
+      - other  [stuck]
+  - deal
+    - act
+      - certain
+        ... 3 more words below
+      - manner -> demeanor (names)  [known by kind-of links]
+      - show
+        ... 6 more words below
+      - certain  [opened above]
+      - behavior  [opened above]
+      - conduct
+        ... 2 more words below
+      - comport  [opened above]
+    - verbally
+      - mean
+        ... 9 more words below
+      - language
+        ... 7 more words below
+    - form
+      - category
+        ... 5 more words below
+      - thing  [known]
+      - distinguish
+        ... 8 more words below
+      - common -> commonality (link)
+        ... 5 more words below
+      - characteristic  [known by kind-of links]
+      - quality -> quality (names)  [known by kind-of links]
+    - artistic
+      - relate
+        ... 3 more words below
+      - characteristic -> quality (noun)
+        ... 2 more words below
+      - art
+        ... 4 more words below
+      - artist  [known by kind-of links]
+    - expression
+      - act
+        ... 9 more words below
+      - force
+        ... 7 more words below
+      - squeeze
+        ... 5 more words below
+      - press
+        ... 3 more words below
+  - other  [stuck]
+
+## lazy: ends {'known': 1063, 'reused': 12893, 'known by kind-of links': 4848, 'loop': 292, 'stuck': 334}
+- lazy
+  - move
+    - cause
+      - do  [known]
+      - act
+        ... 7 more words below
+      - specified
+        ... 3 more words below
+      - manner -> demeanor (names)  [known by kind-of links]
+    - shift
+      - move  [loop]
+      - sideways
+        ... 3 more words below
+      - unsteady -> irregularity (noun)
+        ... 3 more words below
+      - way
+        ... 4 more words below
+    - new -> age (link)
+      - not long -> duration (link)
+        ... 13 more words below
+      - not duration  [known by kind-of links]
+      - have
+        ... 2 more words below
+      - just
+        ... 3 more words below
+      - relatively
+        ... 4 more words below
+      - recently
+        ... 2 more words below
+      - come
+        ... 2 more words below
+      - make  [known]
+      - acquire
+        ... 4 more words below
+      - discover
+        ... 12 more words below
+    - position
+      - item
+        ... 8 more words below
+      - list  [known]
+      - sequence
+        ... 8 more words below
+    - place  [opened above]
+    - concrete  [known by kind-of links]
+    - abstract -> abstractness (noun)
+      - deal
+        ... 4 more words below
+      - subject
+        ... 3 more words below
+      - not practical
+        ... 4 more words below
+      - not purpose
+        ... 6 more words below
+      - not intention
+        ... 6 more words below
+    - sense
+      - meaning
+        ... 4 more words below
+      - word
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+      - way
+        ... 5 more words below
+      - word  [opened above]
+      - expression  [opened above]
+      - situation  [known by kind-of links]
+      - interpret
+        ... 4 more words below
+  - slowly
+    - not speed
+      - distance
+        ... 3 more words below
+      - travel
+        ... 5 more words below
+      - unit
+        ... 6 more words below
+      - time
+        ... 4 more words below
+    - sometimes
+      - certain
+        ... 3 more words below
+      - occasion
+        ... 4 more words below
+      - certain  [opened above]
+      - case
+        ... 11 more words below
+      - not always
+        ... 3 more words below
+    - use
+      - put
+        ... 3 more words below
+      - service
+        ... 2 more words below
+      - make  [known]
+      - work  [known by kind-of links]
+      - particular -> quality (noun)
+        ... 5 more words below
+      - purpose  [opened above]
+      - inherent -> presence (noun)
+        ... 4 more words below
+      - natural
+        ... 7 more words below
+      - purpose  [opened above]
+    - informally
+      - not formality
+        ... 3 more words below
+  - gently
+    - gradual -> speed (noun)
+      - proceed
+        ... 6 more words below
+      - small -> size (link)
+        ... 6 more words below
+      - stage
+        ... 5 more words below
+    - manner -> demeanor (names)  [known by kind-of links]
+
+## soft: ends {'known': 1063, 'known by kind-of links': 4847, 'reused': 12903, 'stuck': 334, 'loop': 280}
+- soft -> hardness (link)
+  - yield
+    - give  [known]
+    - influence
+      - give  [known]
+      - direction  [known by kind-of links]
+    - pressure  [known by kind-of links]
+  - readily
+    - not much -> magnitude (noun)
+      - quantifier
+        ... 7 more words below
+      - use
+        ... 9 more words below
+      - mass
+        ... 5 more words below
+      - noun
+        ... 9 more words below
+      - great -> largeness (noun)
+        ... 5 more words below
+      - quantity
+        ... 7 more words below
+      - degree  [known by kind-of links]
+      - extent  [known by kind-of links]
+    - not difficulty
+      - effort
+        ... 6 more words below
+      - inconvenient -> convenience (link)
+        ... 4 more words below
+  - pressure  [known by kind-of links]
+  - weight  [known by kind-of links]
+
+## bright: ends {'stuck': 334, 'known by kind-of links': 4847, 'loop': 262, 'known': 1063, 'reused': 12921}
+- bright -> luminosity (link)
+  - emit
+    - expel  [stuck]
+    - gas  [known by kind-of links]
+    - odor -> olfactory property (names)  [known by kind-of links]
+  - reflect
+    - bright -> luminosity (link)  [loop]
+    - cast
+      - form
+        ... 6 more words below
+      - pour
+        ... 2 more words below
+      - wax  [known by kind-of links]
+      - hot -> temperature (link)
+        ... 15 more words below
+      - metal
+        ... 14 more words below
+    - light -> vitality (names)  [known by kind-of links]
+  - light -> light (names)  [known by kind-of links]
+  - readily
+    - punctual -> timing (noun)
+      - act
+        ... 5 more words below
+      - arrive
+        ... 4 more words below
+      - perform
+        ... 2 more words below
+      - exactly
+        ... 3 more words below
+      - time
+        ... 4 more words below
+      - appoint
+        ... 4 more words below
+    - manner -> demeanor (names)  [known by kind-of links]
+  - large -> size (link)
+    - average
+      - relate
+        ... 1 more words below
+      - constitute  [opened above]
+      - middle
+        ... 7 more words below
+      - value  [known]
+      - order
+        ... 5 more words below
+      - set  [known]
+      - value  [known]
+      - middle  [opened above]
+      - set  [known]
+      - even -> equality (noun)
+        ... 2 more words below
+      - number -> amount (names)  [known]
+      - value  [known]
+    - size
+      - glutinous -> viscosity (noun)
+        ... 3 more words below
+      - material  [known by kind-of links]
+      - use
+        ... 4 more words below
+      - fill
+        ... 3 more words below
+      - pore  [known by kind-of links]
+      - surface  [known by kind-of links]
+      - stiffen  [stuck]
+      - fabric  [known by kind-of links]
+    - number -> amount (names)  [known]
+    - quantity
+      - concept
+        ... 7 more words below
+      - magnitude
+        ... 17 more words below
+      - represent
+        ... 14 more words below
+      - mathematical
+        ... 4 more words below
+      - expression
+        ... 7 more words below
+      - constant -> constancy (link)
+        ... 4 more words below
+      - variable
+        ... 7 more words below
+    - magnitude -> magnitude (names)  [known by kind-of links]
+    - extent  [known by kind-of links]
+  - amount
+    - much -> magnitude (noun)
+      - quantifier
+        ... 7 more words below
+      - use
+        ... 9 more words below
+      - mass
+        ... 5 more words below
+      - noun
+        ... 9 more words below
+      - great -> largeness (noun)
+        ... 5 more words below
+      - quantity  [opened above]
+      - degree  [known by kind-of links]
+      - extent  [known by kind-of links]
+    - be
+      - have
+        ... 4 more words below
+      - quality -> sound property (names)  [known by kind-of links]
+      - copula
+        ... 8 more words below
+      - use  [opened above]
+      - adjective
+        ... 3 more words below
+      - predicate
+        ... 10 more words below
+      - noun  [opened above]
+    - many -> numerousness (link)
+      - quantifier  [opened above]
+      - use  [opened above]
+      - count  [known]
+      - noun
+        ... 9 more words below
+      - often
+        ... 3 more words below
+      - precede
+        ... 2 more words below
+      - too
+        ... 5 more words below
+      - so
+        ... 7 more words below
+      - amount
+        ... 2 more words below
+      - large -> size (link)  [opened above]
+      - indefinite -> uncertainty (noun)
+        ... 4 more words below
+      - number -> amount (names)  [known]
+    - be  [opened above]
+    - quantify
+      - express
+        ... 5 more words below
+      - number -> amount (names)  [known]
+      - quantity  [loop]
+
+## heavy: ends {'known by kind-of links': 4848, 'known': 1063, 'reused': 12890, 'loop': 296, 'stuck': 334}
+- heavy -> weight (link)
+  - comparatively
+    - relative -> quality (noun)
+      - properly
+        ... 1 more words below
+      - relate
+        ... 3 more words below
+      - size  [opened above]
+      - degree  [known by kind-of links]
+      - other -> otherness (noun)
+        ... 7 more words below
+      - measurable -> magnitude (link)
+        ... 2 more words below
+      - characteristic  [known by kind-of links]
+      - usually
+        ... 2 more words below
+      - follow
+        ... 5 more words below
+    - manner -> property (names)  [known by kind-of links]
+    - comparison
+      - act
+        ... 9 more words below
+      - examine
+        ... 5 more words below
+      - resemblance -> likeness (names)  [known by kind-of links]
+    - else  [stuck]
+  - great -> largeness (noun)
+    - relatively  [opened above]
+    - large -> size (link)
+      - average
+        ... 12 more words below
+      - size  [opened above]
+      - number -> amount (names)  [known]
+      - quantity
+        ... 7 more words below
+      - magnitude -> magnitude (names)  [known by kind-of links]
+      - extent  [known by kind-of links]
+    - size
+      - glutinous -> viscosity (noun)
+        ... 3 more words below
+      - material  [known by kind-of links]
+      - use
+        ... 4 more words below
+      - fill
+        ... 3 more words below
+      - pore  [known by kind-of links]
+      - surface  [known by kind-of links]
+      - stiffen  [stuck]
+      - fabric  [known by kind-of links]
+    - number -> amount (names)  [known]
+    - extent  [known by kind-of links]
+    - large -> size (link)  [opened above]
+    - other  [stuck]
+    - kind  [known]
+  - physical -> disposition (noun)
+    - involve
+      - useful -> utility (link)
+        ... 2 more words below
+      - just
+        ... 3 more words below
+      - proper -> propriety (link)
+        ... 4 more words below
+    - body  [known by kind-of links]
+    - distinguish
+      - botany
+        ... 5 more words below
+      - biology
+        ... 4 more words below
+      - example
+        ... 8 more words below
+    - mind
+      - responsible -> responsibility (link)
+        ... 6 more words below
+      - one  [known by kind-of links]
+      - thought
+        ... 5 more words below
+      - feeling  [known by kind-of links]
+      - seat  [known by kind-of links]
+      - faculty
+        ... 5 more words below
+      - reason
+        ... 5 more words below
+    - spirit  [known by kind-of links]
+  - weight -> weight (names)  [known by kind-of links]
+  - density -> spacing (names)
+    - spatial -> property (noun)
+      - pertain
+        ... 2 more words below
+      - involve
+        ... 3 more words below
+      - have
+        ... 2 more words below
+      - nature -> quality (names)  [known by kind-of links]
+      - space  [known by kind-of links]
+    - property  [known]
+    - crowd
+      - fill
+        ... 1 more words below
+      - occupy  [opened above]
+      - point
+        ... 9 more words below
+      - overflow
+        ... 4 more words below
+    - together
+      - same
+        ... 1 more words below
+      - time  [known by kind-of links]
+
+## dark: ends {'known by kind-of links': 4847, 'reused': 12920, 'loop': 263, 'known': 1063, 'stuck': 334}
+- dark -> light (link)
+  - devoid
+    - completely
+      - complete
+        ... 3 more words below
+      - degree
+        ... 10 more words below
+      - full -> completeness (noun)
+        ... 4 more words below
+      - entire -> completeness (noun)  [opened above]
+      - extent  [known by kind-of links]
+      - often
+        ... 3 more words below
+      - use
+        ... 9 more words below
+      - informally
+        ... 3 more words below
+    - want
+      - feel
+        ... 6 more words below
+      - have
+        ... 4 more words below
+      - strongly
+        ... 3 more words below
+    - lack
+  - deficient -> amount (noun)
+    - inadequate -> adequacy (link)
+      - lack  [opened above]
+      - requisite -> necessity (noun)
+        ... 3 more words below
+      - quality -> sound property (names)  [known by kind-of links]
+      - resource
+        ... 8 more words below
+      - meet
+        ... 5 more words below
+      - task
+        ... 8 more words below
+    - amount
+      - much -> magnitude (noun)
+        ... 8 more words below
+      - be
+        ... 7 more words below
+      - many -> numerousness (link)
+        ... 12 more words below
+      - be  [opened above]
+      - quantify
+        ... 3 more words below
+    - degree -> degree (names)  [known by kind-of links]
+  - light -> luminosity (names)  [known by kind-of links]
+  - brightness -> luminosity (names)  [known by kind-of links]
+  - shadow
+    - follow
+      - discover  [stuck]
+      - ascertain
+        ... 5 more words below
+      - course
+        ... 5 more words below
+      - development
+        ... 9 more words below
+    - usually
+      - normal -> normality (link)
+        ... 9 more words below
+      - condition  [known by kind-of links]
+    - not person  [known by kind-of links]
+    - not knowledge
+      - psychological
+        ... 3 more words below
+      - result
+        ... 11 more words below
+      - perception
+        ... 6 more words below
+      - learning
+        ... 5 more words below
+      - reasoning
+        ... 3 more words below
+  - black -> value (link)
+    - achromatic -> hue (link)
+      - have  [opened above]
+      - not hue -> hue (names)  [known by kind-of links]
+    - color -> color (names)  [known by kind-of links]
+    - maximum
+      - great -> largeness (noun)
+        ... 5 more words below
+      - most
+        ... 3 more words below
+      - complete -> completeness (link)
+        ... 6 more words below
+      - well
+        ... 3 more words below
+      - possible -> possibility (link)
+        ... 3 more words below
+    - darkness  [known by kind-of links]
+    - have
+      - cause
+        ... 4 more words below
+      - move
+        ... 8 more words below
+      - cause  [opened above]
+      - certain
+        ... 3 more words below
+      - position  [known by kind-of links]
+      - condition
+        ... 5 more words below
+    - little
+      - quantifier
+        ... 7 more words below
+      - use  [opened above]
+      - mass
+        ... 5 more words below
+      - noun
+        ... 9 more words below
+      - small -> size (link)
+        ... 6 more words below
+      - quantity
+        ... 7 more words below
+      - degree  [known by kind-of links]
+      - not much -> magnitude (noun)  [opened above]
+      - not almost  [opened above]
+      - not none
+        ... 12 more words below
+      - least
+        ... 13 more words below
+    - not hue -> hue (names)  [known by kind-of links]
+    - not owe
+      - oblige
+        ... 3 more words below
+      - pay
+        ... 3 more words below
+      - repay
+        ... 1 more words below
+    - not absorption  [known by kind-of links]
+    - almost
+      - action  [known]
+      - state  [known]
+      - slightly
+        ... 3 more words below
+      - short
+        ... 8 more words below
+      - not quite
+        ... 7 more words below
+      - not accomplish
+        ... 2 more words below
+    - incident
+      - single -> individuality (link)
+        ... 3 more words below
+      - distinct -> separation (noun)
+        ... 4 more words below
+      - event  [known by kind-of links]
+    - light -> luminosity (names)  [known by kind-of links]
+
+## sweet: ends {'known by kind-of links': 4848, 'reused': 12900, 'stuck': 334, 'known': 1063, 'loop': 286}
+- sweet -> taste property (noun)
+  - have
+    - ownership
+      - relation
+        ... 6 more words below
+      - owner  [known by kind-of links]
+      - thing  [known]
+      - possess  [loop]
+      - possession  [opened above]
+      - right
+        ... 9 more words below
+      - transfer
+        ... 4 more words below
+      - possession  [opened above]
+      - other  [stuck]
+    - possession
+      - act
+        ... 9 more words below
+      - have
+        ... 2 more words below
+      - control
+        ... 5 more words below
+      - property  [known]
+  - denote
+    - sign
+      - perceptible -> physical property (noun)
+        ... 4 more words below
+      - indication  [opened above]
+      - not immediately
+        ... 4 more words below
+      - not apparent -> obviousness (noun)
+        ... 5 more words below
+      - visible -> perceptibility (noun)
+        ... 5 more words below
+      - clue
+        ... 2 more words below
+      - happen
+        ... 5 more words below
+    - indication
+      - course
+        ... 5 more words below
+      - action  [known]
+      - indicate
+        ... 1 more words below
+      - expedient
+        ... 5 more words below
+      - necessary -> necessity (link)
+        ... 2 more words below
+  - characteristic -> quality (noun)
+    - typical -> individuality (noun)
+      - feature  [known by kind-of links]
+      - help
+        ... 3 more words below
+      - distinguish
+        ... 8 more words below
+      - person
+        ... 15 more words below
+      - thing  [known]
+    - distinctive -> individuality (noun)  [opened above]
+  - taste
+    - sensation  [known by kind-of links]
+    - result
+      - come
+        ... 4 more words below
+      - about
+        ... 3 more words below
+      - follow
+        ... 4 more words below
+      - consequence  [known by kind-of links]
+    - bud  [known by kind-of links]
+    - tongue  [known by kind-of links]
+    - throat  [known by kind-of links]
+    - convey
+      - make  [known]
+      - know
+        ... 9 more words below
+      - pass
+        ... 6 more words below
+      - information
+        ... 3 more words below
+    - information
+      - communication
+        ... 4 more words below
+      - theory
+        ... 16 more words below
+      - numerical
+        ... 3 more words below
+      - measure
+        ... 7 more words below
+      - uncertainty  [known by kind-of links]
+      - outcome  [known by kind-of links]
+    - chemical
+      - make  [known]
+      - use
+        ... 9 more words below
+      - substance
+        ... 6 more words below
+      - produce
+        ... 7 more words below
+      - use  [opened above]
+      - reaction  [known by kind-of links]
+      - involve
+        ... 3 more words below
+      - atomic
+        ... 3 more words below
+      - molecular
+        ... 4 more words below
+      - change
+        ... 5 more words below
+    - composition -> placement (names)
+      - spatial -> property (noun)
+        ... 5 more words below
+      - property  [known]
+      - result
+        ... 6 more words below
+      - arrangement -> position (names)
+        ... 4 more words below
+      - part
+        ... 7 more words below
+      - relation  [known by kind-of links]
+      - other -> otherness (noun)
+        ... 7 more words below
+      - whole
+        ... 4 more words below
+    - soluble -> physical property (noun)
+      - substance  [opened above]
+      - capable -> capability (link), capability (link)
+        ... 5 more words below
+      - dissolve
+        ... 3 more words below
+      - solvent
+        ... 6 more words below
+      - usually
+        ... 2 more words below
+      - water
+        ... 20 more words below
+    - stimulus
+      - stimulating
+        ... 4 more words below
+      - information
+        ... 5 more words below
+      - event
+        ... 4 more words below
+      - act
+        ... 6 more words below
+      - arouse
+        ... 6 more words below
+      - action  [known]
+  - sugar  [known by kind-of links]
+
+## noisy: ends {'reused': 12893, 'known by kind-of links': 4849, 'known': 1063, 'stuck': 334, 'loop': 295}
+- noisy -> sound (noun)
+  - full -> comprehensiveness (noun)
+    - complete -> completeness (noun)
+      - perfect -> perfection (link)
+        ... 4 more words below
+      - respect  [known by kind-of links]
+      - have
+        ... 4 more words below
+      - necessary -> necessity (link)
+        ... 2 more words below
+      - quality -> quality (names)  [known by kind-of links]
+    - extent  [known by kind-of links]
+    - degree  [known by kind-of links]
+    - particular -> quality (noun)
+      - separate -> separation (link)
+        ... 3 more words below
+      - distinct -> separation (noun)
+        ... 4 more words below
+      - other  [stuck]
+      - same -> sameness (link)
+        ... 7 more words below
+      - group  [known by kind-of links]
+      - category
+        ... 5 more words below
+  - characterize
+    - describe
+      - give  [known]
+      - representation
+        ... 5 more words below
+      - word
+        ... 3 more words below
+    - portray
+      - assume
+        ... 5 more words below
+      - act
+        ... 6 more words below
+      - character
+        ... 8 more words below
+    - character  [known by kind-of links]
+    - quality  [known by kind-of links]
+    - peculiarity  [known by kind-of links]
+  - loud -> volume (link)
+    - characterize  [opened above]
+    - produce
+      - cultivate
+        ... 2 more words below
+      - often
+        ... 4 more words below
+      - involve
+        ... 4 more words below
+      - improvement  [known by kind-of links]
+      - mean
+        ... 9 more words below
+      - agricultural
+        ... 5 more words below
+      - technique  [known by kind-of links]
+    - sound  [opened above]
+    - great -> largeness (noun)
+      - relatively
+        ... 4 more words below
+      - large -> size (link)
+        ... 6 more words below
+      - size
+        ... 8 more words below
+      - number -> amount (names)  [known]
+      - extent  [known by kind-of links]
+      - large -> size (link)  [opened above]
+      - other  [stuck]
+      - kind  [known]
+    - volume -> volume (names)  [known by kind-of links]
+    - intensity -> magnitude (names)  [known by kind-of links]
+  - nonmusical
+    - lack
+    - interest  [known by kind-of links]
+    - talent  [known by kind-of links]
+    - music
+      - artistic
+        ... 4 more words below
+      - form
+        ... 4 more words below
+      - auditory
+        ... 3 more words below
+      - communication
+        ... 5 more words below
+      - incorporate
+        ... 5 more words below
+      - instrumental -> utility (noun)
+        ... 4 more words below
+      - vocal
+        ... 5 more words below
+      - tone -> pitch (names)  [known by kind-of links]
+      - structured
+        ... 5 more words below
+      - continuous -> coherence (noun)
+        ... 5 more words below
+      - manner -> demeanor (names)  [known by kind-of links]
+  - sound
+    - phonetic  [stuck]
+    - individual -> individuality (link)
+      - characteristic -> quality (noun)
+        ... 2 more words below
+      - thing  [known]
+      - person
+        ... 15 more words below
+    - unit
+      - individual  [known by kind-of links]
+      - group  [known by kind-of links]
+      - structure  [known by kind-of links]
+      - other -> otherness (link)
+        ... 6 more words below
+      - entity  [known by kind-of links]
+      - regard
+        ... 1 more words below
+      - structural
+        ... 6 more words below
+      - functional -> function (link)
+        ... 5 more words below
+      - constituent  [known by kind-of links]
+      - whole  [known by kind-of links]
+    - speech
+      - act
+        ... 9 more words below
+      - deliver
+        ... 3 more words below
+      - formal
+        ... 4 more words below
+      - speak
+        ... 2 more words below
+      - communication
+        ... 4 more words below
+      - audience
+        ... 7 more words below
+    - not concern  [known by kind-of links]
+    - not phoneme
+      - linguistic  [stuck]
+      - small -> weakness (noun)
+        ... 2 more words below
+      - set  [known]
+      - speech  [opened above]
+      - sound
+        ... 2 more words below
+      - distinguish
+        ... 8 more words below
+      - speaker  [known by kind-of links]
+      - particular -> quality (noun)  [opened above]
+      - language  [opened above]
+    - language
+      - systematic
+        ... 2 more words below
+      - mean  [opened above]
+      - communicating  [opened above]
+      - use  [known by kind-of links]
+      - sound -> sound property (names)  [known by kind-of links]
+      - conventional
+        ... 5 more words below
+      - symbol
+        ... 7 more words below
+
+## clean: ends {'reused': 12931, 'known by kind-of links': 4853, 'known': 1063, 'stuck': 334, 'loop': 266}
+- clean -> cleanness (link)
+  - free -> freedom (link)
+    - able -> ability (link), ability (link)
+      - usually
+        ... 2 more words below
+      - follow
+        ... 4 more words below
+      - have
+        ... 6 more words below
+      - necessary
+        ... 4 more words below
+      - mean
+        ... 9 more words below
+      - skill
+        ... 3 more words below
+      - know
+        ... 5 more words below
+      - how  [stuck]
+      - authority -> control (names)  [known by kind-of links]
+    - act
+      - pretend
+        ... 5 more words below
+      - have  [opened above]
+      - certain
+        ... 3 more words below
+      - quality -> quality (names)  [known by kind-of links]
+      - state  [known]
+      - mind
+        ... 7 more words below
+    - will
+      - fixed -> changelessness (noun)
+        ... 4 more words below
+      - persistent -> determination (noun)
+        ... 2 more words below
+      - intent
+        ... 6 more words below
+      - purpose  [opened above]
+    - not hamper
+      - prevent
+        ... 5 more words below
+      - progress  [known by kind-of links]
+      - free
+        ... 9 more words below
+      - movement
+        ... 6 more words below
+    - not compulsion
+      - urge
+        ... 2 more words below
+      - say  [known]
+      - well -> health (noun)
+        ... 6 more words below
+      - leave
+        ... 5 more words below
+      - undone
+        ... 2 more words below
+      - unsay
+        ... 3 more words below
+    - not restraint
+      - act
+        ... 9 more words below
+      - control
+        ... 5 more words below
+      - restrain
+        ... 4 more words below
+  - dirt
+    - part
+      - action  [known]
+      - activity  [known by kind-of links]
+      - assign
+        ... 6 more words below
+      - require
+        ... 3 more words below
+      - expect
+        ... 4 more words below
+      - person
+        ... 15 more words below
+      - group  [known by kind-of links]
+    - earth
+      - loose
+        ... 5 more words below
+      - soft -> sound property (noun)
+        ... 13 more words below
+      - material
+        ... 6 more words below
+      - make  [known]
+      - large -> pregnancy (noun)
+        ... 3 more words below
+      - part  [known by kind-of links]
+      - land  [known by kind-of links]
+      - surface  [known by kind-of links]
+    - surface  [known by kind-of links]
+    - consist
+      - compose
+        ... 2 more words below
+    - humus
+      - partially
+        ... 2 more words below
+      - decompose
+        ... 5 more words below
+      - organic
+        ... 8 more words below
+      - matter  [known by kind-of links]
+      - organic  [opened above]
+      - component  [known by kind-of links]
+      - soil  [known by kind-of links]
+    - disintegrate
+      - break
+        ... 2 more words below
+      - part
+        ... 3 more words below
+      - component  [known by kind-of links]
+      - lose
+        ... 8 more words below
+      - cohesion  [known by kind-of links]
+      - unity  [known by kind-of links]
+    - rock  [known by kind-of links]
+  - impurity
+    - worthless -> quality (noun)
+      - lack
+      - usefulness -> utility (names)  [known by kind-of links]
+      - value  [known]
+    - dangerous -> characteristic (noun)
+      - involve
+        ... 3 more words below
+      - cause
+        ... 6 more words below
+      - danger  [known by kind-of links]
+      - risk
+        ... 6 more words below
+      - liable -> disposition (noun)
+        ... 5 more words below
+      - hurt
+        ... 3 more words below
+      - harm
+        ... 2 more words below
+    - material
+      - information
+        ... 4 more words below
+      - datum
+        ... 6 more words below
+      - idea
+        ... 2 more words below
+      - observation
+        ... 4 more words below
+      - use
+        ... 9 more words below
+      - rework
+        ... 4 more words below
+      - finished
+        ... 5 more words below
+      - form
+        ... 8 more words below
+    - remove  [known]
+  - have
+    - possess
+      - have  [loop]
+      - attribute  [known]
+      - knowledge
+        ... 5 more words below
+      - skill  [opened above]
+    - concrete  [known by kind-of links]
+    - abstract -> abstractness (noun)
+      - deal
+        ... 4 more words below
+      - subject
+        ... 3 more words below
+      - not practical
+        ... 4 more words below
+      - not purpose  [opened above]
+      - not intention
+        ... 6 more words below
+    - sense
+      - meaning
+        ... 4 more words below
+      - word
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+      - way
+        ... 5 more words below
+      - word  [opened above]
+      - expression  [opened above]
+      - situation  [known by kind-of links]
+      - interpret
+        ... 4 more words below
+  - habit
+    - psychology
+      - science
+        ... 4 more words below
+      - mental
+        ... 2 more words below
+      - life
+        ... 6 more words below
+    - automatic
+      - resemble
+        ... 4 more words below
+      - unthinke  [stuck]
+      - functioning  [known by kind-of links]
+      - machine
+        ... 5 more words below
+    - pattern
+      - customary
+        ... 3 more words below
+      - way  [known by kind-of links]
+      - operation
+        ... 11 more words below
+      - behavior  [known by kind-of links]
+    - behavior
+      - psychology  [opened above]
+      - aggregate
+        ... 11 more words below
+      - response -> manner (names)  [known by kind-of links]
+      - reaction  [known by kind-of links]
+      - movement  [opened above]
+      - make  [known]
+      - organism  [known by kind-of links]
+      - situation  [known by kind-of links]
+    - reaction  [known by kind-of links]
+    - specific
+      - affect
+        ... 4 more words below
+      - disease  [known by kind-of links]
+      - produce
+        ... 3 more words below
+      - particular -> quality (noun)
+        ... 5 more words below
+      - microorganism  [known by kind-of links]
+      - condition  [known by kind-of links]
+      - use  [opened above]
+      - also
+        ... 1 more words below
+      - stain
+        ... 10 more words below
+      - dye
+        ... 7 more words below
+      - use  [opened above]
+      - make  [known]
+      - microscope  [known by kind-of links]
+      - slide  [known by kind-of links]
+    - situation  [known by kind-of links]
+    - inherit
+      - receive
+        ... 3 more words below
+      - predecessor  [known by kind-of links]
+    - acquire
+      - come
+        ... 4 more words below
+      - have  [opened above]
+      - undergo
+        ... 1 more words below
+      - change  [known by kind-of links]
+      - physical
+        ... 7 more words below
+      - feature  [known by kind-of links]
+      - attribute  [known]
+    - frequent
+      - come
+        ... 3 more words below
+      - short -> duration (link)
+        ... 7 more words below
+      - interval
+        ... 5 more words below
+      - habitually
+        ... 3 more words below
+    - repetition
+      - repeat
+        ... 3 more words below
+      - use  [loop]
+      - same -> sameness (link)
+        ... 7 more words below
+      - word  [opened above]
+      - word  [opened above]
+      - pattern
+        ... 11 more words below
+      - rhetorical
+        ... 2 more words below
+      - device  [known by kind-of links]
+
+## honest: ends {'known': 1063, 'known by kind-of links': 4847, 'reused': 12930, 'loop': 253, 'stuck': 334}
+- honest -> honesty (noun)
+  - not disposed -> readiness (noun)
+    - make  [known]
+    - preparation  [known by kind-of links]
+  - not cheat
+    - defeat
+      - win
+        ... 4 more words below
+      - victory
+        ... 4 more words below
+    - trickery
+      - use  [known by kind-of links]
+      - trick
+        ... 11 more words below
+      - deceive  [opened above]
+      - usually
+        ... 2 more words below
+      - extract
+        ... 2 more words below
+      - money
+        ... 7 more words below
+    - deceit -> dishonesty (names)  [known by kind-of links]
+  - defraud
+    - deprive  [stuck]
+  - not deceptive -> dishonesty (noun)
+    - cause
+      - give  [known]
+      - rise
+        ... 4 more words below
+      - happen
+        ... 1 more words below
+      - occur  [opened above]
+      - not always
+        ... 3 more words below
+      - not intentionally
+        ... 3 more words below
+    - believe
+      - accept
+        ... 2 more words below
+      - true -> loyalty (noun)  [known]
+      - take  [opened above]
+      - true -> loyalty (noun)  [known]
+    - not true -> loyalty (noun)  [known]
+    - not fail
+      - do  [known]
+      - leave
+        ... 5 more words below
+      - undo
+        ... 3 more words below
+    - believe  [opened above]
+    - true -> loyalty (noun)  [known]
+  - not fraudulent -> disingenuousness (noun)
+    - intend
+      - express
+        ... 2 more words below
+      - convey
+        ... 2 more words below
+    - deceive
+      - cause  [opened above]
+      - believe  [opened above]
+      - untruth
+        ... 2 more words below
+
+## careful: ends {'reused': 12910, 'known': 1063, 'known by kind-of links': 4847, 'stuck': 334, 'loop': 273}
+- careful -> carefulness (link)
+  - exercise
+    - carry
+      - serve
+        ... 7 more words below
+      - medium  [known by kind-of links]
+      - transmission  [known by kind-of links]
+    - job
+      - specific
+        ... 5 more words below
+      - piece  [known by kind-of links]
+      - work  [known by kind-of links]
+      - require
+        ... 3 more words below
+      - do  [known]
+      - duty
+        ... 6 more words below
+      - specific  [opened above]
+      - fee
+        ... 5 more words below
+    - profession
+      - open
+        ... 1 more words below
+      - avowal
+        ... 4 more words below
+      - true -> truth (link)  [known]
+      - false  [known]
+      - belief
+        ... 4 more words below
+      - opinion
+        ... 11 more words below
+  - caution
+    - judiciousness  [stuck]
+    - avoid
+      - stay
+        ... 3 more words below
+      - clear
+        ... 9 more words below
+      - keep
+        ... 4 more words below
+      - away
+        ... 3 more words below
+      - keep  [opened above]
+      - way  [known by kind-of links]
+    - harm  [known by kind-of links]
+    - danger  [known by kind-of links]
+  - show
+    - validity -> legality (names)  [known by kind-of links]
+    - example
+      - item
+        ... 8 more words below
+      - information
+        ... 4 more words below
+      - typical -> typicality (link)
+        ... 7 more words below
+      - class
+        ... 5 more words below
+      - group  [known by kind-of links]
+    - explanation
+      - statement
+        ... 9 more words below
+      - make  [known]
+      - comprehensible -> quality (noun)
+        ... 3 more words below
+      - describe
+        ... 3 more words below
+      - relevant
+        ... 5 more words below
+      - structure
+        ... 8 more words below
+      - operation  [known by kind-of links]
+      - circumstance  [known by kind-of links]
+    - experiment
+      - act
+        ... 9 more words below
+      - conduct
+        ... 4 more words below
+      - control
+        ... 5 more words below
+      - test
+        ... 6 more words below
+      - investigation
+        ... 4 more words below
+  - care
+    - work  [known by kind-of links]
+    - provide
+      - give  [known]
+      - useful -> utility (link)
+        ... 2 more words below
+      - necessary -> necessity (link)
+        ... 2 more words below
+    - treatment
+      - management
+        ... 2 more words below
+    - attend
+      - work
+        ... 6 more words below
+      - servant  [known by kind-of links]
+  - attention  [opened above]
+
+## polite: ends {'known': 1063, 'reused': 12930, 'known by kind-of links': 4847, 'loop': 253, 'stuck': 334}
+- polite -> politeness (link)
+  - show
+    - provide
+      - take
+        ... 7 more words below
+      - measure
+        ... 4 more words below
+      - preparation
+        ... 7 more words below
+  - regard
+    - usually
+      - normal -> normality (link)
+        ... 9 more words below
+      - condition  [known by kind-of links]
+    - plural
+      - compose
+        ... 2 more words below
+      - more
+        ... 12 more words below
+      - member  [known by kind-of links]
+      - set  [known]
+      - kind  [stuck]
+    - polite -> politeness (link)  [loop]
+    - expression
+      - group
+        ... 5 more words below
+      - symbol
+        ... 7 more words below
+      - make  [known]
+      - mathematical
+        ... 3 more words below
+      - statement
+        ... 9 more words below
+    - desire  [known by kind-of links]
+    - welfare  [known by kind-of links]
+  - other  [stuck]
+  - manner -> property (names)  [known by kind-of links]
+  - speech
+    - characteristic -> quality (noun)
+      - typical -> individuality (noun)
+        ... 5 more words below
+      - distinctive -> individuality (noun)  [opened above]
+    - style
+      - way  [known by kind-of links]
+      - express
+        ... 5 more words below
+      - language
+        ... 7 more words below
+      - art
+        ... 6 more words below
+      - music
+        ... 11 more words below
+      - characteristic -> quality (noun)  [opened above]
+      - particular -> quality (noun)
+        ... 5 more words below
+      - person
+        ... 15 more words below
+      - group  [known by kind-of links]
+      - people
+        ... 7 more words below
+      - period
+        ... 2 more words below
+    - manner -> property (names)  [known by kind-of links]
+    - express
+      - manifest
+        ... 8 more words below
+      - effect
+        ... 6 more words below
+      - gene
+        ... 19 more words below
+      - genetic
+        ... 3 more words below
+      - trait  [known by kind-of links]
+    - orally
+      - drug  [known by kind-of links]
+      - mouth  [known by kind-of links]
+      - rather
+        ... 1 more words below
+      - injection  [known by kind-of links]
+  - behavior
+    - manner -> demeanor (names)  [known by kind-of links]
+    - act
+      - pretend
+        ... 5 more words below
+      - have
+        ... 6 more words below
+      - certain
+        ... 3 more words below
+      - quality -> quality (names)  [known by kind-of links]
+      - state  [known]
+      - mind
+        ... 7 more words below
+    - control
+      - careful -> attentiveness (noun)
+        ... 3 more words below
+      - certain  [opened above]
+      - do  [known]
+      - make  [known]
+      - certain  [opened above]
+
+## proud: ends {'reused': 12904, 'known': 1063, 'stuck': 334, 'known by kind-of links': 4850, 'loop': 284}
+- proud -> pride (link)
+  - feel
+    - undergo
+      - pass
+        ... 2 more words below
+    - emotional -> emotionality (noun)
+      - pertain
+        ... 2 more words below
+      - emotion  [known by kind-of links]
+    - sensation  [known by kind-of links]
+    - particular -> quality (noun)
+      - unique -> individuality (noun)
+        ... 7 more words below
+      - specific -> generality (link)
+        ... 8 more words below
+      - person
+        ... 15 more words below
+      - thing  [known]
+      - category
+        ... 7 more words below
+    - state  [known]
+    - mind
+      - responsible -> responsibility (link)
+        ... 6 more words below
+      - one  [known by kind-of links]
+      - thought
+        ... 5 more words below
+      - feeling  [known by kind-of links]
+      - seat  [known by kind-of links]
+      - faculty
+        ... 5 more words below
+      - reason
+        ... 5 more words below
+  - self  [known by kind-of links]
+  - respect
+    - usually
+      - normal -> normality (link)
+        ... 9 more words below
+      - condition  [known by kind-of links]
+    - precede
+      - move
+        ... 8 more words below
+      - ahead
+        ... 1 more words below
+      - other  [stuck]
+      - time  [known by kind-of links]
+      - space
+        ... 7 more words below
+    - detail
+      - isolated
+        ... 5 more words below
+      - fact
+        ... 6 more words below
+      - consider
+        ... 1 more words below
+      - separately
+        ... 2 more words below
+      - whole  [known by kind-of links]
+    - point  [known by kind-of links]
+  - pleasure
+    - provide
+      - give  [known]
+      - useful -> utility (link)
+        ... 2 more words below
+      - necessary -> necessity (link)
+        ... 2 more words below
+    - source  [known by kind-of links]
+    - happiness  [known by kind-of links]
+  - measure
+    - determine
+      - reach
+        ... 3 more words below
+      - make  [known]
+      - come
+        ... 4 more words below
+      - decision  [known by kind-of links]
+    - measurement
+      - act
+        ... 9 more words below
+      - process
+        ... 16 more words below
+      - assign
+        ... 6 more words below
+      - number -> amount (names)  [known]
+      - phenomenon  [known by kind-of links]
+      - accord
+        ... 2 more words below
+      - rule
+        ... 7 more words below
+    - take
+      - somewhere
+        ... 3 more words below
+    - measurement  [opened above]
+  - self  [known by kind-of links]
+  - worth -> worthiness (noun)
+    - worthy -> attractiveness (noun)
+      - choose
+        ... 3 more words below
+      - especially
+        ... 5 more words below
+      - spouse  [known by kind-of links]
+    - treat
+      - interact
+        ... 4 more words below
+      - certain
+        ... 3 more words below
+      - way  [opened above]
+    - particular -> quality (noun)  [opened above]
+    - way
+      - general -> generality (link)
+        ... 5 more words below
+      - category  [opened above]
+      - thing  [known]
+      - use
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+    - often
+      - frequently
+        ... 4 more words below
+      - great -> largeness (noun)
+        ... 8 more words below
+      - quantity
+        ... 7 more words below
+    - use
+      - put
+        ... 3 more words below
+      - service
+        ... 2 more words below
+      - make  [known]
+      - work  [known by kind-of links]
+      - particular -> quality (noun)  [opened above]
+      - purpose
+        ... 6 more words below
+      - inherent -> presence (noun)
+        ... 4 more words below
+      - natural
+        ... 7 more words below
+      - purpose  [opened above]
+    - ironically
+      - ironic -> unemotionality (noun)
+        ... 3 more words below
+      - manner -> property (names)  [known by kind-of links]
+  - reason
+    - justification
+      - such
+        ... 4 more words below
+      - fact  [opened above]
+      - circumstance  [known by kind-of links]
+      - show
+        ... 4 more words below
+      - action  [known]
+      - reasonable -> reasonableness (link)
+        ... 4 more words below
+      - necessary -> necessity (link)  [opened above]
+    - exist
+      - have
+        ... 4 more words below
+      - existence  [known by kind-of links]
+      - extant
+        ... 5 more words below
+    - happen
+      - occur
+        ... 1 more words below
+      - case
+        ... 11 more words below
+      - course
+        ... 5 more words below
+      - event  [known by kind-of links]
+      - chance
+        ... 13 more words below
+  - pride -> pride (names)  [known by kind-of links]
+
+## calm: ends {'reused': 12883, 'known': 1063, 'known by kind-of links': 4848, 'loop': 302, 'stuck': 334}
+- calm -> disposition (noun)
+  - not agitated
+    - trouble
+      - move
+        ... 5 more words below
+      - deeply  [opened above]
+    - emotionally
+      - emotional -> emotionality (noun)
+        ... 5 more words below
+      - manner -> property (names)  [known by kind-of links]
+    - usually
+      - normal -> normality (link)
+        ... 9 more words below
+      - condition  [known by kind-of links]
+    - deeply
+      - great -> largeness (noun)
+        ... 8 more words below
+      - depth  [known by kind-of links]
+      - psychologically
+        ... 2 more words below
+  - not lose
+    - fail
+      - do  [known]
+      - leave
+        ... 5 more words below
+      - undo
+        ... 3 more words below
+    - keep
+      - allow
+        ... 7 more words below
+      - remain
+        ... 3 more words below
+      - place
+        ... 3 more words below
+      - position -> position (names)
+        ... 5 more words below
+      - maintain  [opened above]
+      - property  [known]
+      - feature  [known by kind-of links]
+    - maintain
+      - certain
+        ... 3 more words below
+      - state  [known]
+      - position  [known by kind-of links]
+      - activity  [known by kind-of links]
+    - cease
+      - have  [opened above]
+      - temporal
+        ... 3 more words below
+      - spatial -> property (noun)
+        ... 5 more words below
+      - quantitative
+        ... 5 more words below
+      - sense  [opened above]
+      - spatial -> property (noun)  [opened above]
+      - metaphorical
+        ... 5 more words below
+    - have
+      - possess
+        ... 4 more words below
+      - concrete  [known by kind-of links]
+      - abstract -> abstractness (noun)  [opened above]
+      - sense  [opened above]
+    - physically
+      - accord  [known by kind-of links]
+      - physical
+        ... 7 more words below
+      - law
+        ... 11 more words below
+    - abstract -> abstractness (noun)
+      - deal
+        ... 4 more words below
+      - subject
+        ... 3 more words below
+      - not practical
+        ... 4 more words below
+      - not purpose
+        ... 6 more words below
+      - not intention
+        ... 6 more words below
+    - sense
+      - meaning
+        ... 4 more words below
+      - word
+        ... 5 more words below
+      - expression
+        ... 7 more words below
+      - way
+        ... 5 more words below
+      - word  [opened above]
+      - expression  [opened above]
+      - situation  [known by kind-of links]
+      - interpret
+        ... 4 more words below
+  - not self  [known by kind-of links]
+  - not possession
+    - act
+      - legal
+        ... 4 more words below
+      - document
+        ... 4 more words below
+      - codify
+        ... 6 more words below
+      - result
+        ... 6 more words below
+      - deliberation -> pace (names)  [known by kind-of links]
+      - committee
+        ... 5 more words below
+      - society
+        ... 5 more words below
+      - legislative
+        ... 5 more words below
+      - body  [known by kind-of links]
+    - have
+      - injury
+        ... 5 more words below
+      - illness  [known by kind-of links]
+    - control
+      - have
+        ... 6 more words below
+      - firm
+        ... 6 more words below
+      - understanding
+        ... 5 more words below
+      - knowledge
+        ... 5 more words below
+      - top  [known by kind-of links]
+    - property  [known]
+
