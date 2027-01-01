@@ -7,7 +7,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "npm run test:model && npm run test:frozen && npm run test:guards",
+    "test": "npm run test:model && npm run test:words && npm run test:frozen && npm run test:guards",
     "test:model": "npm run test:replies && npm run test:questions && npm run test:lessons",
     "test:replies": "tsx test/model/build1.ts && tsx test/model/r3.ts && tsx test/model/thinking.ts && tsx test/model/answers.ts",
     "test:questions": "tsx test/model/questions.ts && tsx test/model/nested.ts && tsx test/model/positions.ts && tsx test/model/things.ts && tsx test/model/unknown-kind.ts",
@@ -16,7 +16,8 @@
     "test:frozen": "tsx test/guards/frozen.ts",
     "test:guards": "tsx test/guards/public.ts && tsx test/guards/no-llm.ts && tsx test/guards/words-in-code.ts",
     "build": "node page/build.mjs",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:words": "tsx test/words/plan.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
