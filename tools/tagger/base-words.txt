@@ -1,0 +1,31 @@
+# Base words (the 51-word proposal, the ones a definition can end on) and the shape each one means.
+# word	tag
+thing	thing
+kind	thing
+list	thing
+text	thing
+number	thing
+nothing	thing
+property	attribute
+value	value
+true	value
+false	value
+action	action
+make	action
+set	action
+get	action
+remove	action
+add	action
+do	action
+give	action
+say	action
+wait	action
+join	action
+split	action
+stop	action
+count	action
+# WordNet names that mean a base word (my proposal, change any): the chain stops on them too.
+object	thing
+physical entity	thing
+attribute	attribute
+state	attribute

@@ -31,3 +31,4 @@ The tagger fetches its sources at setup or on first use into `tools/tagger/.cach
 | Wiktionary via kaikki.org | CC BY-SA 4.0 (fetched per word, not shipped) |
 | WordNet 3.0 via NLTK data | WordNet licence (Princeton) |
 | spaCy `en_core_web_sm` 3.8.0 | MIT |
+| wordfreq (word use counts) | Apache-2.0 code, CC BY-SA 4.0 data (fetched by pip, not shipped) |

@@ -32,6 +32,7 @@ SKIP_JOBS = {"DET", "AUX", "PART", "ADP", "PRON", "CCONJ", "SCONJ", "PUNCT", "NU
 
 import spacy
 from nltk.corpus import wordnet as wn
+from wordfreq import zipf_frequency
 
 nlp = spacy.load("en_core_web_sm")
 dictionary = json.load(open(SENSES_FILE)) if SENSES_FILE else {}
@@ -53,7 +54,43 @@ def head_noun(gloss):
 def wordnet_attribute_of(synset):
     """For an adjective sense, the slot it fills: tall -> stature."""
     links = synset.attributes() or [a for s in synset.similar_tos() for a in s.attributes()]
-    return links[0].lemma_names()[0].replace("_", " ") if links else None
+    return common_word(links[0], climb=True) if links else None
+
+
+def usage(synset, word):
+    """How often this meaning of the word is used (WordNet's SemCor counts), plus a little so unused ones still count."""
+    counts = [l.count() for l in synset.lemmas() if l.name().lower() == word.replace(" ", "_")]
+    return (counts[0] if counts else 0) + 0.5
+
+
+def usage_by_tag(word):
+    """Rule 3 (common meanings first): how much each tag is used, over every WordNet meaning of the word."""
+    out = Counter()
+    for s in wn.synsets(word):
+        out[tag_of_synset(s)] += usage(s, word)
+    return out
+
+
+def takes_object(verb):
+    """Rule 2 (what a word needs): does this verb, in the way it is mostly used, take something after it?"""
+    yes = no = 0.0
+    for s in wn.synsets(verb, "v"):
+        lemma = next((l for l in s.lemmas() if l.name().lower() == verb), None)
+        if lemma is None:
+            continue
+        after = [f.split(f" {verb}", 1)[1] for f in lemma.frame_strings() if f" {verb}" in f]
+        object_after = any("something" in a or "somebody" in a for a in after)
+        if object_after:
+            yes += usage(s, verb)
+        else:
+            no += usage(s, verb)
+    return yes >= no and yes > 0
+
+
+def common_word(synset, climb=False):
+    """The plainest name for a meaning: the most common of its names (and its parent's, with climb)."""
+    names = [n.replace("_", " ") for x in [synset] + (synset.hypernyms()[:1] if climb else []) for n in x.lemma_names()]
+    return max(names, key=lambda n: (zipf_frequency(n, "en"), -names.index(n)))
 
 
 def tag_of_synset(synset):
@@ -77,7 +114,8 @@ def commonest(items, class_of):
 
 def from_wordnet(word):
     out = defaultdict(list)
-    for s in commonest(wn.synsets(word), lambda s: s.pos().replace("s", "a")):
+    ranked = sorted(wn.synsets(word), key=lambda s: -usage(s, word))
+    for s in commonest(ranked, lambda s: s.pos().replace("s", "a")):
         tag = tag_of_synset(s)
         slot = wordnet_attribute_of(s) if tag == "value" else None
         out[tag].append(f"{s.definition()}" + (f" [fills: {slot}]" if slot else ""))
@@ -147,6 +185,96 @@ def from_spacy(token):
     return {}
 
 
+# ---- definition chains: follow a meaning's definition down to a base word ------------------------
+
+BASE = dict(row.split("\t") for row in open(os.path.join(HERE, "base-words.txt")).read().split("\n")
+            if row and not row.startswith("#"))
+CHAIN_LIMIT = 15
+
+
+def genus(synset):
+    """The word a definition is built on (its main noun, or main verb for a verb), and whether it is a pronoun."""
+    doc = nlp(synset.definition())
+    if synset.pos() == "v":
+        verb = next((t for t in doc if t.pos_ == "VERB"), None)
+        if verb is not None:
+            return verb.lemma_.lower(), "v", False
+    for chunk in doc.noun_chunks:
+        return chunk.root.lemma_.lower(), "n", chunk.root.pos_ == "PRON"
+    return None, None, False
+
+
+def next_meaning(word, pos, came_from):
+    """The meaning of the next word that the definition meant: one of the meaning's parents if it can be,
+    else one in the same family of meanings, else the commonest."""
+    senses = sorted(wn.synsets(word, pos), key=lambda s: -usage(s, word))
+    if not senses:
+        return None
+    parents = set(came_from.closure(lambda s: s.hypernyms() + s.instance_hypernyms())) | set(came_from.attributes())
+    return (next((s for s in senses if s in parents), None)
+            or next((s for s in senses if s.lexname() == came_from.lexname()), None)
+            or senses[0])
+
+
+def step(synset):
+    """The next meaning up: WordNet's own "is a kind of" link, else the slot an adjective fills,
+    else the word its definition is built on (read as text)."""
+    up = synset.hypernyms() + synset.instance_hypernyms()
+    if up:
+        return up[0], "link"
+    if synset.attributes():
+        return synset.attributes()[0], "fills"
+    similar = [a for x in synset.similar_tos() for a in x.attributes()]
+    if similar:
+        return similar[0], "fills"
+    head, pos, pronoun = genus(synset)
+    if pronoun:
+        return "thing", "text"
+    return (next_meaning(head, pos, synset) if head else None), "text"
+
+
+def base_of(synset):
+    """The base word this meaning is, if any of its names is one."""
+    return next((BASE[n] for n in (l.replace("_", " ") for l in synset.lemma_names()) if n in BASE), None)
+
+
+def chain(word, synset):
+    """word > parent > parent ... until a base word (ends "base"), a meaning seen before (ends "loop"),
+    or nothing more to follow (ends "stuck"). Links are followed first; the definition text only where there is none."""
+    words, seen, s, filled = [word], [synset], synset, False
+    while len(words) <= CHAIN_LIMIT:
+        s, how = step(s)
+        if s == "thing":
+            return {"chain": words + ["thing"], "end": "base", "tag": "thing"}
+        if s is None:
+            break
+        filled = filled or how == "fills"
+        name = common_word(s) if how != "text" else s.lemma_names()[0].replace("_", " ")
+        if s in seen:
+            return {"chain": words + [name], "end": "loop", "tag": None, "loop": name}
+        words.append(name)
+        seen.append(s)
+        tag = base_of(s)
+        if tag:                         # an adjective that fills a property is a value of it
+            return {"chain": words, "end": "base", "tag": "value" if filled and tag == "attribute" else tag}
+    return {"chain": words, "end": "stuck", "tag": None}
+
+
+def chains_of(word):
+    """One chain for the commonest meaning of each word class (and its real ties)."""
+    out, best = [], {}
+    for s in sorted(wn.synsets(word), key=lambda s: -usage(s, word)):
+        p = s.pos().replace("s", "a")
+        if p in best and usage(s, word) * 2 < best[p]:
+            continue
+        best.setdefault(p, usage(s, word))
+        c = chain(word, s)
+        c["meaning"] = short(s.definition(), 6)
+        c["wordnet_tag"] = tag_of_synset(s)
+        out.append(c)
+    return out[:6]
+
+
 # ---- putting them together ----------------------------------------------------------------------
 
 def tag_word(token):
@@ -155,7 +283,7 @@ def tag_word(token):
     sources = {"spacy": from_spacy(token)}
     if word in KNOWN:                   # what Bigger was told beats every book
         return {"word": token.text, "lemma": lemma, "job": f"{token.pos_}/{token.tag_}/{token.dep_}",
-                "possible": [KNOWN[word]], "picked": [KNOWN[word]], "votes": {KNOWN[word]: 9},
+                "possible": [KNOWN[word]], "picked": [KNOWN[word]], "votes": {KNOWN[word]: 9}, "chains": [],
                 "sources": {"told": {KNOWN[word]: [f"{token.text} is a {KNOWN[word]} (told)"]}}}
     if token.pos_ == "PROPN":           # a name: the books don't know it, only the sentence does
         sources.update(wordnet={}, dictionary={}, thesaurus={})
@@ -172,7 +300,15 @@ def tag_word(token):
     possible = [t for t in TAGS if books[t] or t in here]
     # the sentence picks among what the books allow; with no books, the sentence alone
     picked = [t for t in possible if t in here and (books[t] or not books)] or possible
-    return {"word": token.text, "lemma": lemma, "job": f"{token.pos_}/{token.tag_}/{token.dep_}",
+    used = usage_by_tag(word) or usage_by_tag(lemma)
+    if len(picked) > 1 and used:        # rule 3: the common tag wins; a real tie (within half) stays open
+        top = max(used[t] for t in picked)
+        picked = [t for t in picked if used[t] * 2 >= top]
+    chains = chains_of(word) or chains_of(lemma)
+    decided = {c["tag"] for c in chains if c["end"] == "base"} & set(picked)
+    if len(picked) > 1 and len(decided) == 1:   # the chains lead where they reach a base word
+        picked = sorted(decided)
+    return {"usage": {t: used[t] for t in possible}, "chains": chains,"word": token.text, "lemma": lemma, "job": f"{token.pos_}/{token.tag_}/{token.dep_}",
             "possible": possible, "picked": picked,
             "votes": {t: books[t] + (t in here) for t in possible}, "sources": sources}
 
@@ -190,6 +326,18 @@ def slot_of(tagged):
 
 
 def doubt(sentence):
+    """The question Bigger should ask; when the asked word's chains reach no base word and loop, it asks about the loop too."""
+    words, q = shape_doubt(sentence)
+    asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()]
+    for w in asked[-1:]:
+        if not any(c["end"] == "base" for c in w["chains"]):
+            loop = next((c["loop"] for c in w["chains"] if c["end"] == "loop"), None)
+            if loop:
+                q += f" (My meanings for {w['word']} go round at {loop}: is {loop} a thing, a property or an action?)"
+    return words, q
+
+
+def shape_doubt(sentence):
     """The one question Bigger should ask, in its own words (thing, has, property, value)."""
     doc = nlp(sentence)
     words = [tag_word(t) for t in doc if t.lemma_.lower() not in SHAPE_WORDS and (t.pos_ not in SKIP_JOBS or t.dep_ == "ROOT")]
@@ -220,20 +368,34 @@ def doubt(sentence):
     if not rest:
         return words, f"{who} is what?"
     last = rest[-1]
-    if "have" in helper and root.tag_ == "VBN":                        # "A has finished": an action A did
-        return words, f"What did {who} {root.lemma_}?"
+    verb_form = root.tag_ in ("VBN", "VBG") and root.lemma_ not in ("be", "have")
+    object_ = next((c for c in root.children if c.dep_ in ("dobj", "obj")), None)
+    if verb_form and object_ is None:   # rule 1: nothing after the verb form
+        if "have" in helper:            # "A has finished": done; ask for the object only if the verb takes one
+            return words, (f"What did {who} {root.lemma_}?" if takes_object(root.lemma_)
+                           else f"(nothing to ask: {root.lemma_} needs nothing after it)")
+        for r in rest:                  # "A is running": a value, whatever the books call it
+            if r["word"].lower() == root.text.lower():
+                r["picked"] = ["value"]
+    elif verb_form and object_ is not None:
+        last = by_text.get(object_.text.lower(), last)   # "A is running a program": ask about the program
     if root.lemma_ == "have":                                          # "A has X"
         tags = last["picked"]
-        if tags == ["attribute"] or ("attribute" in tags and "thing" in tags and last["votes"]["attribute"] >= last["votes"]["thing"]):
+        if "attribute" in tags and "thing" not in tags:
             return words, f"What is {who}'s {last['word']}?"
         if "action" in tags:
             return words, f"What did {who} {last['lemma']}?"
         if "value" in tags:
             return words, f"{last['word'].capitalize()} is a value. Which property of {who} is {last['word']}?"
-        if "thing" in tags:              # "a name", "a well": an object, or a slot of Bigger?
+        if "thing" in tags and "attribute" in tags:   # a real tie: an object, or a slot of Bigger?
             kinds = thing_meanings(last)
             like = f", like {kinds[0]}" if kinds else ""
             return words, f"Is {last['word']} a thing {who} has{like}, or a property of {who}?"
+        if "thing" in tags:
+            kinds = thing_meanings(last)
+            if len(kinds) > 1:
+                return words, f"Which {last['word']} does {who} have: " + ", ".join(kinds[:-1]) + f" or {kinds[-1]}?"
+            return words, f"Is a {last['word']} a thing {who} has?"
         return words, f"What is the {last['word']} of {who}?"
     # "A is X", "A is not feeling X": X tells something about A, so A must be a thing
     if "value" in last["picked"] or "action" in [w for r in rest for w in r["picked"]]:
@@ -264,13 +426,18 @@ def first_meaning(w, tag):
 
 
 def thing_meanings(w):
-    """Plain names for the thing-meanings of a word: 'a radio or television show' -> 'a radio or television show'."""
+    """The thing-meanings worth offering: the commonest, and any used at least half as much (a real tie)."""
+    word = w["word"].lower()
+    things = sorted((s for s in wn.synsets(word, "n") if tag_of_synset(s) == "thing"), key=lambda s: -usage(s, word))
+    if not things:
+        return []
+    top = usage(things[0], word)
     seen = []
-    for m in w["sources"].get("wordnet", {}).get("thing", []):
-        plain = short(m, 5)
-        if plain not in seen:
+    for s in things:
+        plain = short(s.definition(), 5)
+        if usage(s, word) * 2 >= top and plain not in seen:
             seen.append(plain)
-    return seen
+    return seen[:3]
 
 
 def choice_question(w):
@@ -296,6 +463,8 @@ if __name__ == "__main__":
         print(f"> {line}")
         for w in words:
             print(f"  {w['word']:<10} {w['job']:<22} possible={'/'.join(w['possible']) or '-':<28} picked={'/'.join(w['picked'])}")
+            for c in w.get("chains", []):
+                print(f"      chain      [{c['end']:<5}] {' > '.join(c['chain'])}" + (f"  = {c['tag']}" if c["tag"] else ""))
             for src, s in w["sources"].items():
                 print(f"      {src:<10} " + ("; ".join(f"{t}: {short(v[0])[:60]}" for t, v in s.items()) or "-"))
         print(f"  DOUBT: {q}\n")

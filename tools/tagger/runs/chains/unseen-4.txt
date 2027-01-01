@@ -1,0 +1,106 @@
+> Bigger has a chair.
+      chain      [base ] chair > seat > furniture > furnishing > instrumentation > artifact > whole > object  = thing
+      chain      [base ] chair > head > direct > care > control > practice  = action
+      chain      [loop ] chair > talk over > talk of > talk > communicate > interact > move > perform > move
+  DOUBT: Is a chair a thing Bigger has?
+> Bigger has a length.
+      chain      [base ] length > dimension > magnitude > property  = attribute
+  DOUBT: What is Bigger's length?
+> Bigger is short.
+      chain      [base ] short > length > temporal property > property  = value
+      chain      [base ] short > piece of land > geographic area > region > location > object  = thing
+      chain      [stuck] short
+      chain      [loop ] short > short-change > rip off > victimize > wrong > do by > interact > move > perform > move
+      chain      [base ] short > make  = action
+  DOUBT: Is short Bigger's length?
+> Bigger has danced.
+      chain      [loop ] danced > move > travel > travel
+      chain      [loop ] danced > move > travel > travel
+      chain      [loop ] danced > move > travel > travel
+  DOUBT: (nothing to ask: dance needs nothing after it)
+> Bigger has drawn.
+      chain      [base ] drawn > consequence > phenomenon > process > physical entity  = thing
+      chain      [base ] drawn > curtain > screen > protection > covering > artifact > whole > object  = thing
+      chain      [base ] drawn > move > cause  = action
+      chain      [base ] drawn > gain > obtain > get  = action
+      chain      [base ] drawn > mark > change > cause  = action
+      chain      [base ] drawn > create by mental act > make  = action
+  DOUBT: What did Bigger draw?
+> Bigger is tired.
+      chain      [base ] tired > strength > property  = attribute
+      chain      [loop ] tired > drop > decline > change state > change > undergo > change
+      chain      [base ] tired > indispose > change > cause  = action
+      chain      [base ] tired > use up > drop > pay > give  = action
+      chain      [base ] tired > cause  = action
+  DOUBT: Is tired Bigger's quality?
+> Bigger has a box.
+      chain      [base ] box > container > instrumentation > artifact > whole > object  = thing
+      chain      [base ] box > case > close in > ring > meet > seduce  = action
+  DOUBT: Is a box a thing Bigger has?
+> Bigger is a farmer.
+      chain      [base ] farmer > creator > someone > cause > physical entity  = thing
+  DOUBT: Is a farmer a thing?
+> Bigger has a colour.
+      chain      [base ] colour > color > visual property > property  = attribute
+      chain      [base ] colour > stuff > substance > part > relation > abstract entity > entity > thing  = thing
+      chain      [base ] colour > race > group > abstract entity > entity > thing  = thing
+      chain      [base ] colour > kind  = thing
+      chain      [base ] colour > interest > power > quality > attribute  = attribute
+      chain      [base ] colour > quality > sound property > property  = attribute
+  DOUBT: Which colour does Bigger have: any material used for its ..., a race with skin pigmentation ... or (physics) the characteristic of quarks ...?
+> Bigger is green.
+      chain      [base ] green > hue > color property > visual property > property  = value
+      chain      [base ] green > spectral color > color > visual property > property  = attribute
+      chain      [loop ] green > color > change > undergo > change
+  DOUBT: Is green Bigger's color property?
+> Bigger has a spoon.
+      chain      [base ] spoon > cutlery > tableware > ware > article > artifact > whole > object  = thing
+      chain      [base ] spoon > take  = action
+      chain      [base ] spoon > make out > pet > caress > stroke > touch > seduce  = action
+  DOUBT: Is a spoon a thing Bigger has?
+> Bigger is working.
+      chain      [base ] working > work > activity > act > event > psychological feature > abstract entity > entity > thing  = thing
+      chain      [base ] working > excavation > artifact > whole > object  = thing
+      chain      [loop ] working > exert > move > perform > move
+      chain      [loop ] working > hire > prosecute > move > perform > move
+      chain      [loop ] working > come through > achieve > come through
+      chain      [base ] working > perform  = action
+  DOUBT: Is working Bigger's utility?
+> Bigger has washed.
+      chain      [base ] washed > cleanness > sanitary condition > status > state  = value
+      chain      [base ] washed > process > deliver > get  = action
+      chain      [base ] washed > clean > groom > embellish > better > change > cause  = action
+      chain      [base ] washed > clean > change > cause  = action
+      chain      [base ] washed > move > cause  = action
+      chain      [loop ] washed > be > have > have
+  DOUBT: What did Bigger wash?
+> Bigger is quiet.
+      chain      [base ] quiet > absence > want > need > status > state  = attribute
+      chain      [base ] quiet > noise > sound > natural event > event > psychological feature > abstract entity > entity > thing  = thing
+      chain      [base ] quiet > calmness > good weather > conditions > atmospheric phenomenon > physical phenomenon > natural phenomenon > phenomenon > process > physical entity  = thing
+      chain      [base ] quiet > order > state  = attribute
+      chain      [base ] quiet > sound property > property  = attribute
+      chain      [base ] quiet > change intensity > change > cause  = action
+  DOUBT: Quiet is a value. Which property of Bigger is quiet?
+> Bigger has a star.
+      chain      [base ] star > heavenly body > natural object > whole > object  = thing
+      chain      [loop ] star > have > have
+      chain      [base ] star > performer > entertainer > someone > cause > physical entity  = thing
+  DOUBT: Is a star a thing Bigger has?
+> Bigger is strong.
+      chain      [base ] strong > strength > property  = value
+  DOUBT: Is strong Bigger's property?
+> Bigger has cried.
+      chain      [base ] cried > let out > express > convey > give  = action
+      chain      [base ] cried > express feelings > give  = action
+      chain      [loop ] cried > express > shout > talk > communicate > interact > move > perform > move
+      chain      [loop ] cried > announce > inform > communicate > interact > move > perform > move
+      chain      [loop ] cried > want > be > have > have
+      chain      [base ] cried > let out > express > convey > give  = action
+  DOUBT: (nothing to ask: cry needs nothing after it)
+> Bigger has a smell.
+      chain      [base ] smell > perceive > become  = action
+      chain      [base ] smell > cause to be perceived > experience  = action
+      chain      [base ] smell > sense experience > perception > basic cognitive process > process > knowledge > psychological feature > abstract entity > entity > thing  = thing
+      chain      [base ] smell > property  = attribute
+  DOUBT: Is smell a thing Bigger has, like the sensation that results when ..., or a property of Bigger?

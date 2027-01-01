@@ -1,0 +1,19 @@
+# line	expected (written before the first run)	first run asked (kind-of-link chains)	mark
+Bigger has a chair.	Is a chair a thing Bigger has?	Is a chair a thing Bigger has?	right
+Bigger has a length.	What is Bigger's length?	What is Bigger's length?	right
+Bigger is short.	Is short Bigger's height (or length)?	Is short Bigger's length?	right
+Bigger has danced.	Nothing to ask (dance needs nothing after it)	(nothing to ask: dance needs nothing after it)	right
+Bigger has drawn.	What did Bigger draw?	What did Bigger draw?	right
+Bigger is tired.	A value question (tiredness, or which property)	Is tired Bigger's quality?	right
+Bigger has a box.	Is a box a thing Bigger has?	Is a box a thing Bigger has?	right
+Bigger is a farmer.	Is a farmer a thing? (a person)	Is a farmer a thing?	right
+Bigger has a colour.	What is Bigger's colour?	Which colour does Bigger have: any material used for its ..., a race with skin pigmentation ... or (physics) the characteristic of quarks ...?	wrong
+Bigger is green.	Is green Bigger's colour?	Is green Bigger's color property?	partly
+Bigger has a spoon.	Is a spoon a thing Bigger has?	Is a spoon a thing Bigger has?	right
+Bigger is working.	A value question: which property of Bigger is working	Is working Bigger's utility?	right
+Bigger has washed.	What did Bigger wash?	What did Bigger wash?	right
+Bigger is quiet.	Is quiet Bigger's sound (or loudness)?	Quiet is a value. Which property of Bigger is quiet?	partly
+Bigger has a star.	A thing question, no property doubt (asking which star is fine)	Is a star a thing Bigger has?	right
+Bigger is strong.	Is strong Bigger's strength?	Is strong Bigger's property?	partly
+Bigger has cried.	Nothing to ask (cry needs nothing after it)	(nothing to ask: cry needs nothing after it)	right
+Bigger has a smell.	What is Bigger's smell? (or ask thing or property)	Is smell a thing Bigger has, like the sensation that results when ..., or a property of Bigger?	right

@@ -23,8 +23,21 @@ python3 tag.py --known=Bigger:thing --json "Bigger is tall."   # every source pe
 python3 test.py                               # compare with runs/
 ```
 
+## How it picks
+1. **The sentence decides the job.** spaCy's reading of the whole line picks among the tags the books allow. A verb form with nothing after it ("is running") is a value.
+2. **What a verb needs.** WordNet's verb frames say if a verb mostly takes something after it: "has built" asks "What did Bigger build?", "has slept" asks nothing.
+3. **Common meanings first.** WordNet's use counts rank the meanings; a meaning used at least half as much as the top one is a real tie and is asked.
+4. **Definition chains.** Each meaning is followed up to a base word (`base-words.txt`): WordNet's own "is a kind of" link first, the slot an adjective fills next, the definition's main word only where there is neither. A chain stops at a base word or the first time it comes back to a meaning; when the asked word's chains reach no base word and go round, Bigger asks about the word where it went round. Where the chains reach one base word, they decide the tag. `python3 tag.py` prints every chain.
+
 ## Tests
-- `runs/tuned.tsv`: the 12 lines it was built on, with the question each gives. `test.py` fails when one changes.
-- `runs/unseen.tsv`: 15 lines nobody tuned for. The expected question was written before the first run. First run: **8 right, 4 partly, 3 wrong**.
-  - Wrong: "Bigger has slept" asks "What did Bigger sleep?"; "Bigger has a size" offers glue first; "Bigger is running" calls running a value.
-  - Partly: red -> hue (not color), sad -> quality (not feeling), dog adds a property doubt, bat offers only the animal.
+- `runs/tuned.tsv`: the lines it was built on, with the question each gives. `test.py` fails when one changes.
+- `runs/unseen*.tsv`: fresh papers; each expected question was written before that paper's first run, and the first run's mark is kept:
+
+| Paper | Tagger at first run | Right | Partly | Wrong |
+|---|---|---|---|---|
+| unseen (15) | four sources, word by word | 8 | 4 | 3 |
+| unseen-2 (18) | + three general rules | 10 | 5 | 3 |
+| unseen-3 (18) | + definition chains (text) | 15 | 3 | 0 |
+| unseen-4 (18) | + kind-of links first | 14 | 3 | 1 |
+
+- `runs/chains/`: the questions with every chain behind them. Over papers 2 to 4 with the links: 140 chains reached a base word, 49 went round, 3 got stuck. Reaching a base word doesn't make a chain right.
