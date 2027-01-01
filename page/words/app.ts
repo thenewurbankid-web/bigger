@@ -1,32 +1,75 @@
 // The word-shapes page: type a sentence, Bigger runs it word by word and asks about what is missing.
-import { makeBigger } from "./walk";
+// It reads only its own dictionary file, next to the page. Nothing is sent anywhere.
+import type { Entry } from "./kinds";
+import { makeBigger, type Reply } from "./walk";
 
-const bigger = makeBigger();
 const form = document.querySelector<HTMLFormElement>("#say")!;
 const input = document.querySelector<HTMLInputElement>("#line")!;
 const log = document.querySelector<HTMLOListElement>("#log")!;
+const knows = document.querySelector<HTMLUListElement>("#knows")!;
+const status = document.querySelector<HTMLParagraphElement>("#dictionary")!;
 
-const add = (who: "you" | "bigger", text: string, note?: string) => {
+const words: Record<string, Entry> = await fetch("dictionary.json").then((r) => r.json()).then((d) => d.words).catch(() => ({}));
+const count = Object.keys(words).length;
+status.textContent = count
+  ? `The dictionary has ${count.toLocaleString()} common words (WordNet 3.0). It only offers; Bigger keeps nothing from it without your yes.`
+  : "The dictionary did not load, so Bigger asks without it.";
+const bigger = makeBigger((w) => words[w]);
+
+const bubble = (who: "you" | "bigger", text: string, small?: string) => {
   const li = document.createElement("li");
   li.className = who;
   li.textContent = text;
-  if (note) { const small = document.createElement("small"); small.textContent = note; li.append(small); }
+  if (small) { const s = document.createElement("small"); s.textContent = small; li.append(s); }
   log.append(li);
+  return li;
+};
+
+const showKnown = () => {
+  knows.replaceChildren(...bigger.known().map(({ senses }) => {
+    const li = document.createElement("li");
+    li.textContent = senses.map((s) => `${s.told} (${s.kind})`).join("  ·  ");
+    const label = senses.find((s) => s.label)?.label;
+    if (label) { const s = document.createElement("small"); s.textContent = `From a dictionary, to read: ${label}`; li.append(s); }
+    return li;
+  }));
+};
+
+const answerButtons = (li: HTMLLIElement) => {
+  const row = document.createElement("span");
+  row.className = "answers";
+  for (const word of ["yes", "no"]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = word;
+    b.addEventListener("click", () => { row.remove(); send(word); });
+    row.append(b);
+  }
+  li.append(row);
+};
+
+const show = (answer: Reply) => {
+  const li = answer.ok ? bubble("bigger", "ok") : bubble("bigger", answer.question, answer.missing ? `missing: ${answer.missing}` : undefined);
+  if (answer.note) { const s = document.createElement("small"); s.textContent = answer.note; li.append(s); }
+  if (!answer.ok && answer.waiting) answerButtons(li);
   li.scrollIntoView({ block: "end" });
+};
+
+const send = (line: string) => {
+  if (!line.trim()) return;
+  for (const row of log.querySelectorAll(".answers")) row.remove();
+  bubble("you", line.trim());
+  show(bigger.reply(line));
+  showKnown();
 };
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const line = input.value.trim();
-  if (!line) return;
-  add("you", line);
-  const answer = bigger.reply(line);
-  if (answer.ok) add("bigger", "ok");
-  else add("bigger", answer.question, answer.missing ? `missing: ${answer.missing}` : undefined);
+  send(input.value);
   input.value = "";
   input.focus();
 });
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-line]")) {
-  button.addEventListener("click", () => { input.value = button.dataset.line ?? ""; form.requestSubmit(); });
+  button.addEventListener("click", () => send(button.dataset.line ?? ""));
 }

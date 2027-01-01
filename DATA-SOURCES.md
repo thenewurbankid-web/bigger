@@ -7,6 +7,7 @@ Bigger's frozen brain was taught from these lists. Each keeps its own licence.
 | `data/wordlist/words.txt` | Wiktionary top-100k frequency list (Project Gutenberg texts, 2005), confirmed against SCOWL size 50; forms added from Bigger base vocabulary 0.3.3 (Wiktionary via kaikki.org, wordfreq, WordNet, UniMorph) | CC BY-SA 4.0 as a whole (share-alike from Wiktionary). © Wiktionary contributors. SCOWL notice: [`data/SCOWL-Copyright`](data/SCOWL-Copyright) |
 | `data/wordlist/contractions.txt` | The same Wiktionary frequency list | CC BY-SA 4.0 |
 | `data/starter-words.json` | Dolch word list (1948), as listed on English Wikipedia's "Dolch word list" page; the lines are our own | Dolch list: public domain. Wikipedia text: CC BY-SA 4.0 |
+| `data/dictionary/words.json` | WordNet 3.0 (Princeton University) via NLTK, for the 5,000 most used words in `data/wordlist/words.txt`; built by `tools/dictionary/build.py`. Used only by the word-shapes page, not by the frozen brain | WordNet 3.0 licence: [`data/dictionary/WordNet-LICENSE`](data/dictionary/WordNet-LICENSE) |
 | `data/frozen/brain-frozen.json.gz` | Built by `src/model/frozen.ts` from the lists above and the lessons in `src/` | Holds the word list, so CC BY-SA 4.0 applies to it |
 
 Sources:

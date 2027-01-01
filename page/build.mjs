@@ -12,7 +12,9 @@ copyFileSync(here("../data/frozen/brain-frozen.LOCK"), here("out/brain-frozen.LO
 console.log("page/out/index.html " + (readFileSync(here("out/index.html")).length / 1000).toFixed(0) + " KB");
 
 // The word-shapes page (a draft, separate from Bigger's chat): page/words/ into page/out/words/.
-const words = await build({ entryPoints: [here("words/app.ts").pathname], bundle: true, minify: true, format: "iife", platform: "browser", target: "es2020", write: false });
+const words = await build({ entryPoints: [here("words/app.ts").pathname], bundle: true, minify: true, format: "esm", platform: "browser", target: "es2022", write: false });
 mkdirSync(here("out/words/"), { recursive: true });
 writeFileSync(here("out/words/index.html"), readFileSync(here("words/index.src.html"), "utf8").replace("/*APP*/", () => words.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")));
+copyFileSync(here("../data/dictionary/words.json"), here("out/words/dictionary.json"));
+copyFileSync(here("../data/dictionary/WordNet-LICENSE"), here("out/words/WordNet-LICENSE"));
 console.log("page/out/words/index.html " + (readFileSync(here("out/words/index.html")).length / 1000).toFixed(0) + " KB");
