@@ -13,9 +13,10 @@ npm run test:frozen    # the frozen part matches its lock, and rebuilding it fro
 npm run test:guards    # nothing private, no language model, no new words in code
 npm run build          # the page, into page/out/
 npm run check          # all of the above
+npm run check:changed  # all of the above, but skips a test when no file it reads changed since it passed on this computer
 ```
 
-The full run takes about a minute. GitHub runs the same parts side by side on every pull request.
+The full run takes about a minute; `check:changed` runs tests side by side and often takes a few seconds. GitHub runs the same parts side by side on every pull request.
 
 ## Layout
 
