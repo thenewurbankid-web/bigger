@@ -1,6 +1,7 @@
 // The word-shapes page: type a sentence, Bigger runs it word by word and asks about what is missing.
 // It reads only its own dictionary file, next to the page. Nothing is sent anywhere.
 import type { Entry } from "./kinds";
+import type { Words } from "./shapes";
 import { makeBigger, type Reply } from "./walk";
 
 const form = document.querySelector<HTMLFormElement>("#say")!;
@@ -14,7 +15,8 @@ const count = Object.keys(words).length;
 status.textContent = count
   ? `The dictionary has ${count.toLocaleString()} common words (WordNet 3.0). It only offers; Bigger keeps nothing from it without your yes.`
   : "The dictionary did not load, so Bigger asks without it.";
-const bigger = makeBigger((w) => words[w]);
+const wordFile: Words = await fetch("words.json").then((r) => r.json());
+const bigger = makeBigger(wordFile, (w) => words[w]);
 
 const bubble = (who: "you" | "bigger", text: string, small?: string) => {
   const li = document.createElement("li");
@@ -38,11 +40,11 @@ const showKnown = () => {
 const answerButtons = (li: HTMLLIElement) => {
   const row = document.createElement("span");
   row.className = "answers";
-  for (const word of ["yes", "no"]) {
+  for (const [label, yes] of [["Yes", true], ["No", false]] as const) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = word;
-    b.addEventListener("click", () => { row.remove(); send(word); });
+    b.textContent = label;
+    b.addEventListener("click", () => { row.remove(); press(label, yes); });
     row.append(b);
   }
   li.append(row);
@@ -53,6 +55,14 @@ const show = (answer: Reply) => {
   if (answer.note) { const s = document.createElement("small"); s.textContent = answer.note; li.append(s); }
   if (!answer.ok && answer.waiting) answerButtons(li);
   li.scrollIntoView({ block: "end" });
+};
+
+/** Only a press answers Bigger's question. */
+const press = (label: string, yes: boolean) => {
+  bubble("you", label);
+  const answer = bigger.answer(yes);
+  if (answer) show(answer);
+  showKnown();
 };
 
 const send = (line: string) => {

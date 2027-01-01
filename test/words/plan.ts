@@ -6,6 +6,10 @@ import { makeBigger } from "../../page/words/walk";
 
 const words: Record<string, Entry> = JSON.parse(readFileSync(new URL("../../data/dictionary/words.json", import.meta.url), "utf8")).words;
 const dictionary = (w: string) => words[w];
+const wordFile = JSON.parse(readFileSync(new URL("../../page/words/words.json", import.meta.url), "utf8"));
+/** A line of "yes" or "no" in a case stands for a press of the Yes or No button. */
+const say = (bigger: ReturnType<typeof makeBigger>, line: string) =>
+  line === "yes" || line === "no" ? bigger.answer(line === "yes") ?? { ok: false as const, question: "(nothing was waiting)" } : bigger.reply(line);
 const known = ["Program is a thing", "Bigger is a program"];
 const feeling = ["Feeling is a property", "Well is a feeling", ...known];
 const well = "A dictionary says a well is a deep hole or shaft dug or drilled to obtain water or oil or gas or brine. An excavation is a hole in the ground made by excavating. Is a well, which is an excavation, a thing Bigger has?";
@@ -39,8 +43,8 @@ const plan: Case[] = [
 
 let failed = 0;
 for (const c of plan) {
-  const bigger = makeBigger(dictionary);
-  const replies = c.lines.map((l) => bigger.reply(l));
+  const bigger = makeBigger(wordFile, dictionary);
+  const replies = c.lines.map((l) => say(bigger, l));
   const last = replies[replies.length - 1]!;
   const got = last.ok ? null : last.question;
   const pass = got === c.says;
@@ -49,13 +53,20 @@ for (const c of plan) {
 }
 // A host's own store works the same as the page's Map, and a yes hands back the lines to keep.
 const store = new Map();
-const host = makeBigger(dictionary, store);
+const host = makeBigger(wordFile, dictionary, store);
 for (const l of [...known, "Bigger has a dog"]) host.reply(l);
-const yes = host.reply("yes");
+const yes = host.answer(true)!;
 const handed = yes.ok && yes.kept?.length === 4 && yes.kept[0] === "A dog is a domestic animal." && store.has("dog");
 if (!handed) failed++;
 console.log(`${handed ? "ok  " : "FAIL"} a host's store gets every link, and kept lists them: ${yes.ok ? yes.kept?.join(" ") : ""}`);
-const note = makeBigger(dictionary).reply("Bigger is a program");
+// A typed "yes" is a line like any other: only a press answers.
+const typed = makeBigger(wordFile, dictionary);
+for (const l of [...known, "Bigger has a dog"]) typed.reply(l);
+const typedYes = typed.reply("yes");
+const pressOnly = !typedYes.ok && typed.known().every((k) => k.word !== "dog");
+if (!pressOnly) failed++;
+console.log(`${pressOnly ? "ok  " : "FAIL"} a typed yes keeps nothing: ${typedYes.ok ? "ok" : typedYes.question}`);
+const note = makeBigger(wordFile, dictionary).reply("Bigger is a program");
 const noted = !note.ok && note.note?.startsWith("A dictionary says program can mean: a series of steps");
 if (!noted) failed++;
 console.log(`${noted ? "ok  " : "FAIL"} "What is program?" shows what a dictionary says, as a label: ${note.ok ? "" : note.note}`);

@@ -17,6 +17,8 @@ mkdirSync(here("out/words/"), { recursive: true });
 writeFileSync(here("out/words/index.html"), readFileSync(here("words/index.src.html"), "utf8").replace("/*APP*/", () => words.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")));
 copyFileSync(here("../data/dictionary/words.json"), here("out/words/dictionary.json"));
 // The same shapes as a module for other pages on the site (the wiki): page/out/words/shapes.js.
-await build({ entryPoints: [here("words/module.ts").pathname], bundle: true, minify: true, format: "esm", platform: "browser", target: "es2022", outfile: here("out/words/shapes.js").pathname });
+// It leaves "effect" to the host page's import map, so the host ships one copy.
+await build({ entryPoints: [here("words/module.ts").pathname], bundle: true, minify: true, format: "esm", platform: "browser", target: "es2022", external: ["effect"], outfile: here("out/words/shapes.js").pathname });
+copyFileSync(here("words/words.json"), here("out/words/words.json"));
 copyFileSync(here("../data/dictionary/WordNet-LICENSE"), here("out/words/WordNet-LICENSE"));
 console.log("page/out/words/index.html " + (readFileSync(here("out/words/index.html")).length / 1000).toFixed(0) + " KB");
