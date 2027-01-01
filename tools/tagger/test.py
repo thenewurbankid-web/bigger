@@ -27,7 +27,7 @@ print(f"tuned: {len(tuned) - len(changed)} of {len(tuned)} ask the same as befor
 for line, old, now in changed:
     print(f"  {line}\n    was: {old}\n    now: {now}")
 
-for paper in ("unseen.tsv", "unseen-2.tsv", "unseen-3.tsv", "unseen-4.tsv", "unseen-5.tsv", "unseen-6.tsv"):
+for paper in ("unseen.tsv", "unseen-2.tsv", "unseen-3.tsv", "unseen-4.tsv", "unseen-5.tsv", "unseen-6.tsv", "unseen-7.tsv"):
     unseen = rows(paper)
     marks = [r[3] for r in unseen]
     print(f"{paper} (first run): {marks.count('right')} right, {marks.count('partly')} partly, {marks.count('wrong')} wrong of {len(unseen)}")

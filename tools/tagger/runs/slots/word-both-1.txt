@@ -1,0 +1,77 @@
+# setting both-1: 0 s for 20 lines
+Bigger is gentle.	Is gentle Bigger's manner?
+    manner: noun: gentleness, noun: gentleness, noun: gentleness, = 6.00
+    sternness: definition: not harsh (level 1, noun), definition: severe (level 1, noun), = 2.00
+    good weather: definition: mild (level 1, noun), = 1.00
+    difficulty: definition: not stern (level 1, noun), = 1.00
+Bigger is busy.	Busy is a value. Which property of Bigger is busy? (My meanings for busy go round at act: is act a thing, a property or an action?)
+Bigger is kind.	Is kind Bigger's kindness?
+    kindness: link: kind, noun: kindness, definition: considerate (level 1, noun), = 6.00
+    utility: definition: helpful (level 1, noun), = 1.00
+    nature: definition: nature (level 1, names), = 1.00
+Bigger is rude.	Is rude Bigger's manner?
+    manner: noun: discourtesy, = 2.00
+    correctness: definition: incorrect (level 1, link), = 1.00
+    gracefulness: definition: grace (level 1, names), = 1.00
+Bigger is brave.	Is brave Bigger's courage?
+    courage: link: brave, noun: courage, noun: courage, noun: courage, definition: courage (level 1, names), = 10.00
+    ability: definition: able (level 1, link), definition: able (level 1, link), = 2.00
+Bigger is shy.	Is shy Bigger's fear?
+    fear: noun: timidity, noun: diffidence, noun: shyness, = 6.00
+    confidence: link: shy, = 3.00
+    duration: definition: short (level 1, link), = 1.00
+    distrust: definition: wary (level 1, noun), = 1.00
+Bigger is clever.	Which property of Bigger is clever: its pace or its resource?
+    pace: definition: quick (level 1, noun), = 1.00
+    resource: definition: resourceful (level 1, noun), = 1.00
+Bigger is lazy.	Is lazy Bigger's inactiveness?
+    inactiveness: noun: indolence, noun: indolence, noun: faineance, = 6.00
+    reluctance: noun: sloth, = 2.00
+    speed: neighbor: slow, = 0.50
+Bigger is soft.	Is soft Bigger's consistency?
+    consistency: noun: softness, link: soft, = 5.00
+    manner: noun: gentleness, = 2.00
+    sympathy: definition: compassionate (level 1, noun), = 1.00
+    kindness: definition: kind (level 1, link), = 1.00
+Bigger is bright.	Is bright Bigger's light?
+    light: noun: brightness, definition: light (level 1, names), noun: brightness, noun: luster, = 7.00
+    luminosity: link: bright, = 3.00
+    color property: noun: saturation, = 2.00
+    size: definition: large (level 1, link), = 1.00
+Bigger is heavy.	Is heavy Bigger's weight?
+    weight: link: heavy, noun: heaviness, definition: weight (level 1, names), = 6.00
+    largeness: definition: great (level 1, noun), = 1.00
+    disposition: definition: physical (level 1, noun), = 1.00
+    spacing: definition: density (level 1, names), = 1.00
+Bigger is dark.	Which property of Bigger is dark: its light or its illumination?
+    light: link: dark, = 3.00
+    illumination: noun: dark, = 2.00
+    luminosity: definition: light (level 1, names), definition: brightness (level 1, names), = 2.00
+    amount: definition: deficient (level 1, noun), = 1.00
+Bigger is sweet.	Is sweet Bigger's pleasantness?
+    pleasantness: noun: pleasantness, noun: pleasantness, = 4.00
+    taste property: noun: sweetness, = 2.00
+    quality: definition: characteristic (level 1, noun), definition: nature (level 1, names), = 2.00
+Bigger is noisy.	Is noisy Bigger's sound?
+    sound: noun: noisiness, = 2.00
+    comprehensiveness: definition: full (level 1, noun), = 1.00
+    volume: definition: loud (level 1, link), = 1.00
+Bigger is clean.	Is clean Bigger's cleanness?
+    cleanness: link: clean, noun: cleanness, = 5.00
+    freedom: definition: free (level 1, link), = 1.00
+Bigger is honest.	Is honest Bigger's honesty?
+    honesty: noun: honesty, noun: honesty, = 4.00
+    honorableness: noun: honorableness, = 2.00
+    dishonesty: definition: not deceptive (level 1, noun), definition: not fraudulent (level 1, noun), = 2.00
+    readiness: definition: not disposed (level 1, noun), = 1.00
+Bigger is careful.	Is careful Bigger's carefulness?
+    carefulness: link: careful, noun: carefulness, = 5.00
+Bigger is polite.	Which property of Bigger is polite: its politeness or its elegance?
+    politeness: link: polite, = 3.00
+    elegance: noun: breeding, = 2.00
+    excellence: definition: refinement (level 1, names), = 1.00
+Bigger is proud.	Is proud Bigger's pride?
+    pride: link: proud, definition: pride (level 1, names), = 4.00
+    worthiness: definition: worth (level 1, noun), = 1.00
+Bigger is calm.	Is calm Bigger's disposition?
+    disposition: noun: composure, noun: composure, = 4.00

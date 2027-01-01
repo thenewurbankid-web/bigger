@@ -29,6 +29,7 @@ SENSES_PER_CLASS = 3          # only the commonest senses of each word class cou
 TIE = 3                       # a meaning used at least a third as much as the commonest is a real tie
 SHAPE_WORDS = {"be", "have", "not"}   # run by code in the shape, never tagged
 KNOWN = {}                    # words Bigger was already told, word -> tag (filled from --known)
+KNOWN_SLOT = {}               # values Bigger was told the property of, word -> property ("mild is a value of manner")
 SKIP_JOBS = {"DET", "AUX", "PART", "ADP", "PRON", "CCONJ", "SCONJ", "PUNCT", "NUM", "SPACE"}
 
 import spacy
@@ -361,6 +362,266 @@ def slot_of(tagged):
     return None
 
 
+# ---- which property a describing word fills: evidence from the word's own noun and its whole definition ----
+
+SLOT_MODE = os.environ.get("TAGGER_SLOT", "noun")   # noun | definition | both; noun scored best on paper 7
+EVIDENCE = {"link": 3, "noun": 2, "definition": 1, "neighbor": 0.5}
+SPLIT = 2 / 3                 # a second property with at least two thirds of the top evidence is a real split, asked
+
+
+# ---- the walk: every word of a definition opened into its own definition, down to known words ----
+
+WALK_DEPTH = {"all": 99}.get(os.environ.get("TAGGER_DEPTH", "2"), None) or int(os.environ.get("TAGGER_DEPTH", "2"))
+NEARER = 0.5                  # each level down counts half as much as the one above it (far words drift)
+LEVEL_SHARE = os.environ.get("TAGGER_LEVEL", "share") == "share"   # share: a whole level gets that weight, split among its votes
+OPENED = {"ADJ": "a", "NOUN": "n", "VERB": "v", "ADV": "r"}   # the word jobs a walk opens; little grammar words are skipped
+OPPOSITE = {"not", "no", "never", "without"}
+_read = {}
+_fit = {}
+_linked = {}
+MEMO = {}                     # meanings already opened in this run, shared by every word (each is worked out once)
+
+
+def read(text):
+    """spaCy's reading of a definition, done once per definition."""
+    if text not in _read:
+        _read[text] = nlp(text)
+    return _read[text]
+
+
+def meaning_in(word, pos, definition):
+    """The meaning of a word that fits the definition it came from best: most shared words, then most used."""
+    if (word, pos, definition) in _fit:
+        return _fit[(word, pos, definition)]
+    said = {t.lemma_.lower() for t in read(definition) if t.is_alpha}
+    senses = wn.synsets(word, pos) + (wn.synsets(word, "s") if pos == "a" else [])
+    _fit[(word, pos, definition)] = None if not senses else max(senses, key=lambda s: (len(said & ({t.lower() for t in s.definition().split()} | {n.lower() for n in s.lemma_names()})),
+                                      usage(s, word)))
+    return _fit[(word, pos, definition)]
+
+
+def known_by_links(synset, word):
+    """Whether a noun's kind-of links reach a base word (worked out once per meaning)."""
+    if synset not in _linked:
+        _linked[synset] = chain(word, synset)["end"] == "base"
+    return _linked[synset]
+
+
+def slot_name(synset):
+    """A property is named by its meaning's own head word (manner, not a wider word)."""
+    return synset.lemma_names()[0].replace("_", " ")
+
+
+def slot_here(synset, word):
+    """The property this meaning itself names or fills, if any: a known word as it was taught, a describing word's
+    property link or its own noun's property, a property noun itself."""
+    if word in KNOWN_SLOT:
+        return [(KNOWN_SLOT[word], "told")]
+    if KNOWN.get(word) == "attribute":
+        return [(word, "told")]
+    if synset.pos() in "as":
+        slots = [(slot_name(a), "link") for a in synset.attributes()]
+        return slots or [(slot_name(x), "noun") for n in own_nouns(synset) for x in [slot_of_noun(n)] if x is not None][:1]
+    if synset.pos() == "n" and synset.lexname() == "noun.attribute":
+        x = slot_of_noun(synset)
+        return [(slot_name(x), "names")] if x is not None else []
+    return []
+
+
+_opened = {}
+
+
+def definition_words(synset):
+    """The words of a meaning's definition that a walk opens, each with the meaning that fits the definition
+    and whether a "not" stands before it. Worked out once per meaning and reused by every walk."""
+    if synset not in _opened:
+        doc, out = read(synset.definition()), []
+        for t in doc:
+            w = t.lemma_.lower()
+            if t.pos_ in OPENED and t.is_alpha and w not in synset.lemma_names():
+                opposite = any(x.lower_ in OPPOSITE for x in doc[max(0, t.i - 4):t.i])
+                out.append((w, meaning_in(w, OPENED[t.pos_], synset.definition()), opposite))
+        _opened[synset] = out
+    return _opened[synset]
+
+
+def walk(synset, word, depth):
+    """A tree: this meaning, the property it gives, and one branch for every word of its definition, opened level by
+    level so each meaning sits at its nearest level. A branch ends at a word Bigger knows (base or told; a noun whose
+    kind-of links reach a base word counts as known), when it loops back to a meaning above it, at a meaning already
+    opened elsewhere in the tree, when nothing fits, or at the depth asked."""
+    root = {"word": word, "meaning": synset.name(), "slots": slot_here(synset, word), "children": [], "level": 0, "path": {synset}}
+    seen, queue = {synset}, [(root, synset)]
+    while queue:
+        node, s = queue.pop(0)
+        if node["level"] >= depth:
+            node["end"] = "depth"
+            continue
+        node["end"] = "opened"
+        for w, m, opposite in definition_words(s):
+            child = {"word": w, "opposite": opposite, "children": [], "level": node["level"] + 1,
+                     "meaning": m.name() if m else None, "slots": slot_here(m, w) if m else []}
+            node["children"].append(child)
+            known = KNOWN.get(w) or BASE.get(w)
+            if m is None:
+                child["end"] = "stuck"
+            elif known and known != "ask":
+                child["end"] = "known"
+            elif m in node["path"]:
+                child["end"] = "loop"
+            elif m in seen:
+                child["end"], child["again"] = "met above", True
+            elif m.pos() == "n" and known_by_links(m, w):
+                child["end"] = "known by kind-of links"
+            else:
+                seen.add(m)
+                child["path"] = node["path"] | {m}
+                queue.append((child, m))
+    return root
+
+
+def tree_votes(node):
+    """Every property the tree gives, each counted once where it is nearest; each level down counts half."""
+    votes = defaultdict(list)
+    todo = list(node["children"])
+    while todo:
+        c = todo.pop(0)
+        if not c.get("again"):
+            for slot, how in c["slots"]:
+                name = ("not " if c.get("opposite") else "") + c["word"]
+                votes[slot].append(("definition", f"{name} (level {c['level']}, {how})", NEARER ** (c["level"] - 1)))
+            todo += c["children"]
+    if LEVEL_SHARE:                   # a level with many votes does not outweigh the level above it
+        per_level = Counter(int(x[1].split("(level ")[1].split(",")[0]) for v in votes.values() for x in v)
+        votes = {k: [(a, b, w / per_level[int(b.split("(level ")[1].split(",")[0])]) for a, b, w in v] for k, v in votes.items()}
+    return votes
+
+
+def tree_ends(node, counts=None):
+    """How the branches of a tree end: known, loop, stuck, depth."""
+    counts = Counter() if counts is None else counts
+    if node.get("again"):
+        counts["reused"] += 1
+        return counts
+    if node["end"] != "opened":
+        counts[node["end"]] += 1
+    for c in node["children"]:
+        tree_ends(c, counts)
+    return counts
+
+
+def tree_lines(node, level=0, limit=3):
+    """The tree as indented lines, down to a shown depth."""
+    mark = ("not " if node.get("opposite") else "") + node["word"]
+    slots = ", ".join(f"{s} ({h})" for s, h in node["slots"])
+    end = "" if node["end"] == "opened" else f"  [{node['end']}]"
+    if node.get("again"):
+        end = "  [opened above]"
+    lines = ["  " * level + f"- {mark}" + (f" -> {slots}" if slots else "") + end]
+    if level < limit and not node.get("again"):
+        for c in node["children"]:
+            lines += tree_lines(c, level + 1, limit)
+    elif node["children"] and not node.get("again"):
+        lines.append("  " * (level + 1) + f"... {len(node['children'])} more words below")
+    return lines
+
+
+def slot_of_noun(noun):
+    """The property a quality noun belongs to: gentleness is a kind of manner, so manner.
+    A noun that is itself a property slot (height) is its own."""
+    if noun.attributes():         # WordNet links this noun to describing words: it is a slot itself
+        return noun
+    up = noun.hypernyms()
+    return up[0] if up and up[0].lexname() in ("noun.attribute", "noun.state", "noun.feeling") else None
+
+
+def own_nouns(synset):
+    """The word's own nouns for this meaning (gentle -> gentleness), from WordNet's made-from links."""
+    out = []
+    for lemma in synset.lemmas():
+        for related in lemma.derivationally_related_forms():
+            if related.synset().pos() == "n":
+                out.append(related.synset())
+    return out
+
+
+def fitting_meaning(word, definition, pos="a"):
+    """The meaning of a word from a definition that fits that definition best: most shared words, then most used."""
+    said = {t.lemma_.lower() for t in nlp(definition) if t.is_alpha}
+    senses = wn.synsets(word, pos) + (wn.synsets(word, "s") if pos == "a" else [])
+    if not senses:
+        return None
+    def fit(s):
+        words = {t for t in s.definition().lower().split()} | {n.lower() for n in s.lemma_names()}
+        return (len(words & said), usage(s, word))
+    return max(senses, key=fit)
+
+
+def slot_evidence(synset, word, mode=None):
+    """Votes for the property this describing meaning fills, each with where it came from."""
+    mode = mode or SLOT_MODE
+    votes = defaultdict(list)
+    for a in synset.attributes():
+        votes[slot_name(a)].append(("link", word, EVIDENCE["link"]))
+    if mode in ("noun", "both"):
+        for n in own_nouns(synset):
+            slot = slot_of_noun(n)
+            if slot is not None:
+                votes[slot_name(slot)].append(("noun", n.lemma_names()[0], EVIDENCE["noun"]))
+    if mode in ("definition", "both"):
+        tree = walk(synset, word, WALK_DEPTH)
+        for slot, ws in tree_votes(tree).items():
+            votes[slot] += ws
+    if not votes:                   # only a neighbor left: weak, and never alone the answer without asking
+        for near in synset.similar_tos():
+            for a in near.attributes():
+                votes[slot_name(a)].append(("neighbor", near.lemma_names()[0], EVIDENCE["neighbor"]))
+    return votes
+
+
+def merge_related(votes):
+    """A property and its own direct parent count as one (tallness backs height). Only one step up, so a wide word
+    like "quality" never swallows every property below it."""
+    def parent_names(name):
+        ss = wn.synsets(name.replace(" ", "_"), "n")[:1]
+        return {l.replace("_", " ") for x in ss for p in x.hypernyms() for l in p.lemma_names()}
+    for a in list(votes):
+        for b in list(votes):
+            if a in votes and b in votes and a != b and b in parent_names(a):
+                votes[b] = votes[b] + votes.pop(a)
+    return votes
+
+
+TREES = {}                    # word -> the walk of its commonest describing meaning (for showing)
+
+
+def pick_slot(word, mode=None):
+    """The property a describing word fills, from its commonest meaning and its real ties (a rare meaning never wins
+    by having a link): returns (names, evidence). One name = sure enough; two = a real split, to be asked."""
+    senses = sorted([s for s in wn.synsets(word) if s.pos() in "as"], key=lambda s: -usage(s, word))
+    if not senses:
+        return [], {}
+    top = usage(senses[0], word)
+    votes = defaultdict(list)
+    for s in senses:
+        if usage(s, word) * TIE >= top:
+            for k, v in slot_evidence(s, word, mode).items():
+                votes[k] += v
+    if (mode or SLOT_MODE) != "noun":
+        TREES[word] = walk(senses[0], word, WALK_DEPTH)
+    votes = merge_related(votes)
+    votes = {k: v for k, v in votes.items() if k not in BASE}   # "property" itself names no property
+    if not votes:
+        return [], {}
+    score = {k: sum(x[2] for x in v) for k, v in votes.items()}
+    ranked = sorted(score, key=lambda k: -score[k])
+    evidence = {k: [f"{x[0]}: {x[1]}" for x in votes[k]] + [f"= {score[k]:.2f}"] for k in ranked}
+    only_neighbor = all(x[0] == "neighbor" for x in votes[ranked[0]])
+    if len(ranked) > 1 and (score[ranked[1]] >= SPLIT * score[ranked[0]] or only_neighbor):
+        return ranked[:2], evidence
+    return ranked[:1], evidence
+
+
 def a_(name):
     return ("an " if name[:1].lower() in "aeiou" else "a ") + name
 
@@ -408,7 +669,8 @@ def chain_phrase(c, skip=0):
 def doubt(sentence):
     """The question Bigger should ask; when the asked word's chains reach no base word and loop, it asks about the loop too."""
     words, q = shape_doubt(sentence)
-    asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()]
+    asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()
+             and not w.get("slot_evidence")]      # a value question whose property was voted carries no chain
     for w in asked[-1:]:                 # meanings used about as much that end differently: ask which one
         split = split_meanings(w)
         if split and not q.startswith("("):
@@ -496,9 +758,13 @@ def shape_doubt(sentence):
         return words, f"What is the {last['word']} of {who}?"
     # "A is X", "A is not feeling X": X tells something about A, so A must be a thing
     if "value" in last["picked"] or "action" in [w for r in rest for w in r["picked"]]:
-        slot = slot_of(last)
+        slots, evidence = pick_slot(last["word"].lower()) if "value" in last["picked"] else ([], {})
+        last["slot_evidence"] = evidence
+        slot = slots[0] if len(slots) == 1 else None
         verb = next((r for r in rest if r is not last and "action" in r["picked"]), None)
-        if slot:
+        if len(slots) == 2:
+            ask = f"Which property of {who} is {last['word']}: its {slots[0]} or its {slots[1]}?"
+        elif slot:
             ask = f"Is {last['word']} {who}'s {slot}?"
         elif verb:                       # "feeling well": the doing word names the property
             ask = f"Is {verb['word']} a property of {who}, and {last['word']} its value?"
@@ -554,7 +820,11 @@ if __name__ == "__main__":
     as_json = "--json" in sys.argv
     for arg in sys.argv[1:]:
         if arg.startswith("--known="):    # --known=Bigger:thing,height:attribute
-            KNOWN.update((k.lower(), v) for k, v in (x.split(":") for x in arg[8:].split(",")))
+            for x in arg[8:].split(","):       # word:tag or word:value:property
+                k, v, *slot = x.split(":")
+                KNOWN[k.lower()] = v
+                if slot:
+                    KNOWN_SLOT[k.lower()] = slot[0]
     for line in [a for a in sys.argv[1:] if not a.startswith("--")]:
         words, q = doubt(line)
         if as_json:
@@ -568,6 +838,8 @@ if __name__ == "__main__":
             for src, s in w["sources"].items():
                 print(f"      {src:<10} " + ("; ".join(f"{t}: {short(v[0])[:60]}" for t, v in s.items()) or "-"))
         for w in words:
+            for slot, ev in w.get("slot_evidence", {}).items():
+                print(f"  SLOT:  {slot:<14} <- " + ", ".join(ev))
             for line in w.get("links", []):
                 print(f"  LINK:  {line}")
         print(f"  DOUBT: {q}\n")

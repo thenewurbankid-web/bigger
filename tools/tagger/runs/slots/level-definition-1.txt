@@ -1,0 +1,68 @@
+# setting definition-1: 3 s for 20 lines
+Bigger is gentle.	Is gentle Bigger's calmness?
+    calmness: definition: quiet (level 1, noun), = 1.00
+    sternness: definition: not harsh (level 1, noun), definition: severe (level 1, noun), = 0.50
+    generosity: definition: kindly (level 1, noun), = 0.33
+    compassion: definition: tender (level 1, noun), = 0.33
+Bigger is busy.	Busy is a value. Which property of Bigger is busy? (My meanings for busy go round at act: is act a thing, a property or an action?)
+Bigger is kind.	Is kind Bigger's kindness?
+    kindness: link: kind, definition: considerate (level 1, noun), = 3.33
+    utility: definition: helpful (level 1, noun), = 0.33
+    nature: definition: nature (level 1, names), = 0.33
+Bigger is rude.	Which property of Bigger is rude: its correctness or its gracefulness?
+    correctness: definition: incorrect (level 1, link), = 1.00
+    gracefulness: definition: grace (level 1, names), = 1.00
+Bigger is brave.	Is brave Bigger's courage?
+    courage: link: brave, definition: courage (level 1, names), = 3.33
+    ability: definition: able (level 1, link), definition: able (level 1, link), = 0.67
+Bigger is shy.	Is shy Bigger's confidence?
+    confidence: link: shy, = 3.00
+    duration: definition: short (level 1, link), = 1.00
+    distrust: definition: wary (level 1, noun), = 0.50
+    trait: definition: distrustful (level 1, noun), = 0.50
+Bigger is clever.	Which property of Bigger is clever: its pace or its resource?
+    pace: definition: quick (level 1, noun), = 0.50
+    resource: definition: resourceful (level 1, noun), = 0.50
+Bigger is lazy.	Is lazy Bigger's speed?
+    speed: neighbor: slow, = 0.50
+Bigger is soft.	Is soft Bigger's hardness?
+    hardness: link: soft, = 3.00
+    sympathy: definition: compassionate (level 1, noun), = 0.33
+    kindness: definition: kind (level 1, link), = 0.33
+    adaptability: definition: conciliatory (level 1, noun), = 0.33
+Bigger is bright.	Is bright Bigger's luminosity?
+    luminosity: link: bright, = 3.00
+    color: definition: color (level 1, names), = 1.00
+    ease: definition: ease (level 1, names), = 1.00
+    light: definition: light (level 1, names), = 0.50
+Bigger is heavy.	Is heavy Bigger's weight?
+    weight: link: heavy, definition: weight (level 1, names), = 3.25
+    largeness: definition: great (level 1, noun), = 0.25
+    disposition: definition: physical (level 1, noun), = 0.25
+    spacing: definition: density (level 1, names), = 0.25
+Bigger is dark.	Is dark Bigger's light?
+    light: link: dark, = 3.00
+    luminosity: definition: light (level 1, names), definition: brightness (level 1, names), = 0.50
+    appearance: definition: color (level 1, names), = 0.50
+    hue: definition: hue (level 1, names), = 0.50
+Bigger is sweet.	Is sweet Bigger's quality?
+    quality: definition: characteristic (level 1, noun), definition: nature (level 1, names), = 2.00
+Bigger is noisy.	Which property of Bigger is noisy: its comprehensiveness or its volume?
+    comprehensiveness: definition: full (level 1, noun), = 0.50
+    volume: definition: loud (level 1, link), = 0.50
+Bigger is clean.	Is clean Bigger's cleanness?
+    cleanness: link: clean, = 3.00
+    freedom: definition: free (level 1, link), = 1.00
+Bigger is honest.	Which property of Bigger is honest: its inconsideration or its dishonesty?
+    inconsideration: definition: not frank (level 1, noun), = 1.00
+    dishonesty: definition: not deceptive (level 1, noun), definition: not fraudulent (level 1, noun), = 0.67
+    readiness: definition: not disposed (level 1, noun), = 0.33
+Bigger is careful.	Is careful Bigger's carefulness?
+    carefulness: link: careful, = 3.00
+Bigger is polite.	Is polite Bigger's politeness?
+    politeness: link: polite, = 3.00
+    excellence: definition: refinement (level 1, names), = 0.50
+Bigger is proud.	Is proud Bigger's pride?
+    pride: link: proud, definition: pride (level 1, names), = 3.50
+    worthiness: definition: worth (level 1, noun), = 0.50
+Bigger is calm.	Calm, which is a possession, an activity, an event, a psychological feature and an abstraction, is a value. Which property of Bigger is calm?
