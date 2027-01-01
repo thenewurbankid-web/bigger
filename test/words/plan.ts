@@ -8,7 +8,8 @@ const words: Record<string, Entry> = JSON.parse(readFileSync(new URL("../../data
 const dictionary = (w: string) => words[w];
 const known = ["Program is a thing", "Bigger is a program"];
 const feeling = ["Feeling is a property", "Well is a feeling", ...known];
-const well = "A dictionary says a well is a deep hole or shaft dug or drilled to obtain water or oil or gas or brine. Is that the well Bigger has?";
+const well = "A dictionary says a well is a deep hole or shaft dug or drilled to obtain water or oil or gas or brine. Is a well a thing Bigger has?";
+const dog = "A dictionary says a dog is a member of the genus Canis (probably descended from the common wolf) that has been domesticated by man since prehistoric times; occurs in many breeds. Is a dog, which is a domestic animal, an animal and a living thing, a thing Bigger has?";
 
 type Case = { lines: string[]; says: string | null; later?: true };
 const plan: Case[] = [
@@ -17,12 +18,20 @@ const plan: Case[] = [
   { lines: known, says: null },
   { lines: [...known, "Bigger has a name"], says: "What is the name of Bigger?" },
   { lines: [...known, "Bigger has height"], says: "What is the height of Bigger?" },
-  { lines: [...known, "Bigger has finished"], says: "What did Bigger finish?" },
+  // "finish" mostly takes nothing after it (WordNet's verb frames), so "Bigger has finished" is a whole sentence.
+  { lines: [...known, "Bigger has finished"], says: null },
+  { lines: [...known, "Bigger has written"], says: "What did Bigger write?" },
+  { lines: [...known, "Bigger has slept"], says: null },
   { lines: [...feeling, "Bigger has a well"], says: well },
   { lines: [...feeling, "Bigger has a well", "yes"], says: null },
   { lines: [...feeling, "Bigger has a well", "yes", "Bigger has a well"], says: null },
   { lines: [...feeling, "Bigger has a well", "no"], says: "What is the well that Bigger has?" },
   { lines: [...feeling, "Bigger has a well", "no", "Bigger has a well"], says: well },
+  // A new word the dictionary says is a thing: one question with the whole chain; yes keeps every link, no asks which step.
+  { lines: [...known, "Bigger has a dog"], says: dog },
+  { lines: [...known, "Bigger has a dog", "yes"], says: null },
+  { lines: [...known, "Bigger has a dog", "no"], says: "Which step is wrong: a dog is a domestic animal, a domestic animal is an animal, an animal is a living thing or a living thing is a thing?" },
+  { lines: [...known, "Bigger has a dog", "yes", "Dog is a thing"], says: "A dog is a domestic animal or Dog is a thing?" },
   { lines: ["Thing is a"], says: "Thing is a what?" },
   { lines: [...known, "Bigger is a thing"], says: "Bigger is a program or Bigger is a thing?" },
   { lines: [...feeling, "Bigger is not feeling well"], says: "What kind of thing is Bigger?", later: true },

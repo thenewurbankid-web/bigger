@@ -2,8 +2,8 @@
 // A gap is Missing. Missing calls what. What calls is, and the question comes back.
 // The walk knows no word; it only reads shapes and words from the word file.
 import { Effect } from "effect";
-import { DoesNotFit, Missing, type Dictionary, type Gap, type Item, type Memory, type Needs, type Sentence, type Shape, type Told, key, say } from "./kinds";
-import { A, BASE, CAN, DICTIONARY_SAYS, DID, HAS, IS, IS_THAT_THE, MEAN, MEANING, NO, OF, OR, PROPERTY, THAT, THE, THING, WHAT, YES, shapesFor } from "./shapes";
+import { DoesNotFit, Missing, type Offer, type Sense, type Dictionary, type Gap, type Item, type Memory, type Needs, type Sentence, type Shape, type Told, key, say } from "./kinds";
+import { A, AN, AN_BEFORE, AND, BASE, CAN, DICTIONARY_SAYS, DID, HAS, IS, IS_THAT_THE, MEAN, MEANING, NO, OF, OR, PROPERTY, THAT, THE, THING, WHAT, WHICH, WHICH_STEP_IS_WRONG, YES, shapesFor } from "./shapes";
 
 /** What one line gave back: ok, or the gap it found and the question Bigger asks, with a dictionary note. */
 export type Reply = { ok: true; note?: string } | { ok: false; missing?: string; question: string; note?: string; waiting?: true };
@@ -30,7 +30,7 @@ export const makeBigger = (dictionary: Dictionary = () => undefined) => {
     let before: Item | undefined, shape: Shape | undefined, a = false;
     for (const [at, letters] of sentence.entries()) {
       const next = Object.hasOwn(shapes, key(letters)) ? shapes[key(letters)] : undefined;
-      if (key(letters) === A) { a = true; continue; }
+      if (key(letters) === A || key(letters) === AN) { a = true; continue; }
       if (next) {
         if (!before) return yield* gapIn([WHAT, ...sentence.slice(at)]);
         if (shape || a) return yield* gapIn([...sentence.slice(0, at), WHAT]);
@@ -65,27 +65,65 @@ export const makeBigger = (dictionary: Dictionary = () => undefined) => {
     return glosses?.length ? `${told([...DICTIONARY_SAYS, gap.of, CAN, MEAN]).slice(0, -1)}: ${glosses.join("; ")}.` : undefined;
   };
 
-  const run = (sentence: Sentence): Reply => Effect.runSync(
+  function run(sentence: Sentence): Reply {
+    return Effect.runSync(
     walk(sentence).pipe(
       Effect.map((): Reply => ({ ok: true })),
       Effect.catchTag("Missing", (e) => what(e.gap).pipe(Effect.map((q): Reply => ({ ok: false, missing: gapName(e.gap), question: asked(q) + alsoAsk(e.gap, sentence), note: dictionaryNote(e.gap, sentence) })))),
       Effect.catchTag("Clash", (e) => Effect.succeed<Reply>({ ok: false, question: asked([...e.told, OR, ...e.now]) })),
       Effect.catchTag("DoesNotFit", (e) => {
         const open = asked([WHAT, IS, THE, e.word, THAT, e.owner, HAS]);
-        if (!e.gloss) return Effect.succeed<Reply>({ ok: false, missing: say([MEANING, OF, e.word]), question: open });
-        waiting = e;
-        return Effect.succeed<Reply>({ ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, A, e.word, IS, e.gloss])} ${asked([...IS_THAT_THE, e.word, e.owner, HAS])}`, waiting: true });
+        return Effect.succeed(offer(e) ?? { ok: false, missing: say([MEANING, OF, e.word]), question: open });
       }),
       Effect.catchTag("Missing", () => Effect.succeed<Reply>({ ok: false, question: asked([WHAT]) })),
     ));
+  }
 
-  /** On yes, keep only what matters to Bigger: this word is also a thing. The dictionary text stays a label. */
-  const answer = (offer: DoesNotFit, yes: boolean): Reply => {
-    if (!yes) return { ok: false, question: asked([WHAT, IS, THE, offer.word, THAT, offer.owner, HAS]) };
-    const senses = memory.get(key(offer.word)) ?? [];
-    memory.set(key(offer.word), [...senses, { meaning: Object.create(BASE[THING]!.meaning), kind: "thing", told: [offer.word, IS, A, THING], label: offer.gloss }]);
-    const again = run(offer.sentence);
-    return again.ok ? { ok: true, note: told([offer.word, IS, A, THING]) } : again;
+  const a = (word: string) => [AN_BEFORE.includes(word[0]!.toLowerCase()) ? AN : A, word];
+  /** "X, Y and Z": the steps of a chain as one list. */
+  const list = (steps: string[][]) => steps.length < 2 ? steps.flat() : [...steps.slice(0, -1).flatMap((s, i) => i < steps.length - 2 ? [...s.slice(0, -1), s[s.length - 1] + ","] : s), AND, ...steps[steps.length - 1]!];
+  /** The links a yes would keep, one line each: a well is an excavation, an excavation is a thing. */
+  const links = (word: string, o: Offer) => [word, ...o.chain, THING].slice(0, -1).map((w, i, all) => [...a(w), IS, ...a(all[i + 1] ?? THING)]);
+
+  /** Offer the dictionary's next thing meaning, with its whole chain in one question, and wait for yes or no. */
+  function offer(e: DoesNotFit): Reply | undefined {
+    const o = e.offers[0];
+    if (!o) return undefined;
+    waiting = e;
+    const chain = o.chain.length ? [WHICH, IS, ...list(o.chain.map(a))] : [];
+    const subject = chain.length ? [...a(e.word).slice(0, -1), e.word + ",", ...chain.slice(0, -1), chain[chain.length - 1] + ","] : a(e.word);
+    return { ok: false, missing: say([MEANING, OF, e.word]), question: `${told([...DICTIONARY_SAYS, ...a(e.word), IS, o.gloss])} ${asked([IS, ...subject, ...a(THING), e.owner, HAS])}`, waiting: true };
+  }
+
+  /** Keep one link: the word's meaning comes from the next step's (a step already known as a thing is used as it is). */
+  const keep = (line: string[], word: string, next: Sense, label?: string): Sense => {
+    const had = memory.get(key(word)) ?? [];
+    const sense: Sense = { meaning: Object.create(next.meaning), kind: "thing", told: line, label };
+    memory.set(key(word), [...had, sense]);
+    return sense;
+  };
+
+  /** On yes, keep every link in the question as its own line, so each step becomes a known word. The dictionary text stays a label.
+   * On no, offer the next meaning used about as much, if there is one; else keep nothing and ask which step is wrong. */
+  const answer = (e: DoesNotFit, yes: boolean): Reply => {
+    const o = e.offers[0]!, lines = links(e.word, o), steps = [e.word, ...o.chain];
+    if (!yes) {
+      const next = offer(new DoesNotFit({ ...e, offers: e.offers.slice(1) }));
+      if (next) return next;
+      if (lines.length < 2) return { ok: false, question: asked([WHAT, IS, THE, e.word, THAT, e.owner, HAS]) };
+      const said = lines.map(say);
+      return { ok: false, question: `${told(WHICH_STEP_IS_WRONG).slice(0, -1)}: ${said.slice(0, -1).join(", ")} ${OR} ${said[said.length - 1]}?` };
+    }
+    let next: Sense = BASE[THING]!;
+    const kept: string[][] = [];
+    for (let i = steps.length - 1; i >= 0; i--) {
+      const known = i > 0 ? memory.get(key(steps[i]!))?.find((s) => s.kind === "thing") : undefined;
+      if (known) { next = known; continue; }
+      next = keep(lines[i]!, steps[i]!, next, i === 0 ? o.gloss : undefined);
+      kept.unshift(lines[i]!);
+    }
+    const again = run(e.sentence);
+    return again.ok ? { ok: true, note: kept.map(told).join(" ") } : again;
   };
 
   /** Run one line and say what is missing, as a question made from Bigger's own words. */
