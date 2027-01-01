@@ -27,12 +27,13 @@ export type Shape = { before: Needs; after: Needs; run: (before: Item, after: It
 
 /** A dictionary entry: each sense's tag, gloss and how often it is used (most used first),
  * a verb form's base ("finished" -> "finish"), and whether that verb takes something after it. */
-export type Entry = { senses: { tag: Kind | "action"; gloss: string; uses: number; chain?: string[] }[]; base?: string; takesObject?: boolean };
+export type Entry = { senses: { tag: Kind | "action"; gloss: string; uses: number; chain?: string[]; stepGloss?: string }[]; base?: string; takesObject?: boolean };
 /** A thing meaning a dictionary offers: its text, to read, and its plain steps up to thing. */
-export type Offer = { gloss: string; chain: string[] };
+export type Offer = { gloss: string; chain: string[]; stepGloss?: string };
 export type Dictionary = (word: string) => Entry | undefined;
-/** What Bigger was told, word by word. Kept only while the page is open. */
-export type Memory = Map<string, Sense[]>;
+/** What Bigger was told, word by word. The page keeps it in a Map while it is open; a host such as the wiki
+ * can pass its own store with the same two calls. */
+export type Memory = { get(word: string): Sense[] | undefined; set(word: string, senses: Sense[]): unknown; entries(): Iterable<[string, Sense[]]> };
 
 export const key = (w: string) => w.toLowerCase();
 export const say = (s: Sentence) => s.join(" ");
