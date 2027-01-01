@@ -6,11 +6,10 @@ import { DoesNotFit, Missing, type Offer, type Sense, type Dictionary, type Gap,
 import { A, AN, AN_BEFORE, AND, BASE, CAN, DICTIONARY_SAYS, DID, HAS, IS, IS_THAT_THE, MEAN, MEANING, NO, OF, OR, PROPERTY, THAT, THE, THING, WHAT, WHICH, WHICH_STEP_IS_WRONG, YES, shapesFor } from "./shapes";
 
 /** What one line gave back: ok, or the gap it found and the question Bigger asks, with a dictionary note. */
-export type Reply = { ok: true; note?: string } | { ok: false; missing?: string; question: string; note?: string; waiting?: true };
+export type Reply = { ok: true; note?: string; kept?: string[] } | { ok: false; missing?: string; question: string; note?: string; waiting?: true };
 
 /** A fresh Bigger that knows only the words thing and property. The dictionary only offers; a yes stores. */
-export const makeBigger = (dictionary: Dictionary = () => undefined) => {
-  const memory: Memory = new Map();
+export const makeBigger = (dictionary: Dictionary = () => undefined, memory: Memory = new Map()) => {
   const shapes = shapesFor(memory, dictionary);
   const item = (letters: string): Item => ({ letters, senses: BASE[key(letters)] ? [BASE[key(letters)]!] : memory.get(key(letters)) ?? [] });
   const is = shapes[IS]!;
@@ -123,7 +122,7 @@ export const makeBigger = (dictionary: Dictionary = () => undefined) => {
       kept.unshift(lines[i]!);
     }
     const again = run(e.sentence);
-    return again.ok ? { ok: true, note: kept.map(told).join(" ") } : again;
+    return again.ok ? { ok: true, note: kept.map(told).join(" "), kept: kept.map(told) } : again;
   };
 
   /** Run one line and say what is missing, as a question made from Bigger's own words. */

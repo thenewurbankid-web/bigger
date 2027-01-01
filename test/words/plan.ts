@@ -47,6 +47,14 @@ for (const c of plan) {
   if (!pass && !c.later) failed++;
   console.log(`${pass ? "ok  " : c.later ? "later" : "FAIL"} ${c.lines.join(" / ")} -> ${got ?? "ok"}${pass ? "" : ` (want ${c.says ?? "ok"})`}`);
 }
+// A host's own store works the same as the page's Map, and a yes hands back the lines to keep.
+const store = new Map();
+const host = makeBigger(dictionary, store);
+for (const l of [...known, "Bigger has a dog"]) host.reply(l);
+const yes = host.reply("yes");
+const handed = yes.ok && yes.kept?.length === 4 && yes.kept[0] === "A dog is a domestic animal." && store.has("dog");
+if (!handed) failed++;
+console.log(`${handed ? "ok  " : "FAIL"} a host's store gets every link, and kept lists them: ${yes.ok ? yes.kept?.join(" ") : ""}`);
 const note = makeBigger(dictionary).reply("Bigger is a program");
 const noted = !note.ok && note.note?.startsWith("A dictionary says program can mean: a series of steps");
 if (!noted) failed++;
