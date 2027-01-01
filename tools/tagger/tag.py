@@ -54,7 +54,7 @@ def head_noun(gloss):
 def wordnet_attribute_of(synset):
     """For an adjective sense, the slot it fills: tall -> stature."""
     links = synset.attributes() or [a for s in synset.similar_tos() for a in s.attributes()]
-    return common_word(links[0]) if links else None
+    return common_word(links[0], climb=True) if links else None
 
 
 def usage(synset, word):
@@ -194,6 +194,15 @@ BASE_WORDS = {"thing", "property", "value", "action"}   # how each shape is said
 BASE_NAME = {n: {"attribute": "property"}.get(t, t) for n, t in BASE.items() if t in ("thing", "attribute") and n not in BASE_WORDS}
 
 
+def chain_for(w):
+    """The chain behind the guess: the one of the word's class in the sentence that reached a base word
+    of a picked tag, else one that stopped at an abstraction."""
+    pos = {"NOUN": "n", "PROPN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}.get(w["job"].split("/")[0])
+    mine = [c for c in w.get("chains", []) if c.get("pos") == pos] or w.get("chains", [])
+    fits = [c for c in mine if c["end"] == "base" and c["tag"] in w["picked"]]
+    return fits[0] if fits else (mine[0] if mine and mine[0]["end"] == "ask" else None)
+
+
 def genus(synset):
     """The word a definition is built on (its main noun, or main verb for a verb), and whether it is a pronoun."""
     doc = nlp(synset.definition())
@@ -251,13 +260,16 @@ def chain(word, synset):
         if s is None:
             break
         filled = filled or how == "fills"
-        name = common_word(s) if how != "text" else s.lemma_names()[0].replace("_", " ")
+        # a slot is named the way the question names it; other steps by the meaning's own head word
+        name = common_word(s, climb=True) if how == "fills" else s.lemma_names()[0].replace("_", " ")
         if s in seen:
             return {"chain": words + [name], "end": "loop", "tag": None, "loop": name}
         words.append(name)
         seen.append(s)
         steps.append((name, s, how))
         tag = base_of(s)
+        if tag == "ask":                # an abstraction: a thing or a property, the user says
+            return {"chain": words, "end": "ask", "tag": None, "steps": steps}
         if tag:                         # an adjective that fills a property is a value of it
             return {"chain": words, "end": "base", "tag": "value" if filled and tag == "attribute" else tag, "steps": steps}
     return {"chain": words, "end": "stuck", "tag": None}
@@ -365,7 +377,7 @@ def chain_links(word, c):
 
 def chain_phrase(c, skip=0):
     """", which is a domestic animal, an animal and a living thing," for one question."""
-    names = [n for n, _ in plain_steps(c)][skip:-1]      # the last one is the base word the question already says
+    names = [n for n, _ in plain_steps(c)][skip:None if c["end"] == "ask" else -1]   # a base word at the end is said by the question
     if not names:
         return ""
     said = [a_(n) for n in names]
@@ -378,9 +390,7 @@ def doubt(sentence):
     words, q = shape_doubt(sentence)
     asked = [w for w in words if w.get("chains") and w["word"].lower() in q.lower()]
     for w in asked[-1:]:                 # one question that carries the whole chain behind the guess
-        pos = {"NOUN": "n", "PROPN": "n", "VERB": "v", "ADJ": "a", "ADV": "r"}.get(w["job"].split("/")[0])
-        fits = [c for c in w["chains"] if c["end"] == "base" and c["tag"] in w["picked"]]
-        c = next((c for c in fits if c["pos"] == pos), fits[0] if fits else None)
+        c = chain_for(w)
         if c and not q.startswith("("):
             w["asked_chain"], w["links"] = c["chain"], chain_links(w["word"].lower(), c)
             import re
@@ -392,7 +402,7 @@ def doubt(sentence):
                 q = q[:at.end()] + chain_phrase(c, skip=1 if slot else 0) + q[at.end():]
                 q = q.replace(",?", "?")
     for w in asked[-1:]:
-        if not any(c["end"] == "base" for c in w["chains"]):
+        if not any(c["end"] in ("base", "ask") for c in w["chains"]):
             loop = next((c["loop"] for c in w["chains"] if c["end"] == "loop"), None)
             if loop:
                 q += f" (My meanings for {w['word']} go round at {loop}: is {loop} a thing, a property or an action?)"
@@ -449,7 +459,8 @@ def shape_doubt(sentence):
             return words, f"What did {who} {last['lemma']}?"
         if "value" in tags:
             return words, f"{last['word'].capitalize()} is a value. Which property of {who} is {last['word']}?"
-        if "thing" in tags and "attribute" in tags:   # a real tie: an object, or a slot of Bigger?
+        behind = chain_for(last)
+        if "thing" in tags and ("attribute" in tags or (behind and behind["end"] == "ask")):   # a tie, or an abstraction
             kinds = thing_meanings(last)
             like = f", like {kinds[0]}" if kinds else ""
             return words, f"Is {last['word']} a thing {who} has{like}, or a property of {who}?"
@@ -472,6 +483,9 @@ def shape_doubt(sentence):
         return words, ask if who_known else f"Only a thing has a property. What kind of thing is {who}? {ask}"
     if "thing" in last["picked"] and len(last["picked"]) == 1:     # "a program": the sentence says thing
         kinds = thing_meanings(last)
+        behind = chain_for(last)
+        if behind and behind["end"] == "ask":        # an abstraction: not surely a thing
+            return words, f"Is a {last['word']} a thing or a property?"
         if len(kinds) > 1:
             return words, f"Is a {last['word']} a thing? Which one: " + ", ".join(kinds[:-1]) + f" or {kinds[-1]}?"
         return words, f"Is a {last['word']} a thing?"

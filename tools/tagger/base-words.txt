@@ -29,3 +29,7 @@ object	thing
 physical entity	thing
 attribute	attribute
 state	attribute
+# WordNet's top splits into physical things and abstractions. An abstraction is not surely a thing:
+# a chain that reaches it stops there, and Bigger asks "a thing or a property?".
+abstraction	ask
+abstract entity	ask
