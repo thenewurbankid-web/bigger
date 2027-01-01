@@ -45,3 +45,9 @@ python3 test.py                               # compare with runs/
 | unseen-6 (18) | + chains before common meanings, a tie is a third of the top use | 14 | 1 | 3 |
 
 - `runs/chains/`: the questions with every chain behind them. Over papers 2 to 4 with the links: 140 chains reached a base word, 49 went round, 3 got stuck. Reaching a base word doesn't make a chain right.
+
+## Known gaps (next round)
+- **Adjective slots:** a value's slot comes from WordNet's slot link, which is sometimes odd ("gentle" -> level, "busy" -> aggressiveness, "tired" -> quality).
+- **British spellings:** "colour" has almost no use counts in WordNet, so its meanings can't be ranked and the choices are strange.
+- **Weak tie choices:** "cup" offers "the quantity a cup will hold" next to the container.
+- **Long chains:** a cat's chain has nine steps, so the question is long.
