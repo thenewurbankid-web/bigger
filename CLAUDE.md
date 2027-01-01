@@ -26,7 +26,7 @@ HANDOFF.md explains how the engine works, its known gaps, and what the next rele
 - `src/plain/` and `src/*.ts` are older parts the engine still uses.
 - `data/frozen/` is the frozen brain and its lock. `data/wordlist/` and `data/starter-words.json` are what it was taught from.
 - `page/` is the live chat page (`app.ts`, `brain.ts`, `index.src.html`, `build.mjs`).
-- `page/words/` is the word-shapes draft page (also built as a module, `page/out/words/shapes.js`, that other pages on the site such as the wiki can import) (each word checks what it needs; a gap becomes a question). It is built to `page/out/words/` with its dictionary (`data/dictionary/`, made by `tools/dictionary/build.py`) and is not loaded into Bigger. `test/words/page.cjs` checks the built page in a browser (needs Playwright, not in `npm run check`).
+- `page/words/` is the word-shapes draft page (also built as a module, `page/out/words/shapes.js`, that other pages on the site such as the wiki can import; its words live in `page/words/words.json`, it uses no regular expressions, and it leaves `effect` to the host page) (each word checks what it needs; a gap becomes a question). It is built to `page/out/words/` with its dictionary (`data/dictionary/`, made by `tools/dictionary/build.py`) and is not loaded into Bigger. `test/words/page.cjs` checks the built page in a browser (needs Playwright, not in `npm run check`).
 - `test/model/` checks replies. `test/guards/` keeps the rules below.
 
 ## Rules

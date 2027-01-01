@@ -20,7 +20,7 @@ const want = {
     await page.goto(PAGE);
     await page.waitForFunction(() => !document.querySelector("#dictionary").textContent.startsWith("Loading"));
     for (const line of lines) { await page.fill("#line", line); await page.press("#line", "Enter"); }
-    await page.click(`.answers button:has-text("${pick}")`);
+    await page.click(`.answers button:has-text("${pick === "yes" ? "Yes" : "No"}")`);
     for (const line of ["Bigger has written", "Bigger is a dog"]) { await page.fill("#line", line); await page.press("#line", "Enter"); }
     const said = await page.$$eval("#log li.bigger", (ls) => ls.slice(5).map((l) => l.firstChild.textContent));
     const pass = JSON.stringify(said) === JSON.stringify(want[pick]) && problems.length === 0;
